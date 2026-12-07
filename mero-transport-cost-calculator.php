@@ -19,14 +19,25 @@ define( 'MERO_TC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MERO_TC_URL', plugin_dir_url( __FILE__ ) );
 
 require_once MERO_TC_PATH . 'includes/class-mero-tc-core.php';
-require_once MERO_TC_PATH . 'includes/class-mero-tc-elementor-widget.php';
 
 add_action( 'plugins_loaded', static function () {
     Mero_TC_Core::instance();
 } );
 
+/* Register the Elementor category only when Elementor is present. */
+add_action( 'elementor/elements/categories_registered', static function ( $elements_manager ) {
+    if ( method_exists( $elements_manager, 'add_category' ) ) {
+        $elements_manager->add_category( 'mero-calculators', array(
+            'title' => esc_html__( 'Mero', 'mero-transport-calculator' ),
+            'icon'  => 'fa fa-plug',
+        ) );
+    }
+} );
+
+/* Load the widget class only after Elementor has registered its widget manager. */
 add_action( 'elementor/widgets/register', static function ( $widgets_manager ) {
     if ( class_exists( '\\Elementor\\Widget_Base' ) ) {
+        require_once MERO_TC_PATH . 'includes/class-mero-tc-elementor-widget.php';
         $widgets_manager->register( new Mero_TC_Elementor_Widget() );
     }
 } );

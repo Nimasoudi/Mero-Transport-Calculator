@@ -52,7 +52,7 @@ This is an early MVP, not the complete feature set originally planned. The follo
 - Jalali/Persian date picker (the current date input follows the browser locale)
 - Request management, customer records and email notifications
 - Proforma invoice generation and PDF attachments
-- Full WPML integration and complete reviewed Persian/English UI translations
+- Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
 - Independent pricing profiles per widget instance
 - Comprehensive Elementor style controls for every component and state
 - GDPR consent workflow and configurable data-retention controls
@@ -63,6 +63,9 @@ Default rates are sample values only. Configure and verify all rates before prod
 - Settings require the `manage_options` capability and are sanitized.
 - Quote requests are protected by a WordPress nonce.
 - Totals are recalculated server-side; browser-submitted totals are not trusted.
+
+### Translation files
+The Persian (Iran) gettext catalog is available in `languages/mero-transport-calculator-fa_IR.po` and the compiled `.mo` file. The `.pot` file is the source template. English is the default source language.
 
 ### Development
 The plugin uses native WordPress hooks and does not bundle third-party PHP dependencies. Keep plugin classes and front-end selectors prefixed with `Mero_TC` / `mero-tc`.
@@ -118,7 +121,7 @@ unpacking|بازکردن بسته‌بندی|45
 - تاریخ‌نگار شمسی (ورودی تاریخ فعلی از زبان/تنظیمات مرورگر پیروی می‌کند)
 - مدیریت درخواست‌ها، اطلاعات مشتری و ارسال ایمیل
 - تولید پیش‌فاکتور و پیوست PDF
-- اتصال کامل WPML و ترجمه بازبینی‌شده تمام اجزای رابط کاربری به فارسی و انگلیسی
+- ثبت کامل رشته‌ها در WPML و پوشش ترجمه تمام اجزای رابط؛ فایل ترجمه فارسی برای رشته‌های فعلی ارائه شده و انگلیسی زبان مبناست
 - تعرفه مستقل برای هر نمونه ویجت
 - کنترل‌های کامل استایل برای تمام اجزا و حالت‌ها
 - گردش‌کار رضایت GDPR و تنظیم مدت نگهداری داده‌ها
@@ -129,6 +132,9 @@ unpacking|بازکردن بسته‌بندی|45
 - دسترسی تنظیمات به کاربران دارای قابلیت `manage_options` محدود شده و ورودی‌ها پاک‌سازی می‌شوند.
 - درخواست محاسبه با nonce وردپرس اعتبارسنجی می‌شود.
 - مبلغ در سمت سرور از روی تعرفه‌های ذخیره‌شده دوباره محاسبه می‌شود.
+
+### فایل‌های ترجمه
+فایل ترجمه فارسی ایران در مسیرهای `languages/mero-transport-calculator-fa_IR.po` و فایل کامپایل‌شده `.mo` قرار دارد. فایل `.pot` نیز قالب استخراج رشته‌هاست. زبان انگلیسی، زبان مبنای افزونه است.
 
 ### توسعه و مجوز
 افزونه بر پایه هوک‌های استاندارد وردپرس است و وابستگی PHP شخص ثالثی همراه آن نیست. برای کلاس‌ها و انتخابگرهای رابط کاربری از پیشوندهای `Mero_TC` و `mero-tc` استفاده کنید.

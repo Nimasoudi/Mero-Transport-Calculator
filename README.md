@@ -1,1 +1,137 @@
-# Mero-Transport-Calculator
+# Mero Transport Cost Calculator
+
+**A WordPress transport-estimate calculator with an Elementor widget.**  
+**ماشین‌حساب برآورد هزینه حمل‌ونقل وردپرس با ویجت اختصاصی المنتور**
+
+[English](#english) · [فارسی](#فارسی)
+
+---
+
+## English
+
+### Overview
+Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
+
+### Release status
+- Version: **0.1.0**
+- Status: **Early MVP / developer preview**
+- Requirements: WordPress 6.4+, PHP 7.4+
+- Elementor is needed for the widget; the shortcode works without Elementor.
+
+### Included
+- Elementor widget: **Mero Transport Calculator**
+- Shortcode: `[mero_transport_calculator]`
+- Responsive single-page form and live estimate panel
+- Admin-configurable currency symbol and position
+- Configurable base fee, per-kilometre rate, stair fee, mover fee and tax percentage
+- Editable add-on list
+- Nonce-protected AJAX quote calculation; the server recalculates totals from saved rates
+- Kilometres as the distance unit
+- Non-binding estimate disclaimer
+
+### Installation
+1. Download the repository as a ZIP (Code → Download ZIP).
+2. Extract it and upload the plugin directory to `wp-content/plugins/mero-transport-cost-calculator/`.
+3. Activate **Mero Transport Cost Calculator** in WordPress.
+4. Configure rates under **Transport Calculator**.
+5. In Elementor, search for **Mero Transport Calculator** and add the widget to a page. Or use the shortcode.
+
+### Add-on format
+Enter one add-on per line using `key|Label|Price`:
+
+```text
+packing|Full packing|80
+unpacking|Unpacking|45
+```
+
+All configured amounts must use the same currency. Currency conversion is not provided.
+
+### Not implemented in 0.1.0
+This is an early MVP, not the complete feature set originally planned. The following are not included yet:
+- Map provider integration, address autocomplete and road-route distance
+- Jalali/Persian date picker (the current date input follows the browser locale)
+- Request management, customer records and email notifications
+- Proforma invoice generation and PDF attachments
+- Full WPML integration and complete reviewed Persian/English UI translations
+- Independent pricing profiles per widget instance
+- Comprehensive Elementor style controls for every component and state
+- GDPR consent workflow and configurable data-retention controls
+
+Default rates are sample values only. Configure and verify all rates before production use.
+
+### Security notes
+- Settings require the `manage_options` capability and are sanitized.
+- Quote requests are protected by a WordPress nonce.
+- Totals are recalculated server-side; browser-submitted totals are not trusted.
+
+### Development
+The plugin uses native WordPress hooks and does not bundle third-party PHP dependencies. Keep plugin classes and front-end selectors prefixed with `Mero_TC` / `mero-tc`.
+
+### License and author
+GPL-2.0-or-later. See [LICENSE](LICENSE).  
+Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
+
+---
+
+## فارسی
+
+### معرفی
+افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
+
+### وضعیت انتشار
+- نسخه: **0.1.0**
+- وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
+- نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
+- برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.
+
+### امکانات موجود
+- ویجت اختصاصی **Mero Transport Calculator** برای المنتور
+- شورت‌کد: `[mero_transport_calculator]`
+- فرم تک‌صفحه‌ای واکنش‌گرا و پنل برآورد زنده
+- تنظیم نماد ارز و محل نمایش آن از پیشخوان
+- تنظیم هزینه پایه، نرخ هر کیلومتر، هزینه طبقات، هزینه نیروی انسانی و درصد مالیات
+- مدیریت فهرست خدمات جانبی
+- محاسبه با AJAX و محاسبه مجدد مبلغ در سمت سرور
+- استفاده از کیلومتر برای مسافت
+- نمایش توضیح غیرقطعی بودن برآورد
+
+### نصب
+1. از بخش Code گزینه Download ZIP را انتخاب کنید.
+2. فایل را استخراج و پوشه افزونه را در مسیر `wp-content/plugins/mero-transport-cost-calculator/` بارگذاری کنید.
+3. افزونه **Mero Transport Cost Calculator** را در وردپرس فعال کنید.
+4. تعرفه‌ها را از منوی **Transport Calculator** تنظیم کنید.
+5. در المنتور ویجت **Mero Transport Calculator** را جست‌وجو و به صفحه اضافه کنید؛ یا از شورت‌کد استفاده کنید.
+
+### قالب خدمات جانبی
+هر خدمت را در یک خط و با قالب `key|عنوان|قیمت` وارد کنید:
+
+```text
+packing|بسته‌بندی کامل|80
+unpacking|بازکردن بسته‌بندی|45
+```
+
+تمام مبالغ باید از یک ارز واحد باشند. تبدیل ارز در این نسخه وجود ندارد.
+
+### مواردی که هنوز پیاده‌سازی نشده‌اند
+این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر در نسخه 0.1.0 موجود نیستند:
+- اتصال به سرویس نقشه، تکمیل خودکار آدرس و محاسبه مسیر جاده‌ای
+- تاریخ‌نگار شمسی (ورودی تاریخ فعلی از زبان/تنظیمات مرورگر پیروی می‌کند)
+- مدیریت درخواست‌ها، اطلاعات مشتری و ارسال ایمیل
+- تولید پیش‌فاکتور و پیوست PDF
+- اتصال کامل WPML و ترجمه بازبینی‌شده تمام اجزای رابط کاربری به فارسی و انگلیسی
+- تعرفه مستقل برای هر نمونه ویجت
+- کنترل‌های کامل استایل برای تمام اجزا و حالت‌ها
+- گردش‌کار رضایت GDPR و تنظیم مدت نگهداری داده‌ها
+
+تعرفه‌های پیش‌فرض صرفاً نمونه هستند و قیمت واقعی خدمات محسوب نمی‌شوند. پیش از استفاده عملی، تمام تعرفه‌ها را تنظیم و بررسی کنید.
+
+### نکات امنیتی
+- دسترسی تنظیمات به کاربران دارای قابلیت `manage_options` محدود شده و ورودی‌ها پاک‌سازی می‌شوند.
+- درخواست محاسبه با nonce وردپرس اعتبارسنجی می‌شود.
+- مبلغ در سمت سرور از روی تعرفه‌های ذخیره‌شده دوباره محاسبه می‌شود.
+
+### توسعه و مجوز
+افزونه بر پایه هوک‌های استاندارد وردپرس است و وابستگی PHP شخص ثالثی همراه آن نیست. برای کلاس‌ها و انتخابگرهای رابط کاربری از پیشوندهای `Mero_TC` و `mero-tc` استفاده کنید.
+
+مجوز GPL-2.0-or-later؛ جزئیات در [LICENSE](LICENSE).  
+توسعه‌دهنده: نیما مسعودی — [nimawebonline.ir](https://nimawebonline.ir/)

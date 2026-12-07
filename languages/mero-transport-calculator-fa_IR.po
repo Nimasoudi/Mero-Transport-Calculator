@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mero Transport Cost Calculator 0.1.0\\n"
+"Language: fa_IR\\n"
+"MIME-Version: 1.0\\n"
+"Content-Type: text/plain; charset=UTF-8\\n"
+"Content-Transfer-Encoding: 8bit\\n"
+"Plural-Forms: nplurals=1; plural=0;\\n"
+
+msgid "Transport Calculator"
+msgstr "ماشین‌حساب حمل‌ونقل"
+
+msgid "Mero Transport Calculator"
+msgstr "ماشین‌حساب حمل‌ونقل مرو"
+
+msgid "Configure the default estimate rates. Each amount uses the selected calculator currency; no currency conversion is performed."
+msgstr "تعرفه‌های پیش‌فرض برآورد را تنظیم کنید. تمام مبالغ با ارز انتخاب‌شده محاسبه می‌شوند و تبدیل ارز انجام نمی‌شود."
+
+msgid "Currency symbol"
+msgstr "نماد ارز"
+
+msgid "Currency position"
+msgstr "محل نمایش نماد ارز"
+
+msgid "After amount"
+msgstr "بعد از مبلغ"
+
+msgid "Before amount"
+msgstr "قبل از مبلغ"
+
+msgid "Base fee"
+msgstr "هزینه پایه"
+
+msgid "Rate per km"
+msgstr "نرخ هر کیلومتر"
+
+msgid "Fee per flight of stairs"
+msgstr "هزینه هر طبقه"
+
+msgid "Fee per mover"
+msgstr "هزینه هر نیروی جابه‌جایی"
+
+msgid "Tax (%)"
+msgstr "مالیات (درصد)"
+
+msgid "Add-ons (one per line: key|label|price)"
+msgstr "خدمات جانبی (هر مورد در یک خط با قالب key|عنوان|قیمت)"
+
+msgid "LIVE ESTIMATE"
+msgstr "برآورد زنده هزینه"
+
+msgid "Calculate your transport cost"
+msgstr "هزینه حمل‌ونقل خود را محاسبه کنید"
+
+msgid "Adjust your move details to see an indicative estimate."
+msgstr "جزئیات جابه‌جایی را تغییر دهید تا برآورد تقریبی هزینه را مشاهده کنید."
+
+msgid "Move type"
+msgstr "نوع جابه‌جایی"
+
+msgid "Residential"
+msgstr "مسکونی"
+
+msgid "Commercial"
+msgstr "تجاری"
+
+msgid "Long distance"
+msgstr "مسافت طولانی"
+
+msgid "Packing only"
+msgstr "فقط بسته‌بندی"
+
+msgid "Storage"
+msgstr "انبارداری"
+
+msgid "Specialty"
+msgstr "وسایل خاص"
+
+msgid "Home / space size"
+msgstr "اندازه خانه / محل"
+
+msgid "Distance (km)"
+msgstr "مسافت (کیلومتر)"
+
+msgid "Distance in kilometres"
+msgstr "مسافت بر حسب کیلومتر"
+
+msgid "Flights at pickup"
+msgstr "تعداد طبقات مبدأ"
+
+msgid "Flights at drop-off"
+msgstr "تعداد طبقات مقصد"
+
+msgid "Moving from"
+msgstr "مبدأ جابه‌جایی"
+
+msgid "Moving to"
+msgstr "مقصد جابه‌جایی"
+
+msgid "Additional services"
+msgstr "خدمات جانبی"
+
+msgid "Preferred move date"
+msgstr "تاریخ پیشنهادی جابه‌جایی"
+
+msgid "Number of movers"
+msgstr "تعداد نیروی جابه‌جایی"
+
+msgid "Anything else we should know? (max. 500 characters)"
+msgstr "نکته دیگری هست که باید بدانیم؟ (حداکثر ۵۰۰ نویسه)"
+
+msgid "Update estimate"
+msgstr "به‌روزرسانی برآورد"
+
+msgid "This is a non-binding estimate and not a final offer."
+msgstr "این برآورد تعهدآور نیست و پیشنهاد نهایی محسوب نمی‌شود."
+
+msgid "YOUR LIVE ESTIMATE"
+msgstr "برآورد زنده شما"
+
+msgid "Distance & services"
+msgstr "مسافت و خدمات"
+
+msgid "Tax"
+msgstr "مالیات"
+
+msgid "Estimated total"
+msgstr "مبلغ کل تخمینی"
+
+msgid "Calculating…"
+msgstr "در حال محاسبه…"
+
+msgid "Unable to calculate this estimate. Please try again."
+msgstr "محاسبه این برآورد انجام نشد. لطفاً دوباره تلاش کنید."
+
+msgid "Calculator"
+msgstr "ماشین‌حساب"
+
+msgid "Heading"
+msgstr "عنوان"
+
+msgid "Container"
+msgstr "کادر اصلی"
+
+msgid "Accent color"
+msgstr "رنگ تأکیدی"

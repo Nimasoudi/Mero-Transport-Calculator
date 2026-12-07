@@ -1,0 +1,142 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\\n"
+"MIME-Version: 1.0\\n"
+
+msgid "Transport Calculator"
+msgstr ""
+
+msgid "Mero Transport Calculator"
+msgstr ""
+
+msgid "Configure the default estimate rates. Each amount uses the selected calculator currency; no currency conversion is performed."
+msgstr ""
+
+msgid "Currency symbol"
+msgstr ""
+
+msgid "Currency position"
+msgstr ""
+
+msgid "After amount"
+msgstr ""
+
+msgid "Before amount"
+msgstr ""
+
+msgid "Base fee"
+msgstr ""
+
+msgid "Rate per km"
+msgstr ""
+
+msgid "Fee per flight of stairs"
+msgstr ""
+
+msgid "Fee per mover"
+msgstr ""
+
+msgid "Tax (%)"
+msgstr ""
+
+msgid "Add-ons (one per line: key|label|price)"
+msgstr ""
+
+msgid "LIVE ESTIMATE"
+msgstr ""
+
+msgid "Calculate your transport cost"
+msgstr ""
+
+msgid "Adjust your move details to see an indicative estimate."
+msgstr ""
+
+msgid "Move type"
+msgstr ""
+
+msgid "Residential"
+msgstr ""
+
+msgid "Commercial"
+msgstr ""
+
+msgid "Long distance"
+msgstr ""
+
+msgid "Packing only"
+msgstr ""
+
+msgid "Storage"
+msgstr ""
+
+msgid "Specialty"
+msgstr ""
+
+msgid "Home / space size"
+msgstr ""
+
+msgid "Distance (km)"
+msgstr ""
+
+msgid "Distance in kilometres"
+msgstr ""
+
+msgid "Flights at pickup"
+msgstr ""
+
+msgid "Flights at drop-off"
+msgstr ""
+
+msgid "Moving from"
+msgstr ""
+
+msgid "Moving to"
+msgstr ""
+
+msgid "Additional services"
+msgstr ""
+
+msgid "Preferred move date"
+msgstr ""
+
+msgid "Number of movers"
+msgstr ""
+
+msgid "Anything else we should know? (max. 500 characters)"
+msgstr ""
+
+msgid "Update estimate"
+msgstr ""
+
+msgid "This is a non-binding estimate and not a final offer."
+msgstr ""
+
+msgid "YOUR LIVE ESTIMATE"
+msgstr ""
+
+msgid "Distance & services"
+msgstr ""
+
+msgid "Tax"
+msgstr ""
+
+msgid "Estimated total"
+msgstr ""
+
+msgid "Calculating…"
+msgstr ""
+
+msgid "Unable to calculate this estimate. Please try again."
+msgstr ""
+
+msgid "Calculator"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Container"
+msgstr ""
+
+msgid "Accent color"
+msgstr ""

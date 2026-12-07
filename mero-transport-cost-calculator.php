@@ -1,6 +1,7 @@
 <?php
 /**
  * Plugin Name: Mero Transport Cost Calculator
+ * Plugin URI: https://github.com/Nimasoudi/Mero-Transport-Calculator
  * Description: A configurable, single-page transport estimate calculator with an Elementor widget.
  * Version: 0.1.0
  * Requires at least: 6.4
@@ -21,6 +22,7 @@ define( 'MERO_TC_URL', plugin_dir_url( __FILE__ ) );
 require_once MERO_TC_PATH . 'includes/class-mero-tc-core.php';
 
 add_action( 'plugins_loaded', static function () {
+    load_plugin_textdomain( 'mero-transport-calculator', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
     Mero_TC_Core::instance();
 } );
 

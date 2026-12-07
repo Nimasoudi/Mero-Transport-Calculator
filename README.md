@@ -3,7 +3,7 @@
 **A WordPress transport-estimate calculator with an Elementor widget.**  
 **ماشین‌حساب برآورد هزینه حمل‌ونقل وردپرس با ویجت اختصاصی المنتور**
 
-[English](#english) · [فارسی](#فارسی)
+[English](#english) · [فارسی](#فارسی) · [Feature audit / ماتریس امکانات](FEATURE-MATRIX.md)
 
 ---
 

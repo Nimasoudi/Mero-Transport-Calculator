@@ -102,13 +102,14 @@ final class Mero_TC_Core {
     }
 
     public function shortcode( $atts = array() ) {
+        $atts = shortcode_atts( array( 'heading' => __( 'Calculate your transport cost', 'mero-transport-calculator' ) ), $atts, 'mero_transport_calculator' );
         wp_enqueue_style( 'mero-tc-front' );
         wp_enqueue_script( 'mero-tc-front' );
         $s = $this->settings();
         $addons = $this->get_addons( $s );
         ob_start(); ?>
         <div class="mero-tc" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
-            <div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php esc_html_e( 'LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><h2><?php esc_html_e( 'Calculate your transport cost', 'mero-transport-calculator' ); ?></h2><p><?php esc_html_e( 'Adjust your move details to see an indicative estimate.', 'mero-transport-calculator' ); ?></p></div>
+            <div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php esc_html_e( 'LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><h2><?php echo esc_html( $atts['heading'] ); ?></h2><p><?php esc_html_e( 'Adjust your move details to see an indicative estimate.', 'mero-transport-calculator' ); ?></p></div>
             <div class="mero-tc__layout">
                 <form class="mero-tc__form">
                     <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><option value="residential"><?php esc_html_e( 'Residential', 'mero-transport-calculator' ); ?></option><option value="commercial"><?php esc_html_e( 'Commercial', 'mero-transport-calculator' ); ?></option><option value="long_distance"><?php esc_html_e( 'Long distance', 'mero-transport-calculator' ); ?></option><option value="packing_only"><?php esc_html_e( 'Packing only', 'mero-transport-calculator' ); ?></option><option value="storage"><?php esc_html_e( 'Storage', 'mero-transport-calculator' ); ?></option><option value="specialty"><?php esc_html_e( 'Specialty', 'mero-transport-calculator' ); ?></option></select></label>

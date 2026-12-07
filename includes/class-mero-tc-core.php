@@ -28,7 +28,7 @@ final class Mero_TC_Core {
             'stair_fee' => 12,
             'mover_fee' => 35,
             'tax_percent' => 0,
-            'addons' => "packing|Full packing|80\nunpacking|Unpacking|45\nstorage|One month storage|90\npiano|Piano / specialty item|120\ndisassembly|Furniture disassembly|35",
+            'addons' => implode( "\n", array( 'packing|' . __( 'Full packing', 'mero-transport-calculator' ) . '|80', 'unpacking|' . __( 'Unpacking', 'mero-transport-calculator' ) . '|45', 'storage|' . __( 'One month storage', 'mero-transport-calculator' ) . '|90', 'piano|' . __( 'Piano / specialty item', 'mero-transport-calculator' ) . '|120', 'disassembly|' . __( 'Furniture disassembly', 'mero-transport-calculator' ) . '|35' ) ),
         );
     }
 
@@ -113,7 +113,7 @@ final class Mero_TC_Core {
             <div class="mero-tc__layout">
                 <form class="mero-tc__form">
                     <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><option value="residential"><?php esc_html_e( 'Residential', 'mero-transport-calculator' ); ?></option><option value="commercial"><?php esc_html_e( 'Commercial', 'mero-transport-calculator' ); ?></option><option value="long_distance"><?php esc_html_e( 'Long distance', 'mero-transport-calculator' ); ?></option><option value="packing_only"><?php esc_html_e( 'Packing only', 'mero-transport-calculator' ); ?></option><option value="storage"><?php esc_html_e( 'Storage', 'mero-transport-calculator' ); ?></option><option value="specialty"><?php esc_html_e( 'Specialty', 'mero-transport-calculator' ); ?></option></select></label>
-                    <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><option value="350">Studio</option><option value="600">1 Bedroom</option><option value="900">2 Bedroom</option><option value="1400">3 Bedroom</option><option value="2000">4+ Bedroom / Office</option></select></label>
+                    <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><option value="350"><?php esc_html_e( 'Studio', 'mero-transport-calculator' ); ?></option><option value="600"><?php esc_html_e( '1 Bedroom', 'mero-transport-calculator' ); ?></option><option value="900"><?php esc_html_e( '2 Bedroom', 'mero-transport-calculator' ); ?></option><option value="1400"><?php esc_html_e( '3 Bedroom', 'mero-transport-calculator' ); ?></option><option value="2000"><?php esc_html_e( '4+ Bedroom / Office', 'mero-transport-calculator' ); ?></option></select></label>
                     <label><?php esc_html_e( 'Distance (km)', 'mero-transport-calculator' ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
                     <div class="mero-tc__range"><input type="range" min="1" max="500" value="25" aria-label="<?php esc_attr_e( 'Distance in kilometres', 'mero-transport-calculator' ); ?>" data-distance-range></div>
                     <div class="mero-tc__two"><label><?php esc_html_e( 'Flights at pickup', 'mero-transport-calculator' ); ?><input type="number" name="stairs_from" min="0" max="100" value="0"></label><label><?php esc_html_e( 'Flights at drop-off', 'mero-transport-calculator' ); ?><input type="number" name="stairs_to" min="0" max="100" value="0"></label></div>

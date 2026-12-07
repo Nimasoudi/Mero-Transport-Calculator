@@ -1,0 +1,35 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dependencies and build output
+/vendor/
+/node_modules/
+/dist/
+/build/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.log
+.phpunit.cache/
+
+# Local WordPress installs and generated files
+/wp/
+/wordpress/
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/upgrade/
+
+# Archives and temporary files
+*.zip
+*.tar
+*.tar.gz
+*.tmp
+*.bak

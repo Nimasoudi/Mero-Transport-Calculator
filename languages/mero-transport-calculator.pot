@@ -140,3 +140,36 @@ msgstr ""
 
 msgid "Accent color"
 msgstr ""
+
+msgid "Studio"
+msgstr ""
+
+msgid "1 Bedroom"
+msgstr ""
+
+msgid "2 Bedroom"
+msgstr ""
+
+msgid "3 Bedroom"
+msgstr ""
+
+msgid "4+ Bedroom / Office"
+msgstr ""
+
+msgid "Full packing"
+msgstr ""
+
+msgid "Unpacking"
+msgstr ""
+
+msgid "One month storage"
+msgstr ""
+
+msgid "Piano / specialty item"
+msgstr ""
+
+msgid "Furniture disassembly"
+msgstr ""
+
+msgid "Mero"
+msgstr ""

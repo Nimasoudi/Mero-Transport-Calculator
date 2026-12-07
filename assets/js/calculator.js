@@ -1,0 +1,55 @@
+(function () {
+    'use strict';
+    function formatRequest(form) {
+        var data = new FormData(form);
+        data.append('action', 'mero_tc_quote');
+        data.append('nonce', MeroTC.nonce);
+        return data;
+    }
+    function update(form) {
+        var root = form.closest('.mero-tc');
+        if (!root) return;
+        var status = root.querySelector('[data-mero-status]');
+        if (status) status.textContent = MeroTC.strings.calculating;
+        fetch(MeroTC.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formatRequest(form) })
+            .then(function (response) { return response.json(); })
+            .then(function (response) {
+                if (!response || !response.success) throw new Error('quote');
+                var d = response.data;
+                ['total', 'total-line'].forEach(function (key) {
+                    var el = root.querySelector('[data-mero-' + key + ']');
+                    if (el) el.textContent = d.total;
+                });
+                [['base', d.base], ['extra', d.extra], ['tax', d.tax]].forEach(function (pair) {
+                    var el = root.querySelector('[data-mero-' + pair[0] + ']');
+                    if (el) el.textContent = pair[1];
+                });
+                if (status) status.textContent = '';
+            })
+            .catch(function () { if (status) status.textContent = MeroTC.strings.error; });
+    }
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-mero-submit]');
+        if (!button) return;
+        var form = button.closest('form');
+        if (form) update(form);
+    });
+    document.addEventListener('change', function (event) {
+        var form = event.target.closest('.mero-tc__form');
+        if (form && event.target.matches('input, select, textarea')) {
+            var range = form.querySelector('[data-distance-range]');
+            var distance = form.querySelector('[name="distance"]');
+            if (event.target === range && distance) distance.value = range.value;
+            if (event.target === distance && range) range.value = distance.value;
+            update(form);
+        }
+    });
+    document.addEventListener('input', function (event) {
+        if (event.target.matches('[data-distance-range]')) {
+            var form = event.target.closest('form');
+            var distance = form && form.querySelector('[name="distance"]');
+            if (distance) distance.value = event.target.value;
+            if (form) update(form);
+        }
+    });
+}());

@@ -2,7 +2,6 @@
 Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
-Tested up to: 6.7
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPLv2 or later
@@ -15,6 +14,8 @@ A single-page transport estimate calculator with an Elementor widget and configu
 Mero Transport Cost Calculator adds a responsive transport estimate calculator to WordPress. Use the Elementor widget or the [mero_transport_calculator] shortcode.
 
 Version 0.1.0 includes configurable currency, base fee, kilometre rate, stair and mover fees, tax percentage, editable add-ons, and server-side quote calculation.
+
+A Persian (Iran) gettext translation is included. English is the source language.
 
 This is an early MVP. Map routing, Jalali date picker, customer request management, PDF invoices, email workflows, full WPML integration and per-widget pricing profiles are not included yet.
 

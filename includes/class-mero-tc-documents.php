@@ -72,13 +72,13 @@ final class Mero_TC_Documents {
         if ( ! is_array( $request ) || ! is_array( $quote ) ) { return new WP_Error( 'mero_tc_document_data', __( 'The saved request data is incomplete.', 'mero-transport-calculator' ) ); }
 
         $language = isset( $request['language'] ) ? Mero_TC_Locale::resolve( $request['language'] ) : Mero_TC_Locale::resolve();
-        $language_state = Mero_TC_Locale::switch_language( $language );
         $company = self::company_settings();
         $profile = self::settings( $row->profile_id );
         $is_proforma = 'proforma' === $kind;
         if ( $is_proforma && empty( $request['proforma_requested'] ) ) {
             return new WP_Error( 'mero_tc_proforma_not_requested', __( 'A pro forma document was not requested by the customer.', 'mero-transport-calculator' ) );
         }
+        $language_state = Mero_TC_Locale::switch_language( $language );
         $prefix = sanitize_text_field( $company['proforma_prefix'] );
         $proforma_number = $prefix . '-' . $row->request_number;
         $valid_days = min( 365, max( 1, absint( $company['proforma_validity_days'] ) ) );

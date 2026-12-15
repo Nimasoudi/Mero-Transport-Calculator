@@ -39,9 +39,9 @@ final class Mero_TC_WPML {
             Mero_TC_Core::defaults()
         );
 
-        self::register_rows( $settings['move_types'], 2, 'move_type_' );
-        self::register_rows( $settings['space_sizes'], 2, 'space_size_' );
-        self::register_rows( $settings['addons'], 2, 'addon_' );
+        self::register_rows( $settings['move_types'], 1, 'move_type_' );
+        self::register_rows( $settings['space_sizes'], 1, 'space_size_' );
+        self::register_rows( $settings['addons'], 1, 'addon_' );
     }
 
     private static function register_rows( $raw, $label_column, $prefix ) {

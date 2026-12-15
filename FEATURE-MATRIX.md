@@ -33,7 +33,6 @@ This document audits the current development branch, based on the 0.8.0 configur
 
 - Full WPML String Translation coverage for administrator-authored move/space option labels, email templates and company/document templates; custom option labels use the existing optional translation integration where available.
 - Currency catalog, per-calculator currency selection, custom unit catalog or currency conversion.
-- Translation of administrator-authored labels in the optional WPML String Translation module; the built-in calculator form UI is translated in English, German and Persian.
 - Configurable GDPR data-retention and deletion controls, privacy-policy link/versioning, and third-party map privacy disclosure. The current required checkbox records processing consent only; marketing consent is not collected.
 - Sticky bottom mobile estimate panel; on mobile the summary is moved above the form and is not sticky.
 

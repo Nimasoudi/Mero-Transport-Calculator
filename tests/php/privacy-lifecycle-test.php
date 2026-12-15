@@ -87,6 +87,7 @@ privacy_assert( '2.1', $export['data'][0]['data'][9]['value'], 'export includes 
 
 $erase = Mero_TC_Privacy::erase_personal_data( 'alex@example.com' );
 privacy_assert( true, $erase['items_removed'], 'eraser reports matching records removed' );
+privacy_assert( true, $erase['done'], 'eraser reports completion after deletion' );
 privacy_assert( 'alex@example.com', $GLOBALS['wpdb']->deleted[0][1]['customer_email'], 'eraser deletes by normalized customer email' );
 
 privacy_assert( 0, Mero_TC_Privacy::cleanup_expired_requests(), 'zero retention days disables automatic cleanup' );

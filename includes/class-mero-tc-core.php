@@ -13,6 +13,8 @@ final class Mero_TC_Core {
     private function __construct() {
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
+        add_action( 'update_option_' . self::OPTION, array( $this, 'register_wpml_strings' ), 10, 2 );
+        add_action( 'added_option', array( $this, 'register_wpml_strings_on_add' ), 10, 2 );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_assets' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
         add_action( 'wp_ajax_mero_tc_quote', array( $this, 'ajax_quote' ) );
@@ -156,6 +158,47 @@ final class Mero_TC_Core {
         ) );
     }
 
+    public function register_wpml_strings_on_add( $option, $value ) {
+        if ( self::OPTION === $option ) { $this->register_wpml_strings( array(), $value ); }
+    }
+
+    public function register_wpml_strings( $old_value, $value ) {
+        if ( ! is_array( $value ) ) { return; }
+        $this->register_wpml_strings_for_settings( $value, 'Default pricing' );
+        if ( ! empty( $value['profiles'] ) && is_array( $value['profiles'] ) ) {
+            foreach ( $value['profiles'] as $profile ) {
+                if ( ! is_array( $profile ) ) { continue; }
+                $profile_id = isset( $profile['id'] ) ? sanitize_key( $profile['id'] ) : 'profile';
+                $profile_settings = isset( $profile['settings'] ) && is_array( $profile['settings'] ) ? $profile['settings'] : $profile;
+                $this->register_wpml_strings_for_settings( $profile_settings, 'Pricing profile ' . $profile_id );
+            }
+        }
+    }
+
+    private function register_wpml_strings_for_settings( $settings, $scope ) {
+        foreach ( array( 'company_name' => 'Company name', 'company_address' => 'Company address' ) as $key => $label ) {
+            if ( isset( $settings[ $key ] ) ) {
+                Mero_TC_Locale::register_custom_string( $settings[ $key ], $label );
+            }
+        }
+        if ( ! empty( $settings['addons'] ) ) {
+            foreach ( preg_split( '/\r\n|\r|\n/', (string) $settings['addons'] ) as $line ) {
+                $parts = array_map( 'trim', explode( '|', $line ) );
+                if ( count( $parts ) >= 3 && '' !== $parts[0] ) {
+                    Mero_TC_Locale::register_custom_string( $parts[1], $scope . ' - Add-on service' );
+                }
+            }
+        }
+        $rules = Mero_TC_Pricing_Engine::sanitize( isset( $settings['pricing_rules'] ) ? $settings['pricing_rules'] : null );
+        foreach ( array( 'move_types' => 'Move type option', 'space_sizes' => 'Space size option' ) as $group => $label ) {
+            foreach ( $rules[ $group ] as $option ) {
+                if ( ! empty( $option['label'] ) ) {
+                    Mero_TC_Locale::register_custom_string( $option['label'], $scope . ' - ' . $label );
+                }
+            }
+        }
+    }
+
     public function sanitize_settings( $input ) {
         $defaults = self::defaults();
         $out = array();
@@ -226,7 +269,7 @@ final class Mero_TC_Core {
                         <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
                         <?php endforeach; ?>
                         <tr><td colspan="2"><?php $this->render_pricing_rules_editor( self::OPTION, $s ); ?></td></tr>
-                        <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Default add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="5" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea></td></tr>
+                        <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Default add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="5" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea><p class="description"><?php esc_html_e( 'With WPML String Translation active, add-on and pricing option labels are registered automatically when you save these settings.', 'mero-transport-calculator' ); ?></p></td></tr>
                     </table>
                 </section>
                 <section class="mero-tc-admin__section">
@@ -262,6 +305,7 @@ final class Mero_TC_Core {
                         <tr><th><label for="mero-tc-proforma-validity"><?php esc_html_e( 'Pro forma validity (days)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" max="365" id="mero-tc-proforma-validity" name="<?php echo esc_attr( self::OPTION ); ?>[proforma_validity_days]" value="<?php echo esc_attr( $s['proforma_validity_days'] ); ?>"></td></tr>
                     </table>
                     <p class="description"><?php esc_html_e( 'Pro forma PDFs are generated and sent only when the customer explicitly selects the request option. They are non-tax documents, not official tax invoices.', 'mero-transport-calculator' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'Company name and address are also registered with WPML String Translation when settings are saved. Translate them under the Mero Transport Calculator text domain.', 'mero-transport-calculator' ); ?></p>
                 </section>
                 <?php submit_button(); ?>
             </form>

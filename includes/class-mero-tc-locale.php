@@ -359,6 +359,9 @@ final class Mero_TC_Locale {
                 'Colors' => 'رنگ‌ها',
                 'Borders and corners' => 'کادرها و گوشه‌ها',
                 'Interactive states' => 'حالت‌های تعاملی',
+                'Transport Calculator' => 'ماشین‌حساب حمل‌ونقل',
+                'Company name' => 'نام شرکت',
+                'Company address' => 'نشانی شرکت',
             ),
             'de' => array(
                 'LIVE ESTIMATE' => 'Kostenschätzung in Echtzeit',
@@ -600,6 +603,9 @@ final class Mero_TC_Locale {
                 'Colors' => 'Farben',
                 'Borders and corners' => 'Rahmen und Ecken',
                 'Interactive states' => 'Interaktive Zustände',
+                'Transport Calculator' => 'Transportkostenrechner',
+                'Company name' => 'Firmenname',
+                'Company address' => 'Firmenanschrift',
             ),
         );
     }

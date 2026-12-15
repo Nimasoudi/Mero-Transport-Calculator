@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   syntax:
@@ -34,3 +35,38 @@ jobs:
         run: |
           php tests/php/wpml-string-registration-test.php
           php tests/php/privacy-lifecycle-test.php
+
+  wordpress-integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP and PHPUnit
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli
+          tools: phpunit:9.6
+      - name: Install WordPress test library
+        run: |
+          mkdir -p bin
+          curl -fsSL https://raw.githubusercontent.com/wp-cli/scaffold-command/master/templates/install-wp-tests.sh -o bin/install-wp-tests.sh
+          bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+      - name: Install PHPUnit polyfills
+        run: composer require --dev yoast/phpunit-polyfills:^2.0 --no-interaction --no-progress
+      - name: Run WordPress integration tests
+        env:
+          WP_TESTS_DIR: /tmp/wordpress-tests-lib
+          WP_TESTS_PHPUNIT_POLYFILLS_PATH: ${{ github.workspace }}/vendor/yoast/phpunit-polyfills
+        run: phpunit -c phpunit.xml.dist

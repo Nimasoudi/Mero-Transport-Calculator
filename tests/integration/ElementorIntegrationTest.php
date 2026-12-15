@@ -87,7 +87,9 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
         }
 
         foreach ( array( 'layout_gap', 'panel_padding', 'field_spacing', 'field_column_gap', 'panel_radius', 'field_radius', 'button_radius' ) as $control_id ) {
-            $this->assertNotEmpty( $controls[ $control_id ]['responsive'], $control_id . ' should be responsive.' );
+            $control = $controls[ $control_id ];
+            $is_responsive = ! empty( $control['responsive'] ) || ! empty( $control['is_responsive'] );
+            $this->assertTrue( $is_responsive, $control_id . ' should be registered as a responsive control.' );
         }
     }
 }

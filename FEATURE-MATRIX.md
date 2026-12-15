@@ -9,7 +9,7 @@ This document audits the current development branch, based on the 0.6.0 multilin
 | Area | English | فارسی |
 |---|---|---|
 | WordPress | Plugin bootstrap, admin settings page, shortcode | هسته افزونه، صفحه تنظیمات پیشخوان و شورت‌کد |
-| Elementor | Dedicated widget in the Mero category | ویجت اختصاصی در دسته Mero |
+| Elementor | Dedicated widget with per-instance content visibility, typography, colors, panel/input/button styling, borders, spacing and responsive controls | ویجت اختصاصی با کنترل نمایش محتوا، تایپوگرافی، رنگ‌ها، ظاهر پنل/فیلد/دکمه، حاشیه‌ها، فاصله‌ها و تنظیمات واکنش‌گرا به‌صورت مستقل برای هر نمونه |
 | Form | Single-page responsive form | فرم تک‌صفحه‌ای واکنش‌گرا |
 | Quote calculation | AJAX request protected by a WordPress nonce; total recalculated in PHP from saved settings | محاسبه AJAX با nonce وردپرس و محاسبه مجدد مبلغ در PHP بر اساس تنظیمات ذخیره‌شده |
 | Pricing inputs | Base fee, distance in km, pickup/drop-off stairs, movers, selected add-ons, configurable move-type multipliers/fixed fees, space-size fees, long-distance rate, early-booking discount and optional tax | هزینه پایه، مسافت کیلومتری، طبقات، نیرو، خدمات جانبی، ضرایب و هزینه ثابت نوع جابه‌جایی، هزینه اندازه محل، نرخ مسافت طولانی، تخفیف رزرو زودهنگام و مالیات اختیاری |

@@ -71,4 +71,17 @@ $GLOBALS['mero_test_locale'] = 'fa_IR';
 assert_same( 'شماره پیگیری درخواست', Mero_TC_Locale::filter_gettext( 'Request reference', 'Request reference', 'mero-transport-calculator' ), 'built-in Persian translations apply to document strings without WPML' );
 assert_same( 'Other domain', Mero_TC_Locale::filter_gettext( 'Other domain', 'Translated elsewhere', 'another-domain' ), 'the translation filter leaves other text domains unchanged' );
 
+assert_same( 'Privatumzug', Mero_TC_Locale::translate_custom( 'Residential', 'de', 'Move type option' ), 'built-in move-type labels translate without WPML' );
+assert_same( 'مسکونی', Mero_TC_Locale::translate_custom( 'Residential', 'fa', 'Move type option' ), 'built-in Persian move-type labels translate without WPML' );
+assert_same( 'Kompletter Verpackungsservice', Mero_TC_Locale::translate_custom( 'Full packing', 'de', 'Add-on service' ), 'built-in add-on labels translate without WPML' );
+assert_same( 'Großraumwohnung', Mero_TC_Locale::translate_custom( 'Large home', 'de', 'Space size option' ), 'custom labels remain unchanged without WPML when no built-in mapping exists' );
+$GLOBALS['mero_test_locale'] = 'de_DE';
+assert_same( 'Bitte geben Sie die Abhol- und Zieladresse ein.', Mero_TC_Locale::filter_gettext( 'Please enter both pickup and destination addresses.', 'Please enter both pickup and destination addresses.', 'mero-transport-calculator' ), 'Google Maps address validation is translated in German' );
+assert_same( 'Akzentfarbe', Mero_TC_Locale::filter_gettext( 'Accent color', 'Accent color', 'mero-transport-calculator' ), 'Elementor style controls are translated in German' );
+assert_same( 'Preis pro Treppenetage', Mero_TC_Locale::filter_gettext( 'Fee per flight of stairs', 'Fee per flight of stairs', 'mero-transport-calculator' ), 'dynamic pricing labels are translated in German' );
+$GLOBALS['mero_test_locale'] = 'fa_IR';
+assert_same( 'لطفاً نشانی مبدأ و مقصد را وارد کنید.', Mero_TC_Locale::filter_gettext( 'Please enter both pickup and destination addresses.', 'Please enter both pickup and destination addresses.', 'mero-transport-calculator' ), 'Google Maps address validation is translated in Persian' );
+assert_same( 'رنگ اصلی', Mero_TC_Locale::filter_gettext( 'Accent color', 'Accent color', 'mero-transport-calculator' ), 'Elementor style controls are translated in Persian' );
+
+
 echo "All WPML string translation tests passed.\n";

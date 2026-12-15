@@ -31,7 +31,8 @@ final class Mero_TC_Pricing_Engine {
 
     public static function sanitize( $raw ) {
         $defaults = self::defaults();
-        if ( is_string( $raw ) ) {
+        $legacy_json = is_string( $raw );
+        if ( $legacy_json ) {
             $decoded = json_decode( wp_unslash( $raw ), true );
         } else {
             $decoded = $raw;
@@ -42,7 +43,7 @@ final class Mero_TC_Pricing_Engine {
         foreach ( array( 'move_types', 'space_sizes' ) as $group ) {
             if ( ! isset( $decoded[ $group ] ) || ! is_array( $decoded[ $group ] ) ) { continue; }
             $fallbacks = $defaults[ $group ];
-            $items = array();
+            $items = $legacy_json ? $fallbacks : array();
             foreach ( $decoded[ $group ] as $raw_key => $raw_item ) {
                 if ( ! is_array( $raw_item ) ) { continue; }
                 $key = isset( $raw_item['key'] ) ? sanitize_key( $raw_item['key'] ) : sanitize_key( (string) $raw_key );

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.8.0 — Configurable move and space options
+- Add visual move-type and space-size editors to default pricing and every named pricing profile.
+- Allow administrators to add, edit, remove, enable/disable and order options with custom labels.
+- Connect move-type multipliers/fixed fees and space-size fixed fees/recommended mover counts to server-side quote calculation.
+- Replace the advanced JSON-only editor with structured controls for option and advanced pricing rules.
+- Preserve legacy JSON pricing rules and keep at least one active option in each group.
+- Add PHP behavior tests for custom options, disabled options, pricing calculations and legacy compatibility; extend CI checks for admin JavaScript.
+
 ## 0.7.1 — Jalali date reliability and tests
 - Expose reusable Jalali/Gregorian conversion helpers for browser use and automated Node.js tests.
 - Validate manually entered Jalali dates with strict month/day checks and canonical ISO Gregorian output.

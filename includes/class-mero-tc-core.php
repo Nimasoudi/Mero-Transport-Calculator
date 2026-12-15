@@ -299,7 +299,7 @@ final class Mero_TC_Core {
         wp_localize_script( 'mero-tc-front', 'MeroTC', array(
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce' => wp_create_nonce( 'mero_tc_quote' ),
-            'maps' => array( 'enabled' => ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ), 'browserKey' => $this->settings()['google_maps_browser_key'] ),
+            'maps' => array( 'enabled' => ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ) && ! empty( $this->settings()['google_routes_server_key'] ), 'browserKey' => $this->settings()['google_maps_browser_key'] ),
             'currency' => $this->settings()['currency_symbol'],
             'position' => $this->settings()['currency_position'],
             'strings' => array( 'calculating' => __( 'Calculating…', 'mero-transport-calculator' ), 'error' => __( 'Unable to calculate this estimate. Please try again.', 'mero-transport-calculator' ), 'requestError' => __( 'Unable to send your request. Please try again.', 'mero-transport-calculator' ), 'sending' => __( 'Sending request…', 'mero-transport-calculator' ) ),

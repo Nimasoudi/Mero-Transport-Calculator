@@ -63,10 +63,16 @@ jobs:
           mkdir -p bin
           curl -fsSL https://raw.githubusercontent.com/wp-cli/scaffold-command/master/templates/install-wp-tests.sh -o bin/install-wp-tests.sh
           bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+      - name: Install Elementor test dependency
+        run: |
+          mkdir -p /tmp/wordpress/wp-content/plugins
+          curl -fsSL https://downloads.wordpress.org/plugin/elementor.latest-stable.zip -o /tmp/elementor.zip
+          unzip -q /tmp/elementor.zip -d /tmp/wordpress/wp-content/plugins
       - name: Install PHPUnit polyfills
         run: composer require --dev yoast/phpunit-polyfills:^2.0 --no-interaction --no-progress
       - name: Run WordPress integration tests
         env:
           WP_TESTS_DIR: /tmp/wordpress-tests-lib
+          WP_CORE_DIR: /tmp/wordpress
           WP_TESTS_PHPUNIT_POLYFILLS_PATH: ${{ github.workspace }}/vendor/yoast/phpunit-polyfills
         run: phpunit -c phpunit.xml.dist

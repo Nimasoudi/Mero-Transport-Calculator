@@ -37,3 +37,6 @@
 .mero-tc--no-summary .mero-tc__layout{grid-template-columns:minmax(0,1fr)}
 .mero-tc .mero-tc__submit,.mero-tc .mero-tc__route-button{transition:background-color .18s ease,color .18s ease,border-color .18s ease}
 .mero-tc .mero-tc__form :focus-visible{outline-offset:2px}
+
+.mero-tc__privacy-note{margin:8px 0 0;color:var(--mero-tc-muted,#667085);font-size:12px;line-height:1.6}
+.mero-tc__privacy-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}

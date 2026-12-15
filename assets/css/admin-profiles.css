@@ -29,7 +29,7 @@
 .mero-tc-option-group__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .mero-tc-option-group__head h3, .mero-tc-option-group--advanced h3 { margin: 0; }
 .mero-tc-option-list { display: grid; gap: 10px; }
-.mero-tc-option-row { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)) auto; align-items: end; gap: 10px; padding: 12px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
+.mero-tc-option-row { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)) auto; align-items: end; gap: 10px; padding: 12px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
 .mero-tc-option-row label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; }
 .mero-tc-option-row input, .mero-tc-option-row select { width: 100%; max-width: 100%; }
 .mero-tc-option-row .button-link-delete { margin-bottom: 7px; }

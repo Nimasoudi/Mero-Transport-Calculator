@@ -1,8 +1,8 @@
 # Feature matrix / ماتریس وضعیت امکانات
 
-This document audits the current development branch, based on the 1.0.0 built-in translation development build. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
+This document audits the current development branch, based on the 1.0.1 built-in translation audit. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
 
-این سند کد واقعی نسخه **0.9.0** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
+این سند کد واقعی نسخه **1.0.1** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
 
 ## Implemented / پیاده‌سازی‌شده
 
@@ -19,7 +19,7 @@ This document audits the current development branch, based on the 1.0.0 built-in
 | Customer requests | Required customer contact form and processing consent; server-side validation; persistent request number and quote snapshot in a plugin-owned database table | فرم اطلاعات تماس و رضایت پردازش؛ اعتبارسنجی سمت سرور؛ ذخیره درخواست با شماره اختصاصی و snapshot برآورد در جدول اختصاصی افزونه |
 | Request administration | Admin inbox with status filtering, move details, estimate amount and status updates | صندوق درخواست‌ها در پیشخوان با فیلتر وضعیت، جزئیات جابه‌جایی، مبلغ برآورد و امکان تغییر وضعیت |
 | Google Maps | Optional map with click-to-select origin/destination, Places autocomplete and server-verified Google Routes driving distance; manual km mode remains available | نقشه اختیاری با انتخاب نقطه مبدأ و مقصد، تکمیل خودکار آدرس و محاسبه و اعتبارسنجی مسافت جاده‌ای با Routes API در سرور؛ حالت دستی کیلومتر نیز در دسترس است |
-| Localization | Built-in English, German and Persian translations for calculator UI, admin settings, request inbox, PDF and email strings; WPML remains optional for custom admin-authored labels | رابط کامل ماشین‌حساب به انگلیسی، آلمانی و فارسی؛ انتخاب زبان مستقل برای هر ویجت؛ تشخیص زبان صفحه با WPML و بازگشت به locale وردپرس؛ ثبت و ترجمه اختیاری برچسب‌های سفارشی مدیر؛ ذخیره زبان درخواست برای تولید PDF و ایمیل؛ راست‌چین فارسی و تقویم جلالی |
+| Localization | Built-in English, German and Persian translations for calculator UI, admin settings, request inbox, PDFs, emails, Google Maps validation and Elementor styling; standard default option labels translate without WPML, while custom admin-authored labels use optional WPML | رابط کامل ماشین‌حساب به انگلیسی، آلمانی و فارسی؛ انتخاب زبان مستقل برای هر ویجت؛ تشخیص زبان صفحه با WPML و بازگشت به locale وردپرس؛ ثبت و ترجمه اختیاری برچسب‌های سفارشی مدیر؛ ذخیره زبان درخواست برای تولید PDF و ایمیل؛ راست‌چین فارسی و تقویم جلالی |
 | Repository | Bilingual documentation, PHP/JS syntax workflows, Jalali Node.js tests and PHP pricing-option behavior tests | مستندات دوزبانه، گردش‌کار بررسی نحوی PHP/JS، تست‌های Node.js تقویم جلالی و تست‌های PHP منطق گزینه‌های قیمت‌گذاری |
 
 ## Visible but not connected to pricing / نمایشی اما خارج از فرمول قیمت

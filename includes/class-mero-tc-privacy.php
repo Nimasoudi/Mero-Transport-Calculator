@@ -93,7 +93,6 @@ final class Mero_TC_Privacy {
             'items_removed' => $count > 0,
             'items_retained' => false,
             'messages' => array(),
-            'items_retained' => array(),
         );
     }
 

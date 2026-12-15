@@ -19,7 +19,7 @@ This document audits the current development branch, based on the 0.4.0 develope
 | Customer requests | Required customer contact form and processing consent; server-side validation; persistent request number and quote snapshot in a plugin-owned database table | فرم اطلاعات تماس و رضایت پردازش؛ اعتبارسنجی سمت سرور؛ ذخیره درخواست با شماره اختصاصی و snapshot برآورد در جدول اختصاصی افزونه |
 | Request administration | Admin inbox with status filtering, move details, estimate amount and status updates | صندوق درخواست‌ها در پیشخوان با فیلتر وضعیت، جزئیات جابه‌جایی، مبلغ برآورد و امکان تغییر وضعیت |
 | Google Maps | Optional map with click-to-select origin/destination, Places autocomplete and server-verified Google Routes driving distance; manual km mode remains available | نقشه اختیاری با انتخاب نقطه مبدأ و مقصد، تکمیل خودکار آدرس و محاسبه و اعتبارسنجی مسافت جاده‌ای با Routes API در سرور؛ حالت دستی کیلومتر نیز در دسترس است |
-| Localization | English source strings and a Persian (Iran) gettext catalog; RTL direction follows WordPress locale | رشته‌های مبنا به انگلیسی و فایل ترجمه فارسی ایران؛ جهت RTL از locale وردپرس پیروی می‌کند |
+| Localization | Full calculator form UI in English, German and Persian; per-widget language override; global Auto/EN/DE/FA setting; WPML page-language detection with WordPress locale fallback; scoped RTL for Persian; Jalali date picker for Persian and Gregorian dates for EN/DE | رابط فرم ماشین‌حساب به انگلیسی، آلمانی و فارسی؛ انتخاب زبان مستقل برای هر ویجت؛ تنظیم عمومی خودکار/انگلیسی/آلمانی/فارسی؛ تشخیص زبان صفحه از WPML و fallback به locale وردپرس؛ RTL محدود به ماشین‌حساب فارسی؛ تقویم جلالی برای فارسی و تاریخ میلادی برای انگلیسی/آلمانی |
 | Repository | Bilingual README, WordPress readme, license, changelog, roadmap, contribution/security docs, issue templates and PHP/JS syntax workflows | مستندات دوزبانه، فایل readme وردپرس، مجوز، تغییرات، نقشه راه، راهنمای مشارکت و امنیت، قالب issue و گردش‌کار بررسی نحوی PHP/JS |
 
 ## Visible but not connected to pricing / نمایشی اما خارج از فرمول قیمت
@@ -27,18 +27,17 @@ This document audits the current development branch, based on the 0.4.0 develope
 - **Move type / نوع جابه‌جایی:** supported values are priced through configurable multipliers and fixed fees. The available option labels/keys remain code-defined in this iteration.
 - **Space size / اندازه محل:** preset size keys can apply a configurable fixed fee and define a recommended mover count; the current form still uses a fixed preset list.
 - **From/to addresses / آدرس مبدأ و مقصد:** can be selected on the map or entered with Places autocomplete; road distance is re-queried by the server before quote calculation and request storage.
-- **Preferred date / تاریخ جابه‌جایی:** native browser date input; it can trigger the configured early-booking discount. Jalali selection/locale formatting is still pending.
+- **Preferred date / تاریخ جابه‌جایی:** Persian uses a Jalali date picker and submits canonical ISO Gregorian dates; English and German use localized native Gregorian date inputs. The selected date can trigger the configured early-booking discount.
 - **Message / توضیحات:** saved with the request record; email delivery is not implemented yet.
 - **Update estimate / به‌روزرسانی برآورد:** recalculates only. **Send estimate request** separately submits the form and creates a request record.
 
 ## Not implemented yet / هنوز پیاده‌سازی نشده
 
-- Jalali date picker and locale-specific date formatting.
 - Visual form controls for editing every advanced pricing-rule field (the current advanced rule editor uses validated JSON per profile).
 - Configurable labels and custom add/remove options for move types and space sizes; current option keys are code-defined.
 - Currency catalog, per-calculator currency selection, custom unit catalog or currency conversion.
 - Comprehensive Elementor Content/Style controls; the widget currently exposes only the heading and accent color.
-- Full WPML string registration and complete Persian/English translation coverage.
+- Translation of administrator-authored labels in the optional WPML String Translation module; the built-in calculator form UI is translated in English, German and Persian.
 - Configurable GDPR data-retention and deletion controls, privacy-policy link/versioning, and third-party map privacy disclosure. The current required checkbox records processing consent only; marketing consent is not collected.
 - Sticky bottom mobile estimate panel; on mobile the summary is moved above the form and is not sticky.
 

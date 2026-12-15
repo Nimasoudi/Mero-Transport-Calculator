@@ -1,11 +1,24 @@
-# WordPress integration tests
+# WordPress and Elementor integration tests
 
-These tests run against the official WordPress PHPUnit test library and a disposable MySQL database in GitHub Actions. They are separate from the lightweight standalone behavior tests under `tests/php/`.
+These tests run against the official WordPress PHPUnit test library, a disposable MySQL database, and the official Elementor plugin downloaded from the WordPress plugin directory in GitHub Actions. They are separate from the lightweight standalone behavior tests under `tests/php/`.
 
-Run locally after installing the WordPress test library:
+Run locally after installing the WordPress test library and Elementor into the WordPress core test installation:
 
 ```bash
-WP_TESTS_DIR=/tmp/wordpress-tests-lib phpunit -c phpunit.xml.dist
+WP_TESTS_DIR=/tmp/wordpress-tests-lib \
+WP_CORE_DIR=/tmp/wordpress \
+phpunit -c phpunit.xml.dist
 ```
 
-The suite verifies plugin bootstrap hooks, request-table migration compatibility, consent-version persistence, locale direction, and the opt-in retention default. External services such as Google Maps, SMTP, and PDF rendering require separate staging verification.
+The suite verifies:
+
+- Plugin bootstrap hooks, shortcode and privacy hooks.
+- Request-table migration compatibility and consent-version persistence.
+- Locale resolution and RTL direction.
+- The default-disabled retention setting.
+- Loading the real Elementor plugin alongside the calculator.
+- Registration of the Mero calculator widget in Elementor's widget manager.
+- Availability of content, language, pricing-profile and visibility controls.
+- Availability of responsive layout and visual-style controls.
+
+The Elementor tests exercise PHP-side plugin integration and widget control registration. They do not simulate the Elementor editor in a browser, frontend rendering at multiple viewport sizes, or third-party services such as Google Maps, SMTP and PDF rendering. Those still require browser and staging verification.

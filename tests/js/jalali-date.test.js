@@ -63,3 +63,22 @@ test('rejects malformed ISO and unsupported locale-specific formats', () => {
     assert.equal(dates.parse('03/20/2024', 'fa'), null);
     assert.equal(dates.format('2024-02-30', 'en'), '');
 });
+
+test('date picker submission contract emits Gregorian ISO for all display locales', () => {
+    const cases = [
+        ['۱۴۰۶/۰۱/۰۱', 'fa', '2027-03-21'],
+        ['21.03.2027', 'de', '2027-03-21'],
+        ['03/21/2027', 'en', '2027-03-21']
+    ];
+    cases.forEach(([display, language, expected]) => {
+        const submitted = dates.parse(display, language, '2027-03-20');
+        assert.equal(submitted, expected);
+        assert.match(submitted, /^\\d{4}-\\d{2}-\\d{2}$/);
+    });
+});
+
+test('date picker rejects past dates consistently in Persian, German and English', () => {
+    assert.equal(dates.parse('۱۴۰۵/۰۹/۲۳', 'fa', '2026-12-16'), null);
+    assert.equal(dates.parse('15.12.2026', 'de', '2026-12-16'), null);
+    assert.equal(dates.parse('12/15/2026', 'en', '2026-12-16'), null);
+});

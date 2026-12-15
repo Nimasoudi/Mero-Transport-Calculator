@@ -28,7 +28,44 @@
             })
             .catch(function () { if (status) status.textContent = MeroTC.strings.error; });
     }
+    function sendRequest(form, button) {
+        var root = form.closest('.mero-tc');
+        var status = root && root.querySelector('[data-mero-status]');
+        if (!form.reportValidity()) return;
+        var data = new FormData(form);
+        data.append('action', 'mero_tc_submit_request');
+        data.append('nonce', MeroTC.nonce);
+        button.disabled = true;
+        var originalText = button.textContent;
+        button.textContent = MeroTC.strings.sending;
+        if (status) status.textContent = MeroTC.strings.sending;
+        fetch(MeroTC.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data })
+            .then(function (response) { return response.json(); })
+            .then(function (response) {
+                if (!response || !response.success) {
+                    var message = response && response.data && response.data.message ? response.data.message : MeroTC.strings.requestError;
+                    throw new Error(message);
+                }
+                if (status) status.textContent = response.data.message;
+                button.textContent = originalText;
+                form.reset();
+                var range = form.querySelector('[data-distance-range]');
+                var distance = form.querySelector('[name="distance"]');
+                if (range && distance) range.value = distance.value;
+            })
+            .catch(function (error) {
+                if (status) status.textContent = error.message || MeroTC.strings.requestError;
+                button.textContent = originalText;
+            })
+            .finally(function () { button.disabled = false; });
+    }
     document.addEventListener('click', function (event) {
+        var requestButton = event.target.closest('[data-mero-request]');
+        if (requestButton) {
+            var requestForm = requestButton.closest('form');
+            if (requestForm) sendRequest(requestForm, requestButton);
+            return;
+        }
         var button = event.target.closest('[data-mero-submit]');
         if (!button) return;
         var form = button.closest('form');

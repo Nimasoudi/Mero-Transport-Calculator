@@ -52,9 +52,9 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
             $this->assertArrayHasKey( $control_id, $controls, 'Missing Elementor control: ' . $control_id );
         }
 
-        $this->assertSame( \\Elementor\\Controls_Manager::SELECT, $controls['language']['type'] );
-        $this->assertSame( \\Elementor\\Controls_Manager::SELECT, $controls['profile_id']['type'] );
-        $this->assertSame( \\Elementor\\Controls_Manager::SWITCHER, $controls['show_summary']['type'] );
+        $this->assertSame( \Elementor\Controls_Manager::SELECT, $controls['language']['type'] );
+        $this->assertSame( \Elementor\Controls_Manager::SELECT, $controls['profile_id']['type'] );
+        $this->assertSame( \Elementor\Controls_Manager::SWITCHER, $controls['show_summary']['type'] );
     }
 
     public function test_widget_registers_responsive_layout_and_style_controls() {

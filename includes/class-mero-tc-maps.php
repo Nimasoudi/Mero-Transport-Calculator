@@ -11,6 +11,16 @@ final class Mero_TC_Maps {
         if ( empty( $settings['google_maps_enabled'] ) || empty( $settings['google_routes_server_key'] ) ) {
             return new WP_Error( 'mero_tc_routes_not_configured', __( 'Google route calculation is not configured. Please use manual distance or contact the site administrator.', 'mero-transport-calculator' ) );
         }
+        $cache_key = 'mero_tc_route_' . md5( strtolower( $origin . '|' . $destination ) );
+        $cached = get_transient( $cache_key );
+        if ( is_array( $cached ) ) { return $cached; }
+        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+        $rate_key = 'mero_tc_route_rate_' . md5( $ip );
+        $requests = (int) get_transient( $rate_key );
+        if ( $requests >= 30 ) {
+            return new WP_Error( 'mero_tc_route_rate_limited', __( 'Too many route requests. Please wait a while or use manual distance.', 'mero-transport-calculator' ) );
+        }
+        set_transient( $rate_key, $requests + 1, HOUR_IN_SECONDS );
         $response = wp_remote_post( 'https://routes.googleapis.com/directions/v2:computeRoutes', array(
             'timeout' => 15,
             'headers' => array(
@@ -38,10 +48,12 @@ final class Mero_TC_Maps {
         }
         $meters = absint( $data['routes'][0]['distanceMeters'] );
         $duration = isset( $data['routes'][0]['duration'] ) ? absint( rtrim( $data['routes'][0]['duration'], 's' ) ) : 0;
-        return array(
+        $result = array(
             'distance_km' => round( $meters / 1000, 1 ),
             'duration_seconds' => $duration,
             'duration_text' => $duration ? human_time_diff( time(), time() + $duration ) : '',
         );
+        set_transient( $cache_key, $result, 10 * MINUTE_IN_SECONDS );
+        return $result;
     }
 }

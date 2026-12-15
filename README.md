@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **1.0.0**
+- Version: **1.0.1**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -41,7 +41,7 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Optional non-tax pro forma PDF, generated only after explicit customer opt-in
 - Configurable admin recipient, company details/logo, pro forma prefix and validity period
 - Non-binding estimate disclaimer
-- Built-in English, German and Persian catalogs for calculator UI, WordPress admin screens, request inbox, PDF documents and email notifications; WPML is not required for these standard translations.
+- Built-in English, German and Persian catalogs for calculator UI, WordPress admin screens, request inbox, PDF documents, email notifications, Google Maps validation messages and Elementor style controls; WPML is not required for these standard translations.
 - Optional WPML String Translation remains available for administrator-defined labels and company details.
 
 ### Installation
@@ -74,7 +74,7 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Remaining work in 0.9.0
+### Remaining work in 1.0.1
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
 - Configurable data-retention/deletion controls and privacy-policy versioning; current form records processing consent but does not yet include a configurable retention workflow

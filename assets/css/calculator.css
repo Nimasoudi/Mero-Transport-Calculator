@@ -26,3 +26,9 @@
 .mero-tc__calendar-day:hover,.mero-tc__calendar-day[aria-pressed=true]{background:var(--mero-tc-accent);color:#fff}
 .mero-tc__calendar-day:disabled{opacity:.3;cursor:not-allowed}
 .mero-tc__calendar-empty{min-height:34px}
+
+
+/* Optional Elementor presentation states; scoped to this calculator instance. */
+.mero-tc--no-summary .mero-tc__layout{grid-template-columns:minmax(0,1fr)}
+.mero-tc .mero-tc__submit,.mero-tc .mero-tc__route-button{transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.mero-tc .mero-tc__form :focus-visible{outline-offset:2px}

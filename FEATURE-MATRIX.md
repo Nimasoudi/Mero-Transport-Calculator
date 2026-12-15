@@ -16,6 +16,8 @@ This document audits the current development branch, based on the 0.1.0 develope
 | Admin pricing | Default pricing plus up to 30 named visual pricing profiles; each profile has its own currency, base fee, per-km rate, stair fee, mover fee, tax and add-ons | تعرفه پیش‌فرض به‌همراه حداکثر ۳۰ پروفایل گرافیکی مستقل؛ هر پروفایل ارز، هزینه پایه، نرخ کیلومتر، طبقات، نیروی انسانی، مالیات و خدمات جانبی مستقل دارد |
 | Elementor profile assignment | Select a saved pricing profile for each widget; shortcodes accept `profile_id` | انتخاب پروفایل ذخیره‌شده برای هر ویجت؛ شورت‌کد نیز از `profile_id` پشتیبانی می‌کند |
 | Estimate display | Currency-formatted base, extra, discount, tax and total breakdown; non-binding estimate disclaimer | نمایش هزینه پایه، هزینه‌های افزوده، تخفیف، مالیات و مبلغ نهایی با ارز انتخابی؛ همراه با توضیح غیرقطعی بودن برآورد |
+| Customer requests | Required customer contact form and processing consent; server-side validation; persistent request number and quote snapshot in a plugin-owned database table | فرم اطلاعات تماس و رضایت پردازش؛ اعتبارسنجی سمت سرور؛ ذخیره درخواست با شماره اختصاصی و snapshot برآورد در جدول اختصاصی افزونه |
+| Request administration | Admin inbox with status filtering, move details, estimate amount and status updates | صندوق درخواست‌ها در پیشخوان با فیلتر وضعیت، جزئیات جابه‌جایی، مبلغ برآورد و امکان تغییر وضعیت |
 | Localization | English source strings and a Persian (Iran) gettext catalog; RTL direction follows WordPress locale | رشته‌های مبنا به انگلیسی و فایل ترجمه فارسی ایران؛ جهت RTL از locale وردپرس پیروی می‌کند |
 | Repository | Bilingual README, WordPress readme, license, changelog, roadmap, contribution/security docs, issue templates and PHP/JS syntax workflows | مستندات دوزبانه، فایل readme وردپرس، مجوز، تغییرات، نقشه راه، راهنمای مشارکت و امنیت، قالب issue و گردش‌کار بررسی نحوی PHP/JS |
 
@@ -32,15 +34,15 @@ This document audits the current development branch, based on the 0.1.0 develope
 
 - Map provider integration, address autocomplete, map point selection or road-route distance.
 - Jalali date picker and locale-specific date formatting.
-- Customer request records, admin request list/status management or customer details storage.
-- Customer/admin emails, estimate PDF, pro-forma PDF, numbering, validity period or attachments.
+- Customer/admin email notifications.
+- Estimate PDF, pro-forma PDF, validity period or PDF attachments.
 - Visual form controls for editing every advanced pricing-rule field (the current advanced rule editor uses validated JSON per profile).
 - Configurable labels and custom add/remove options for move types and space sizes; current option keys are code-defined.
 - Automatic application of recommended mover counts in the front-end when the space size changes.
 - Currency catalog, per-calculator currency selection, custom unit catalog or currency conversion.
 - Comprehensive Elementor Content/Style controls; the widget currently exposes only the heading and accent color.
 - Full WPML string registration and complete Persian/English translation coverage.
-- GDPR consent workflow, marketing-consent separation, retention settings and third-party map privacy disclosure.
+- Configurable GDPR data-retention and deletion controls, privacy-policy link/versioning, and third-party map privacy disclosure. The current required checkbox records processing consent only; marketing consent is not collected.
 - Sticky bottom mobile estimate panel; on mobile the summary is moved above the form and is not sticky.
 
 ## Release interpretation / تفسیر نسخه

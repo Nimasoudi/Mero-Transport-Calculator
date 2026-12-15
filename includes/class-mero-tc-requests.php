@@ -55,6 +55,7 @@ final class Mero_TC_Requests {
         $inserted = $wpdb->insert(
             self::table_name(),
             array(
+                'request_number' => 'PENDING-' . wp_generate_uuid4(),
                 'profile_id' => sanitize_key( $profile_id ),
                 'customer_first_name' => $customer['first_name'],
                 'customer_last_name' => $customer['last_name'],
@@ -155,7 +156,13 @@ final class Mero_TC_Requests {
                 <tbody>
                 <?php if ( empty( $rows ) ) : ?><tr><td colspan="8"><?php esc_html_e( 'No requests found.', 'mero-transport-calculator' ); ?></td></tr><?php else : foreach ( $rows as $row ) : $quote = json_decode( $row->quote_data, true ); ?>
                     <tr>
-                        <td><strong><?php echo esc_html( $row->request_number ); ?></strong><br><small><?php echo esc_html( $row->profile_id ); ?></small></td>
+                        <td><strong><?php echo esc_html( $row->request_number ); ?></strong><br><small><?php echo esc_html( $row->profile_id ); ?></small>
+                            <?php $details = json_decode( $row->request_data, true ); if ( is_array( $details ) ) : ?><details><summary><?php esc_html_e( 'Move details', 'mero-transport-calculator' ); ?></summary>
+                                <p><?php echo esc_html( strtoupper( str_replace( '_', ' ', $details['move_type'] ?? '' ) ) ); ?> · <?php echo esc_html( (string) ( $details['distance_km'] ?? 0 ) ); ?> km · <?php echo esc_html( (string) ( $details['movers'] ?? 0 ) ); ?> <?php esc_html_e( 'movers', 'mero-transport-calculator' ); ?></p>
+                                <p><strong><?php esc_html_e( 'From:', 'mero-transport-calculator' ); ?></strong> <?php echo esc_html( $details['from_address'] ?? '' ); ?><br><strong><?php esc_html_e( 'To:', 'mero-transport-calculator' ); ?></strong> <?php echo esc_html( $details['to_address'] ?? '' ); ?></p>
+                                <?php if ( ! empty( $details['message'] ) ) : ?><p><?php echo esc_html( $details['message'] ); ?></p><?php endif; ?>
+                            </details><?php endif; ?>
+                        </td>
                         <td><?php echo esc_html( $row->customer_first_name . ' ' . $row->customer_last_name ); ?></td>
                         <td><a href="mailto:<?php echo esc_attr( $row->customer_email ); ?>"><?php echo esc_html( $row->customer_email ); ?></a><br><?php echo esc_html( $row->customer_phone ); ?></td>
                         <td><?php echo esc_html( $row->move_date ); ?></td>

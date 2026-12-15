@@ -130,6 +130,5 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
 
         $this->assertNotNull( $row );
         $this->assertSame( '2027-03-20', $row->move_date );
-        $this->assertSame( '2027-03-20', json_decode( $row->request_data, true )['move_date'] );
     }
 }

@@ -60,7 +60,12 @@ final class Mero_TC_Pricing_Engine {
             foreach ( $decoded[ $group ] as $raw_key => $raw_item ) {
                 if ( ! is_array( $raw_item ) ) { continue; }
                 $key = isset( $raw_item['key'] ) ? sanitize_key( $raw_item['key'] ) : sanitize_key( (string) $raw_key );
-                if ( '' === $key || ( 'space_sizes' === $group && ( ! ctype_digit( $key ) || (int) $key < 1 ) ) || isset( $seen[ $key ] ) ) { continue; }
+                if ( 'space_sizes' === $group ) {
+                    if ( ! ctype_digit( $key ) || strlen( $key ) > 6 || (int) $key < 1 || (int) $key > 100000 ) { continue; }
+                    $key = (string) absint( $key );
+                }
+                if ( '' === $key || isset( $seen[ $key ] ) ) { continue; }
+                if ( count( $seen ) >= 50 ) { break; }
                 $seen[ $key ] = true;
                 $fallback = isset( $fallbacks[ $key ] ) ? $fallbacks[ $key ] : array();
                 $label = isset( $raw_item['label'] ) ? sanitize_text_field( $raw_item['label'] ) : ( isset( $fallback['label'] ) ? $fallback['label'] : $key );

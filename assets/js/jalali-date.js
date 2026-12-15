@@ -4,6 +4,7 @@
     var faFormatter = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
     var faMonth = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', timeZone: 'UTC' });
     var digitFa = new Intl.NumberFormat('fa-IR', { useGrouping: false });
+    function faDigits(value) { return String(value).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[Number(d)]; }); }
     function iso(date) {
         return date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-' + String(date.getUTCDate()).padStart(2, '0');
     }
@@ -70,7 +71,7 @@
         if (!date) return '';
         if (language === 'fa') {
             var p = jalaliParts(date);
-            return [p.year, String(p.month).padStart(2, '0'), String(p.day).padStart(2, '0')].map(function (v) { return digitFa.format(Number(v)); }).join('/');
+            return faDigits([p.year, String(p.month).padStart(2, '0'), String(p.day).padStart(2, '0')].join('/'));
         }
         return new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }).format(date);
     }

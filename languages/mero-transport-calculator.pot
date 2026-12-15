@@ -173,3 +173,42 @@ msgstr ""
 
 msgid "Mero"
 msgstr ""
+
+msgid "Privacy and data retention"
+msgstr ""
+
+msgid "Configure how long customer estimate requests are retained. Automatic cleanup runs daily when enabled."
+msgstr ""
+
+msgid "Request data retention"
+msgstr ""
+
+msgid "Keep until manually deleted (no automatic cleanup)"
+msgstr ""
+
+msgid "When retention expires"
+msgstr ""
+
+msgid "Permanently delete requests"
+msgstr ""
+
+msgid "Anonymize customer details and keep non-identifying quote data"
+msgstr ""
+
+msgid "Privacy notice version"
+msgstr ""
+
+msgid "Increase this value whenever you materially change the privacy notice. The version is recorded with each new consent."
+msgstr ""
+
+msgid "Read our privacy policy"
+msgstr ""
+
+msgid "When map features are used, pickup and destination addresses may be processed by Google Maps. See Google’s privacy policy."
+msgstr ""
+
+msgid "Google privacy policy"
+msgstr ""
+
+msgid "Delete permanently"
+msgstr ""

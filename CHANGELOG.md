@@ -1,10 +1,6 @@
 # Changelog
 
 ## Unreleased
-- Add a dedicated WordPress database table for customer estimate requests, with unique request numbers and saved server-calculated quote snapshots.
-- Add customer contact fields, required processing consent, server-side validation and a separate request submission action.
-- Add an admin request inbox with status filters, move details, estimate totals and status updates.
-- Keep request storage plugin-owned and independent of JetEngine/CPT registrations.
 - Add a server-side pricing engine with per-profile move-type multipliers/fixed fees and space-size fees/recommended mover settings.
 - Add configurable local/long-distance threshold and long-distance kilometre rate.
 - Add configurable early-booking discount (fixed amount or percentage) with a minimum advance-booking window.

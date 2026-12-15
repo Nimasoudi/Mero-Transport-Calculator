@@ -514,7 +514,9 @@ final class Mero_TC_Core {
         $selected_addons = array_values( array_intersect( $selected_addons, $allowed_addons ) );
         $request_data = array(
             'move_type' => $selected_move_type,
+            'move_type_label' => $active_move_types[ $selected_move_type ]['label'],
             'space_size' => absint( $selected_space_size ),
+            'space_size_label' => $active_space_sizes[ $selected_space_size ]['label'],
             'distance_km' => isset( $input['distance'] ) ? min( 5000, max( 0, (float) $input['distance'] ) ) : 0,
             'stairs_from' => isset( $input['stairs_from'] ) ? min( 100, absint( $input['stairs_from'] ) ) : 0,
             'stairs_to' => isset( $input['stairs_to'] ) ? min( 100, absint( $input['stairs_to'] ) ) : 0,

@@ -23,4 +23,7 @@ jobs:
         with:
           node-version: '20'
       - name: JavaScript syntax check
-        run: node --check assets/js/calculator.js
+        run: |
+          node --check assets/js/calculator.js
+          node --check assets/js/jalali-date.js
+          node --test tests/js/*.test.js

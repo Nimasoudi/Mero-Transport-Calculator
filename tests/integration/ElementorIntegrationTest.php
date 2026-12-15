@@ -78,7 +78,7 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
             'button_hover_background',
             'field_focus_border',
         ) as $control_id ) {
-            $this->assertArrayHasKey( $control_id, $controls, 'Missing Elementor style control: ' . $control_id );
+            $this->assertArrayHasKey( $control_id, $controls, 'Missing Elementor style control: ' . $control_id . '. Registered controls: ' . implode( ', ', array_keys( $controls ) ) );
         }
 
         foreach ( array( 'layout_gap', 'panel_padding', 'field_spacing', 'field_column_gap', 'panel_radius', 'field_radius', 'button_radius' ) as $control_id ) {

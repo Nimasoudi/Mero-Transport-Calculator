@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.6.0 — Multilingual calculator interface
+- Add a global calculator language setting with automatic page-language detection, English, German and Persian options.
+- Detect the current WPML page language when WPML is active; fall back to the WordPress site locale when it is not.
+- Add an independent language override to each Elementor calculator widget and a `language` shortcode attribute.
+- Translate the customer-facing calculator form, labels, validation feedback and route/request status messages into Persian and natural German.
+- Apply RTL direction and scoped RTL styles to Persian calculator instances without affecting other widgets on the page.
+- Add a Persian Jalali date picker while retaining canonical ISO Gregorian dates for server-side validation, pricing and storage; use localized Gregorian date inputs for English and German.
+- Add optional WPML String Translation registration for administrator-defined add-on labels.
+- Keep WPML optional; the three built-in calculator languages work without it.
+
 ## 0.4.0 — Google Maps routing
 - Add optional Google Maps JavaScript map with click-to-select pickup and destination points.
 - Add Places autocomplete for both address fields.

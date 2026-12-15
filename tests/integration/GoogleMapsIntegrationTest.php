@@ -234,7 +234,8 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $this->assertStringContainsString( 'data-mero-map-panel', $html );
         $this->assertStringContainsString( 'data-mero-map ', $html );
         $this->assertMatchesRegularExpression( "/name=\"distance_mode\"\\s+value=\"map\"\\s+checked=(?:'checked'|\"checked\")/", $html );
-        $this->assertStringContainsString( 'name="distance" min="0" max="5000" value="25" step="1" hidden', $html );
+        $this->assertMatchesRegularExpression( '/<label class="mero-tc__manual-distance"[^>]*\shidden(?:\s|>)/', $html );
+        $this->assertStringContainsString( 'name="distance" min="0" max="5000" value="25" step="1"', $html );
         $this->assertStringNotContainsString( 'server-secret-test-key', $html );
     }
 

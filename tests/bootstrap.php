@@ -22,7 +22,20 @@ if ( $polyfills_path ) {
 
 require_once $_tests_dir . '/includes/functions.php';
 
-tests_add_filter( 'muplugins_loaded', static function () {
+$wp_core_dir = getenv( 'WP_CORE_DIR' );
+if ( ! $wp_core_dir ) {
+    $wp_core_dir = dirname( $_tests_dir ) . '/wordpress';
+}
+
+tests_add_filter( 'muplugins_loaded', static function () use ( $wp_core_dir ) {
+    $elementor_file = rtrim( $wp_core_dir, '/\\\\' ) . '/wp-content/plugins/elementor/elementor.php';
+    if ( ! file_exists( $elementor_file ) ) {
+        fwrite( STDERR, "Elementor test dependency not found at {$elementor_file}.\\n" );
+        exit( 1 );
+    }
+
+    // Load the official Elementor plugin before the calculator registers its widget hooks.
+    require_once $elementor_file;
     require_once dirname( __DIR__ ) . '/mero-transport-cost-calculator.php';
 } );
 

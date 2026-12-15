@@ -51,17 +51,52 @@ final class Mero_TC_Locale {
      * Custom admin-entered labels can be translated with WPML String Translation
      * when that optional component is active. Without it, the saved label is used.
      */
+    public static function register_custom_string( $source, $name = 'Custom calculator label' ) {
+        $source = trim( (string) $source );
+        if ( '' === $source || ! has_filter( 'wpml_translate_single_string' ) ) { return false; }
+        do_action( 'wpml_register_single_string', 'Mero Transport Calculator', $name . ': ' . $source, $source );
+        return true;
+    }
+
     public static function translate_custom( $source, $language, $name = 'Custom calculator label' ) {
         $source = (string) $source;
-        if ( '' === $source || 'en' === $language ) { return $source; }
+        if ( '' === $source ) { return $source; }
+        self::register_custom_string( $source, $name );
+        $language = self::resolve( $language );
+        if ( 'en' === $language ) { return $source; }
         $translated = self::translate( $source, $language );
         if ( $translated !== $source ) { return $translated; }
         if ( has_filter( 'wpml_translate_single_string' ) ) {
-            do_action( 'wpml_register_single_string', 'Mero Transport Calculator', $name . ': ' . $source, $source );
             $translated = apply_filters( 'wpml_translate_single_string', $source, 'Mero Transport Calculator', $name . ': ' . $source );
             if ( is_string( $translated ) && '' !== $translated ) { return $translated; }
         }
         return $source;
+    }
+
+    public static function switch_language( $language ) {
+        $state = array(
+            'wpml_language' => apply_filters( 'wpml_current_language', null ),
+            'locale_switched' => false,
+        );
+        $locales = array( 'en' => 'en_US', 'de' => 'de_DE', 'fa' => 'fa_IR' );
+        $language = self::resolve( $language );
+        if ( isset( $locales[ $language ] ) && function_exists( 'switch_to_locale' ) ) {
+            $state['locale_switched'] = switch_to_locale( $locales[ $language ] );
+        }
+        if ( has_action( 'wpml_switch_language' ) ) {
+            do_action( 'wpml_switch_language', $language );
+        }
+        return $state;
+    }
+
+    public static function restore_language( $state ) {
+        if ( ! is_array( $state ) ) { return; }
+        if ( has_action( 'wpml_switch_language' ) && ! empty( $state['wpml_language'] ) ) {
+            do_action( 'wpml_switch_language', $state['wpml_language'] );
+        }
+        if ( ! empty( $state['locale_switched'] ) && function_exists( 'restore_previous_locale' ) ) {
+            restore_previous_locale();
+        }
     }
 
     public static function js_strings( $language ) {

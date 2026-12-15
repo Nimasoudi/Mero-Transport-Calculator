@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.9.0 — WPML custom string coverage
+- Register administrator-authored move-type, space-size and add-on labels with WPML String Translation when available.
+- Register company name and address for translation and render translated values in PDFs and notification emails.
+- Persist the calculator language with each request and use it when rendering documents and email notifications later.
+- Translate saved custom labels in the request inbox, PDFs and emails; preserve fallback behavior when WPML is unavailable.
+- Switch and restore WordPress/WPML locale around generated customer documents and notification content.
+- Add automated PHP tests for custom string registration, translation lookup and locale switching.
+
 ## 0.8.0 — Configurable move and space options
 - Add visual move-type and space-size editors to default pricing and every named pricing profile.
 - Allow administrators to add, edit, remove, enable/disable and order options with custom labels.

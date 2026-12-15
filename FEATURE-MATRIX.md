@@ -28,7 +28,7 @@ This document audits the current development branch, based on the 0.6.0 multilin
 - **Space size / اندازه محل:** preset size keys can apply a configurable fixed fee and define a recommended mover count; the current form still uses a fixed preset list.
 - **From/to addresses / آدرس مبدأ و مقصد:** can be selected on the map or entered with Places autocomplete; road distance is re-queried by the server before quote calculation and request storage.
 - **Preferred date / تاریخ جابه‌جایی:** Persian uses a Jalali date picker and submits canonical ISO Gregorian dates; English and German use localized native Gregorian date inputs. The selected date can trigger the configured early-booking discount.
-- **Message / توضیحات:** saved with the request record; email delivery is not implemented yet.
+- **Message / توضیحات:** saved with the request record. Customer/admin email notifications are implemented; successful delivery still depends on the destination site's mail/SMTP configuration.
 - **Update estimate / به‌روزرسانی برآورد:** recalculates only. **Send estimate request** separately submits the form and creates a request record.
 
 ## Not implemented yet / هنوز پیاده‌سازی نشده

@@ -27,10 +27,6 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Editable add-on list
 - Nonce-protected AJAX quote calculation; the server recalculates totals from saved rates
 - Kilometres as the distance unit
-- Separate customer request submission with first/last name, email, phone, move date, addresses and message
-- Required processing-consent checkbox (separate from marketing consent)
-- Persistent request records with unique request numbers and server-calculated quote snapshots
-- WordPress admin request inbox with status filters and workflow updates
 - Non-binding estimate disclaimer
 
 ### Installation
@@ -48,11 +44,6 @@ The global settings remain the **Default settings** profile for backward compati
 
 Select the saved profile in the Elementor widget's **Pricing profile** control. Shortcodes can select the same profile with `[mero_transport_calculator profile_id="hamburg-standard"]`. The server resolves the ID against saved profiles and rejects unknown IDs; browser-submitted prices or profile settings are never accepted. Existing pages that omit `profile_id` continue using the original global settings.
 
-
-### Customer estimate requests
-
-The calculator has a separate **Send estimate request** action. It validates the required customer name, email, phone, future/current move date and processing-consent checkbox on the server, recalculates the estimate from the selected saved pricing profile, and stores the request and quote snapshot in a dedicated WordPress database table. Each saved request receives an `MTC-YYYYMMDD-000001`-style reference number. Manage requests under **Transport Calculator → Customer requests**; administrators can filter by status and update a request to New, Contacted, Accepted, Rejected or Completed. This table is owned by the plugin and does not create a CPT or depend on JetEngine. Email notifications and PDF documents are separate future work.
-
 ### Add-on format
 Enter one add-on per line using `key|Label|Price`:
 
@@ -67,12 +58,12 @@ All configured amounts must use the same currency. Currency conversion is not pr
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Map provider integration, address autocomplete and road-route distance
 - Jalali/Persian date picker (the current date input follows the browser locale)
-- Customer/admin email notifications
+- Request management, customer records and email notifications
 - Proforma invoice generation and PDF attachments
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
 - Per-profile visual style controls; pricing profiles can be configured independently, but comprehensive per-profile styling is not available yet
 - Comprehensive Elementor style controls for every component and state
-- Configurable data-retention/deletion controls and privacy-policy versioning; current form records processing consent but does not yet include a configurable retention workflow
+- GDPR consent workflow and configurable data-retention controls
 
 Default rates are sample values only. Configure and verify all rates before production use.
 

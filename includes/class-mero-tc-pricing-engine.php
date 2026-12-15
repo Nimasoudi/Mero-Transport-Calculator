@@ -128,6 +128,7 @@ final class Mero_TC_Pricing_Engine {
         return array(
             'base_raw' => round( $base, 2 ),
             'extra_raw' => round( $extra, 2 ),
+            'adjustment_raw' => round( $before_discount - ( $base + $extra ), 2 ),
             'discount_raw' => round( $discount, 2 ),
             'subtotal_raw' => round( $subtotal, 2 ),
             'tax_raw' => round( $tax, 2 ),

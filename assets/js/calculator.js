@@ -41,6 +41,13 @@
             var distance = form.querySelector('[name="distance"]');
             if (event.target === range && distance) distance.value = range.value;
             if (event.target === distance && range) range.value = distance.value;
+            if (event.target.name === 'space_size') {
+                var selectedSize = event.target.options[event.target.selectedIndex];
+                var moversInput = form.querySelector('[name="movers"]');
+                if (selectedSize && moversInput && selectedSize.getAttribute('data-recommended-movers')) {
+                    moversInput.value = selectedSize.getAttribute('data-recommended-movers');
+                }
+            }
             update(form);
         }
     });

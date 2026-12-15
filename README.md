@@ -91,6 +91,7 @@ When WPML String Translation is active, saving the plugin settings registers adm
 - Move-type and space-size labels in the default pricing setup and each named pricing profile.
 - Add-on service labels in the default setup and pricing profiles.
 - Company name and address used in customer PDFs and notification emails.
+- Pricing profile names shown in the Elementor editor.
 
 Each customer request stores the calculator language used at submission. Custom labels, company details and built-in PDF/email text are rendered in that language, including when a PDF is downloaded later from the admin inbox. Existing requests without a saved language use the current site/WPML language.
 

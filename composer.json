@@ -3,7 +3,7 @@
   "description": "WordPress transport estimate calculator PDF rendering dependency",
   "type": "wordpress-plugin",
   "require": {
-    "dompdf/dompdf": "2.0.8"
+    "dompdf/dompdf": "3.1.6"
   },
   "config": {
     "sort-packages": true,

@@ -185,7 +185,7 @@ final class Mero_TC_Core {
             foreach ( preg_split( '/\r\n|\r|\n/', (string) $settings['addons'] ) as $line ) {
                 $parts = array_map( 'trim', explode( '|', $line ) );
                 if ( count( $parts ) >= 3 && '' !== $parts[0] ) {
-                    Mero_TC_Locale::register_custom_string( $parts[1], $scope . ' - Add-on service' );
+                    Mero_TC_Locale::register_custom_string( $parts[1], 'Add-on service' );
                 }
             }
         }
@@ -193,7 +193,7 @@ final class Mero_TC_Core {
         foreach ( array( 'move_types' => 'Move type option', 'space_sizes' => 'Space size option' ) as $group => $label ) {
             foreach ( $rules[ $group ] as $option ) {
                 if ( ! empty( $option['label'] ) ) {
-                    Mero_TC_Locale::register_custom_string( $option['label'], $scope . ' - ' . $label );
+                    Mero_TC_Locale::register_custom_string( $option['label'], $label );
                 }
             }
         }

@@ -41,6 +41,11 @@
             var distance = form.querySelector('[name="distance"]');
             if (event.target === range && distance) distance.value = range.value;
             if (event.target === distance && range) range.value = distance.value;
+            if (event.target.matches('[name="space_size"]')) {
+                var selected = event.target.options[event.target.selectedIndex];
+                var movers = form.querySelector('[data-mero-movers]');
+                if (selected && movers && selected.dataset.movers) movers.value = selected.dataset.movers;
+            }
             update(form);
         }
     });

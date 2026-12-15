@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
  * with JetEngine or other content-model plugins.
  */
 final class Mero_TC_Requests {
-    const DB_VERSION = '1';
+    const DB_VERSION = '2';
 
     public static function table_name() {
         global $wpdb;
@@ -32,6 +32,7 @@ final class Mero_TC_Requests {
             request_data longtext NOT NULL,
             quote_data longtext NOT NULL,
             consent_at datetime NOT NULL,
+            consent_version varchar(32) NOT NULL DEFAULT '1.0',
             created_at datetime NOT NULL,
             updated_at datetime NOT NULL,
             PRIMARY KEY  (id),
@@ -49,7 +50,7 @@ final class Mero_TC_Requests {
         }
     }
 
-    public static function create( $customer, $request_data, $quote_data, $profile_id ) {
+    public static function create( $customer, $request_data, $quote_data, $profile_id, $consent_version = '1.0' ) {
         global $wpdb;
         $now = current_time( 'mysql' );
         $inserted = $wpdb->insert(
@@ -66,10 +67,11 @@ final class Mero_TC_Requests {
                 'request_data' => wp_json_encode( $request_data ),
                 'quote_data' => wp_json_encode( $quote_data ),
                 'consent_at' => $now,
+                'consent_version' => sanitize_text_field( $consent_version ),
                 'created_at' => $now,
                 'updated_at' => $now,
             ),
-            array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
+            array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
         );
         if ( false === $inserted ) {
             return new WP_Error( 'mero_tc_request_insert_failed', __( 'The request could not be saved. Please try again.', 'mero-transport-calculator' ) );
@@ -94,6 +96,7 @@ final class Mero_TC_Requests {
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
         add_action( 'admin_init', array( __CLASS__, 'maybe_upgrade' ) );
         add_action( 'admin_post_mero_tc_update_request_status', array( $this, 'update_status' ) );
+        add_action( 'admin_post_mero_tc_delete_request', array( $this, 'delete_request' ) );
     }
 
     public function admin_menu() {
@@ -128,6 +131,18 @@ final class Mero_TC_Requests {
         exit;
     }
 
+    public function delete_request() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'You are not allowed to manage requests.', 'mero-transport-calculator' ) );
+        }
+        $id = isset( $_POST['request_id'] ) ? absint( $_POST['request_id'] ) : 0;
+        check_admin_referer( 'mero_tc_delete_request_' . $id );
+        global $wpdb;
+        $wpdb->delete( self::table_name(), array( 'id' => $id ), array( '%d' ) );
+        wp_safe_redirect( add_query_arg( array( 'page' => 'mero-transport-requests', 'deleted' => '1' ), admin_url( 'admin.php' ) ) );
+        exit;
+    }
+
     public function render_admin_page() {
         if ( ! current_user_can( 'manage_options' ) ) { return; }
         global $wpdb;
@@ -148,6 +163,7 @@ final class Mero_TC_Requests {
         <div class="wrap">
             <h1><?php esc_html_e( 'Customer requests', 'mero-transport-calculator' ); ?></h1>
             <?php if ( isset( $_GET['updated'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Request status updated.', 'mero-transport-calculator' ); ?></p></div><?php endif; ?>
+            <?php if ( isset( $_GET['deleted'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Request permanently deleted.', 'mero-transport-calculator' ); ?></p></div><?php endif; ?>
             <p><?php esc_html_e( 'The latest 100 requests are shown. Select a status to filter the list.', 'mero-transport-calculator' ); ?></p>
             <form method="get">
                 <input type="hidden" name="page" value="mero-transport-requests">
@@ -185,6 +201,11 @@ final class Mero_TC_Requests {
                             <?php wp_nonce_field( 'mero_tc_update_request_' . $row->id ); ?>
                             <select name="status"><?php foreach ( $labels as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $row->status, $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
                             <?php submit_button( __( 'Save', 'mero-transport-calculator' ), 'small', '', false ); ?>
+                        </form>
+                        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm('<?php echo esc_js( __( 'Permanently delete this customer request?', 'mero-transport-calculator' ) ); ?>');">
+                            <input type="hidden" name="action" value="mero_tc_delete_request"><input type="hidden" name="request_id" value="<?php echo esc_attr( $row->id ); ?>">
+                            <?php wp_nonce_field( 'mero_tc_delete_request_' . $row->id ); ?>
+                            <button type="submit" class="button-link-delete"><?php esc_html_e( 'Delete permanently', 'mero-transport-calculator' ); ?></button>
                         </form></td>
                     </tr>
                 <?php endforeach; endif; ?>

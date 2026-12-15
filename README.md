@@ -72,10 +72,9 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Remaining work in 0.8.0
+### Remaining work in 0.9.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
-- Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
 - Configurable data-retention/deletion controls and privacy-policy versioning; current form records processing consent but does not yet include a configurable retention workflow
 
 Default rates are sample values only. Configure and verify all rates before production use.
@@ -84,6 +83,18 @@ Default rates are sample values only. Configure and verify all rates before prod
 - Settings require the `manage_options` capability and are sanitized.
 - Quote requests are protected by a WordPress nonce.
 - Totals are recalculated server-side; browser-submitted totals are not trusted.
+
+### WPML String Translation for custom content
+
+When WPML String Translation is active, saving the plugin settings registers administrator-authored strings automatically:
+
+- Move-type and space-size labels in the default pricing setup and each named pricing profile.
+- Add-on service labels in the default setup and pricing profiles.
+- Company name and address used in customer PDFs and notification emails.
+
+Each customer request stores the calculator language used at submission. Custom labels, company details and built-in PDF/email text are rendered in that language, including when a PDF is downloaded later from the admin inbox. Existing requests without a saved language use the current site/WPML language.
+
+Find registered custom strings under **WPML → String Translation**, in the **Mero Transport Calculator** text context. Without WPML String Translation, saved source labels and normal WordPress text-domain translations continue to work. WPML is optional.
 
 ### Translation files
 The Persian (Iran) gettext catalog is available in `languages/mero-transport-calculator-fa_IR.po` and the compiled `.mo` file. The `.pot` file is the source template. English is the default source language.
@@ -166,7 +177,10 @@ unpacking|بازکردن بسته‌بندی|45
 - فارسی: رابط راست‌چین، تاریخ‌نگار جلالی و تبدیل تاریخ انتخاب‌شده به تاریخ میلادی استاندارد برای ذخیره‌سازی و محاسبات.
 - آلمانی: رابط آلمانی با جهت چپ‌به‌راست و ورودی تاریخ میلادی با locale آلمانی.
 - انگلیسی: زبان پایه با جهت چپ‌به‌راست و تاریخ میلادی.
-- WPML اجباری نیست. برای ترجمه برچسب‌های سفارشی خدمات جانبی، در صورت نصب WPML String Translation، رشته‌ها به‌صورت اختیاری ثبت و ترجمه می‌شوند.
+- WPML اجباری نیست. در صورت فعال بودن WPML String Translation، برچسب انواع جابه‌جایی، اندازه محل، خدمات جانبی و نام/نشانی شرکت هنگام ذخیره تنظیمات ثبت می‌شوند و قابل ترجمه هستند.
+- زبان انتخاب‌شده هنگام ثبت هر درخواست ذخیره می‌شود تا PDF و ایمیل‌ها، حتی هنگام دانلود مجدد سند از پیشخوان، به همان زبان تولید شوند.
+
+رشته‌های ثبت‌شده را در مسیر **WPML → String Translation** و در context با نام **Mero Transport Calculator** پیدا کنید. بدون WPML، برچسب‌های اصلی ذخیره‌شده و ترجمه‌های معمول text-domain وردپرس حفظ می‌شوند.
 
 فایل‌های gettext فارسی در مسیر `languages/` برای رشته‌های وردپرس/المنتور نگهداری می‌شوند؛ کاتالوگ رابط عمومی ماشین‌حساب نیز از resolver داخلی سه‌زبانه استفاده می‌کند.
 

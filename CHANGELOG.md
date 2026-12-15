@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Add a server-side pricing engine with per-profile move-type multipliers/fixed fees and space-size fees/recommended mover settings.
+- Add configurable local/long-distance threshold and long-distance kilometre rate.
+- Add configurable early-booking discount (fixed amount or percentage) with a minimum advance-booking window.
+- Add a per-profile tax enable/disable rule and show the discount line in the live estimate breakdown.
+- Validate and normalize pricing rules on save; quote totals continue to be calculated from trusted server-side settings.
 - Add a visual admin editor to create, edit and remove up to 30 named pricing profiles without editing JSON.
 - Add per-profile fields for currency, currency position, base fee, kilometre rate, stair fee, mover fee, tax and repeatable add-on service rows.
 - Preserve the previous JSON profile payload as a backward-compatible settings migration input.

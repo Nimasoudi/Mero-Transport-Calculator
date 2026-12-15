@@ -20,7 +20,7 @@
                     var el = root.querySelector('[data-mero-' + key + ']');
                     if (el) el.textContent = d.total;
                 });
-                [['base', d.base], ['extra', d.extra], ['tax', d.tax]].forEach(function (pair) {
+                [['base', d.base], ['extra', d.extra], ['adjustment', d.adjustment], ['discount', d.discount], ['tax', d.tax]].forEach(function (pair) {
                     var el = root.querySelector('[data-mero-' + pair[0] + ']');
                     if (el) el.textContent = pair[1];
                 });
@@ -41,6 +41,13 @@
             var distance = form.querySelector('[name="distance"]');
             if (event.target === range && distance) distance.value = range.value;
             if (event.target === distance && range) range.value = distance.value;
+            if (event.target.name === 'space_size') {
+                var selectedSize = event.target.options[event.target.selectedIndex];
+                var moversInput = form.querySelector('[name="movers"]');
+                if (selectedSize && moversInput && selectedSize.getAttribute('data-recommended-movers')) {
+                    moversInput.value = selectedSize.getAttribute('data-recommended-movers');
+                }
+            }
             update(form);
         }
     });

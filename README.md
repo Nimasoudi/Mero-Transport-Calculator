@@ -207,3 +207,16 @@ Example structure:
 ```
 
 The built-in move-type and size option keys are not yet editable in this iteration. Recommended mover counts update the mover field when a visitor changes the space size.
+
+## Elementor widget design controls (0.7.0)
+
+The Elementor widget now exposes per-instance controls without changing the calculator's default appearance:
+
+- Content: show or hide the introduction, live estimate summary, optional message field and optional pro forma checkbox. Required pricing inputs, move date, customer contact fields and processing consent remain available to preserve valid quote and request processing.
+- Typography: heading, field labels, inputs, estimate total and estimate breakdown.
+- Colors: accent, primary and secondary text, form and summary backgrounds, input background/text and button background/text.
+- Layout and spacing: responsive panel padding, form/summary gap, field spacing and two-column field gap.
+- Borders: panel border and responsive panel, input and button corner radii.
+- Interactive states: button hover colors and input focus border color.
+
+All generated Elementor selectors target the widget wrapper and its own calculator instance, allowing different calculator widgets on the same page to use independent presentation settings. Unset controls retain the stylesheet defaults.

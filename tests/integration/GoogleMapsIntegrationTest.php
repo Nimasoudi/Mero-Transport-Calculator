@@ -12,6 +12,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
     private $origin = 'Hamburg, Germany';
     private $destination = 'Berlin, Germany';
     private $original_remote_addr;
+    private $original_settings;
 
     public function set_up() {
         parent::set_up();
@@ -19,6 +20,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $this->http_calls = array();
         $this->http_filter = null;
         $this->original_remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : null;
+        $this->original_settings = get_option( Mero_TC_Core::OPTION, false );
     }
 
     public function tear_down() {
@@ -26,6 +28,12 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
             remove_filter( 'pre_http_request', $this->http_filter, 10 );
         }
         $this->clear_route_transients();
+        delete_transient( 'mero_tc_route_rate_' . md5( '192.0.2.77' ) );
+        if ( false === $this->original_settings ) {
+            delete_option( Mero_TC_Core::OPTION );
+        } else {
+            update_option( Mero_TC_Core::OPTION, $this->original_settings );
+        }
         if ( null === $this->original_remote_addr ) {
             unset( $_SERVER['REMOTE_ADDR'] );
         } else {

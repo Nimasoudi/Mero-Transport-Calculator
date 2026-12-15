@@ -44,6 +44,10 @@ final class Mero_TC_Core {
         return null;
     }
 
+    private function profile_token( $profile_id ) {
+        return hash_hmac( 'sha256', (string) $profile_id, wp_salt( 'auth' ) );
+    }
+
     public function profile_options() {
         $options = array( 'default' => __( 'Default settings', 'mero-transport-calculator' ) );
         $settings = $this->settings();
@@ -168,7 +172,7 @@ final class Mero_TC_Core {
         <div class="mero-tc" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
             <div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php esc_html_e( 'LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><h2><?php echo esc_html( $atts['heading'] ); ?></h2><p><?php esc_html_e( 'Adjust your move details to see an indicative estimate.', 'mero-transport-calculator' ); ?></p></div>
             <div class="mero-tc__layout">
-                <form class="mero-tc__form"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>">
+                <form class="mero-tc__form"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>">
                     <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><option value="residential"><?php esc_html_e( 'Residential', 'mero-transport-calculator' ); ?></option><option value="commercial"><?php esc_html_e( 'Commercial', 'mero-transport-calculator' ); ?></option><option value="long_distance"><?php esc_html_e( 'Long distance', 'mero-transport-calculator' ); ?></option><option value="packing_only"><?php esc_html_e( 'Packing only', 'mero-transport-calculator' ); ?></option><option value="storage"><?php esc_html_e( 'Storage', 'mero-transport-calculator' ); ?></option><option value="specialty"><?php esc_html_e( 'Specialty', 'mero-transport-calculator' ); ?></option></select></label>
                     <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><option value="350"><?php esc_html_e( 'Studio', 'mero-transport-calculator' ); ?></option><option value="600"><?php esc_html_e( '1 Bedroom', 'mero-transport-calculator' ); ?></option><option value="900"><?php esc_html_e( '2 Bedroom', 'mero-transport-calculator' ); ?></option><option value="1400"><?php esc_html_e( '3 Bedroom', 'mero-transport-calculator' ); ?></option><option value="2000"><?php esc_html_e( '4+ Bedroom / Office', 'mero-transport-calculator' ); ?></option></select></label>
                     <label><?php esc_html_e( 'Distance (km)', 'mero-transport-calculator' ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
@@ -206,6 +210,10 @@ final class Mero_TC_Core {
     public function ajax_quote() {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
         $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
+        $profile_token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
+        if ( '' === $profile_token || ! hash_equals( $this->profile_token( $profile_id ), $profile_token ) ) {
+            wp_send_json_error( array( 'message' => 'Invalid calculator profile token.' ), 403 );
+        }
         $s = $this->settings( $profile_id );
         if ( null === $s ) { wp_send_json_error( array( 'message' => 'Invalid calculator profile.' ), 400 ); }
         $distance = isset( $_POST['distance'] ) ? min( 5000, max( 0, (float) wp_unslash( $_POST['distance'] ) ) ) : 0;

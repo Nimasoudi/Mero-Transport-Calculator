@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **0.4.0**
+- Version: **0.5.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -73,7 +73,7 @@ All configured amounts must use the same currency. Currency conversion is not pr
 
 ### Not implemented in 0.4.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
-- Jalali/Persian date picker (the current date input follows the browser locale)
+- The Persian locale uses a Jalali date picker; English and German locales retain the browser-native Gregorian date input
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
 - Per-profile visual style controls; pricing profiles can be configured independently, but comprehensive per-profile styling is not available yet

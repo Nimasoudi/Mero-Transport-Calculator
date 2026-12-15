@@ -557,6 +557,7 @@ final class Mero_TC_Core {
         $selected_addons = isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array();
         $selected_addons = array_values( array_intersect( $selected_addons, $allowed_addons ) );
         $request_data = array(
+            'language' => $language,
             'move_type' => $selected_move_type,
             'move_type_label' => $active_move_types[ $selected_move_type ]['label'],
             'space_size' => absint( $selected_space_size ),

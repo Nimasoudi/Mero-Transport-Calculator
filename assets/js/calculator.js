@@ -85,7 +85,22 @@
         var mapEl = root.querySelector('[data-mero-map]');
         if (!mapEl) return;
         root.dataset.mapReady = '1';
-        var map = new google.maps.Map(mapEl, { center: { lat: 53.5511, lng: 9.9937 }, zoom: 10, mapTypeControl: false, streetViewControl: false });
+        var map = new google.maps.Map(mapEl, { center: { lat: 51.1657, lng: 10.4515 }, zoom: 6, mapTypeControl: false, streetViewControl: false });
+        var geocoder = new google.maps.Geocoder();
+        var markers = [];
+        map.addListener('click', function (event) {
+            geocoder.geocode({ location: event.latLng }, function (results, status) {
+                if (status !== 'OK' || !results || !results[0]) return;
+                var form = root.querySelector('form');
+                var fields = [form.querySelector('[name="from_address"]'), form.querySelector('[name="to_address"]')];
+                var index = markers.length % 2;
+                if (markers[index]) markers[index].setMap(null);
+                markers[index] = new google.maps.Marker({ map: map, position: event.latLng, label: index === 0 ? 'A' : 'B' });
+                fields[index].value = results[0].formatted_address;
+                form.dataset.routeReady = '';
+                if (index === 0) markers[1] && markers[1].setMap(null);
+            });
+        });
         ['from_address', 'to_address'].forEach(function (name) {
             var field = root.querySelector('[name="' + name + '"]');
             if (!field) return;
@@ -93,6 +108,7 @@
             autocomplete.addListener('place_changed', function () {
                 var place = autocomplete.getPlace();
                 if (place && place.formatted_address) field.value = place.formatted_address;
+                if (place && place.geometry) { map.setCenter(place.geometry.location); map.setZoom(13); }
                 var form = root.querySelector('form'); if (form) form.dataset.routeReady = '';
             });
         });

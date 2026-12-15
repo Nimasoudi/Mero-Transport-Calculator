@@ -28,9 +28,9 @@ if ( ! $wp_core_dir ) {
 }
 
 tests_add_filter( 'muplugins_loaded', static function () use ( $wp_core_dir ) {
-    $elementor_file = rtrim( $wp_core_dir, '/\\\\' ) . '/wp-content/plugins/elementor/elementor.php';
+    $elementor_file = rtrim( $wp_core_dir, '/' ) . '/wp-content/plugins/elementor/elementor.php';
     if ( ! file_exists( $elementor_file ) ) {
-        fwrite( STDERR, "Elementor test dependency not found at {$elementor_file}.\\n" );
+        fwrite( STDERR, 'Elementor test dependency not found at ' . $elementor_file . PHP_EOL );
         exit( 1 );
     }
 

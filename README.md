@@ -71,9 +71,9 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Not implemented in 0.4.0
+### Not implemented in 0.5.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
-- The Persian locale uses a Jalali date picker; English and German locales retain the browser-native Gregorian date input
+- Locale-specific date presentation beyond the Persian Jalali picker, including custom Gregorian calendars for English/German
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
 - Per-profile visual style controls; pricing profiles can be configured independently, but comprehensive per-profile styling is not available yet
@@ -105,7 +105,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
 
 ### وضعیت انتشار
-- نسخه: **0.3.0**
+- نسخه: **0.5.0**
 - وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
 - نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
 - برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.
@@ -114,6 +114,8 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 - ویجت اختصاصی **Mero Transport Calculator** برای المنتور
 - شورت‌کد: `[mero_transport_calculator]`
 - فرم تک‌صفحه‌ای واکنش‌گرا و پنل برآورد زنده
+- انتخاب تاریخ شمسی در سایت‌های فارسی با ذخیره استاندارد تاریخ میلادی
+- انتخاب مسیر روی نقشه گوگل و محاسبه مسافت جاده‌ای در سرور (با تنظیم کلیدهای API)
 - تنظیم نماد ارز و محل نمایش آن از پیشخوان
 - تنظیم هزینه پایه، نرخ هر کیلومتر، هزینه طبقات، هزینه نیروی انسانی و درصد مالیات
 - مدیریت فهرست خدمات جانبی
@@ -147,9 +149,7 @@ unpacking|بازکردن بسته‌بندی|45
 تمام مبالغ باید از یک ارز واحد باشند. تبدیل ارز در این نسخه وجود ندارد.
 
 ### مواردی که هنوز پیاده‌سازی نشده‌اند
-این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر در نسخه 0.2.0 موجود نیستند:
-- اتصال به سرویس نقشه، تکمیل خودکار آدرس و محاسبه مسیر جاده‌ای
-- تاریخ‌نگار شمسی (ورودی تاریخ فعلی از زبان/تنظیمات مرورگر پیروی می‌کند)
+این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر هنوز پیاده‌سازی نشده‌اند:
 - تحویل ایمیل به پیکربندی SMTP/ایمیل هاست وردپرس وابسته است؛ ارسال واقعی باید در محیط مقصد آزمایش شود
 - ثبت کامل رشته‌ها در WPML و پوشش ترجمه تمام اجزای رابط؛ فایل ترجمه فارسی برای رشته‌های فعلی ارائه شده و انگلیسی زبان مبناست
 - کنترل‌های کامل استایل مستقل برای هر پروفایل؛ مدیریت گرافیکی پروفایل‌های تعرفه و انتخاب آن‌ها برای ویجت/شورت‌کد در دسترس است

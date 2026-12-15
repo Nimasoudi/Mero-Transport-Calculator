@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.1 — Translation coverage audit
+- Complete Persian and German translations for Google Maps validation messages and Elementor style-control labels.
+- Translate dynamic pricing field labels in default settings and named pricing profiles.
+- Add automated tests for standard move-type and add-on labels without WPML, and verify custom labels retain their source text when no translation is configured.
+
 ## 1.0.0 — Built-in Persian and German translation coverage
 - Extend the internal translation catalogs to cover WordPress administration, Elementor controls, customer request inbox, PDF estimates and email notifications.
 - Apply built-in translations through the plugin-specific WordPress gettext filter, using the active WordPress locale and leaving other text domains untouched.

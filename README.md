@@ -25,7 +25,7 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Admin-configurable currency symbol and position
 - Configurable base fee, per-kilometre rate, stair fee, mover fee and tax percentage
 - Editable add-on list
-- Visual move-type and space-size option management per pricing profile: add, edit, remove, enable/disable, order and configure pricing values
+- Visual move-type and space-size option management for default pricing and each pricing profile: add, edit, remove, enable/disable, order and configure pricing values
 - Nonce-protected AJAX quote calculation; the server recalculates totals from saved rates
 - Kilometres as the distance unit
 - Optional Google Maps with click-to-select origin/destination and Places address autocomplete
@@ -72,7 +72,7 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Remaining work in 0.7.1
+### Remaining work in 0.8.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language

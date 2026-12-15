@@ -32,7 +32,7 @@
     }
     function parseJalali(value, minimumIso) {
         var normalized = normalizeDigits(value).trim().replace(/-/g, '/');
-        var match = normalized.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+        var match = normalized.match(/^([0-9]{4})\/([0-9]{1,2})\/([0-9]{1,2})$/);
         if (!match) return null;
         var date = jalaliToDate(Number(match[1]), Number(match[2]), Number(match[3]));
         if (!date) return null;

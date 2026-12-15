@@ -20,10 +20,12 @@ define( 'MERO_TC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MERO_TC_URL', plugin_dir_url( __FILE__ ) );
 
 require_once MERO_TC_PATH . 'includes/class-mero-tc-core.php';
+require_once MERO_TC_PATH . 'includes/class-mero-tc-wpml.php';
 
 add_action( 'plugins_loaded', static function () {
     load_plugin_textdomain( 'mero-transport-calculator', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
     Mero_TC_Core::instance();
+    Mero_TC_WPML::init();
 } );
 
 /* Register the Elementor category only when Elementor is present. */

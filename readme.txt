@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ Version 0.2.0 adds configurable pricing profiles and server-side pricing rules, 
 
 A Persian (Iran) gettext translation is included. English is the source language.
 
-This is an early MVP. Map routing, Jalali date picker, customer/admin email workflows, estimate and pro-forma PDF documents, full WPML integration, configurable retention controls and comprehensive Elementor styling are not included yet.
+This is an early developer MVP. Google Maps routing, a Persian Jalali date picker, customer/admin email notifications, estimate and optional pro-forma PDF documents, multilingual English/German/Persian UI, WPML language detection, and per-widget Elementor design controls are included. Full administrator-string translation coverage and configurable data-retention controls remain planned.
 
 == Installation ==
 
@@ -38,6 +38,14 @@ No. Configure one currency symbol and use that currency for all rates.
 No. The displayed amount is an indicative, non-binding estimate.
 
 == Changelog ==
+
+= 0.7.1 =
+* Add automated Jalali/Gregorian conversion tests and stricter Jalali input validation.
+* Add per-widget Elementor content and design controls.
+* Add full English, German and Persian calculator UI with WPML language detection.
+
+= 0.7.0 =
+* Add per-widget Elementor content and design controls.
 
 = 0.6.0 =
 * Add English, German and Persian calculator UI.

@@ -66,6 +66,10 @@
         var en = m[3] + '-' + String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0');
         return dateFromIso(en) && (!minimumIso || en >= minimumIso) ? en : null;
     }
+    function fromGregorian(value) {
+        var date = value instanceof Date ? value : new Date(String(value) + (String(value).length === 10 ? 'T12:00:00Z' : ''));
+        return isNaN(date.getTime()) ? null : jalaliParts(date);
+    }
     function format(value, language) {
         var date = dateFromIso(value);
         if (!date) return '';
@@ -186,7 +190,7 @@
         if (hidden.value) input.value = format(hidden.value, language);
     }
     function boot() { document.querySelectorAll('[data-mero-date-picker]').forEach(init); }
-    var api = { toGregorian: function (year, month, day) { var d = jalaliToDate(Number(year), Number(month), Number(day)); return d ? iso(d) : null; }, fromGregorian: function (value) { var d = dateFromIso(value); return d ? jalaliParts(d) : null; }, parse: parse, format: format, normalizeDigits: normalizeDigits };
+    var api = { toGregorian: function (year, month, day) { var d = jalaliToDate(Number(year), Number(month), Number(day)); return d ? iso(d) : null; }, fromGregorian: fromGregorian, parse: parse, format: format, normalizeDigits: normalizeDigits };
     if (typeof window !== 'undefined') window.MeroTCDatePicker = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof document !== 'undefined') {

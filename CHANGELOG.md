@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Add customer/admin email notifications with attached estimate PDF.
+- Add customer opt-in for a non-tax pro forma PDF; no pro forma is generated unless explicitly requested.
+- Add company identity/logo, admin recipient, notification toggles, pro forma numbering prefix and validity settings.
+- Add secure, capability- and nonce-protected admin PDF downloads.
+- Add Dompdf as a Composer dependency and a GitHub Actions workflow to package the installable plugin ZIP with production dependencies.
+
+## 0.3.0 — Email and PDF documents
 - Add a dedicated WordPress database table for customer estimate requests, with unique request numbers and saved server-calculated quote snapshots.
 - Add customer contact fields, required processing consent, server-side validation and a separate request submission action.
 - Add an admin request inbox with status filters, move details, estimate totals and status updates.

@@ -17,6 +17,7 @@ function __( $value, $domain = '' ) { return $value; }
 function wp_parse_args( $args, $defaults = array() ) { return array_merge( $defaults, is_array( $args ) ? $args : array() ); }
 function get_option( $key, $default = false ) { return 'mero_tc_settings' === $key ? $GLOBALS['mero_settings'] : $default; }
 function wp_timezone() { return new DateTimeZone( 'UTC' ); }
+function current_time( $type = 'mysql' ) { return '2026-12-15 12:00:00'; }
 function wp_json_encode( $value ) { return json_encode( $value ); }
 
 class Mero_TC_Core {

@@ -15,7 +15,7 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
         );
         $this->assertTrue( class_exists( '\\Elementor\\Plugin' ) );
 
-        $elementor = \\Elementor\\Plugin::instance();
+        $elementor = \Elementor\Plugin::instance();
         $this->assertNotNull( $elementor );
         $this->assertNotNull( $elementor->widgets_manager );
 

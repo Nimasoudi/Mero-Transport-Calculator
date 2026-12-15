@@ -76,13 +76,17 @@ final class Mero_TC_Requests {
         }
         $id = (int) $wpdb->insert_id;
         $number = 'MTC-' . gmdate( 'Ymd' ) . '-' . str_pad( (string) $id, 6, '0', STR_PAD_LEFT );
-        $wpdb->update(
+        $number_updated = $wpdb->update(
             self::table_name(),
             array( 'request_number' => $number ),
             array( 'id' => $id ),
             array( '%s' ),
             array( '%d' )
         );
+        if ( false === $number_updated ) {
+            $wpdb->delete( self::table_name(), array( 'id' => $id ), array( '%d' ) );
+            return new WP_Error( 'mero_tc_request_number_failed', __( 'The request number could not be generated. Please try again.', 'mero-transport-calculator' ) );
+        }
         return array( 'id' => $id, 'request_number' => $number );
     }
 

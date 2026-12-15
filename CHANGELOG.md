@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.7.0 — Elementor design controls
+- Add per-widget visibility controls for the introduction, live estimate summary, optional message field and optional pro forma checkbox.
+- Keep required pricing, date, contact and consent inputs available so hiding optional presentation elements cannot bypass request validation.
+- Add per-widget typography, colors, panel backgrounds, borders, corner radii, spacing and input/button styling controls.
+- Add responsive controls for panel padding, layout gap, field spacing, two-column field gap and corner radii.
+- Add configurable button hover and input focus-visible states.
+- Scope generated styles to the current Elementor widget instance; preserve existing front-end defaults when controls are unchanged.
+
 ## 0.6.0 — Multilingual calculator interface
 - Add a global calculator language setting with automatic page-language detection, English, German and Persian options.
 - Detect the current WPML page language when WPML is active; fall back to the WordPress site locale when it is not.

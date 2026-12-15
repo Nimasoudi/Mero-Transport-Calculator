@@ -25,6 +25,7 @@ if ( file_exists( MERO_TC_PATH . 'vendor/autoload.php' ) ) {
 
 require_once MERO_TC_PATH . 'includes/class-mero-tc-pricing-engine.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-requests.php';
+require_once MERO_TC_PATH . 'includes/class-mero-tc-privacy.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-documents.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-maps.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-locale.php';
@@ -36,6 +37,7 @@ add_action( 'plugins_loaded', static function () {
     load_plugin_textdomain( 'mero-transport-calculator', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
     add_filter( 'gettext_mero-transport-calculator', array( 'Mero_TC_Locale', 'filter_gettext' ), 20, 3 );
     Mero_TC_Requests::maybe_upgrade();
+    Mero_TC_Privacy::register_hooks();
     Mero_TC_Core::instance();
 } );
 

@@ -2,7 +2,7 @@
 
 This document audits the current development branch, based on the 0.7.1 date-reliability developer preview. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
 
-این سند کد واقعی نسخه **0.6.0** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
+این سند کد واقعی نسخه **0.7.1** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
 
 ## Implemented / پیاده‌سازی‌شده
 

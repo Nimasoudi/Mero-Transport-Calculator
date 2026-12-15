@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **0.1.0**
+- Version: **0.2.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -27,6 +27,10 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Editable add-on list
 - Nonce-protected AJAX quote calculation; the server recalculates totals from saved rates
 - Kilometres as the distance unit
+- Separate customer request submission with first/last name, email, phone, move date, addresses and message
+- Required processing-consent checkbox (separate from marketing consent)
+- Persistent request records with unique request numbers and server-calculated quote snapshots
+- WordPress admin request inbox with status filters and workflow updates
 - Non-binding estimate disclaimer
 
 ### Installation
@@ -44,6 +48,11 @@ The global settings remain the **Default settings** profile for backward compati
 
 Select the saved profile in the Elementor widget's **Pricing profile** control. Shortcodes can select the same profile with `[mero_transport_calculator profile_id="hamburg-standard"]`. The server resolves the ID against saved profiles and rejects unknown IDs; browser-submitted prices or profile settings are never accepted. Existing pages that omit `profile_id` continue using the original global settings.
 
+
+### Customer estimate requests
+
+The calculator has a separate **Send estimate request** action. It validates the required customer name, email, phone, move date and processing-consent checkbox on the server, recalculates the estimate from the selected saved pricing profile, and stores the request and quote snapshot in a dedicated WordPress database table. Each saved request receives an `MTC-YYYYMMDD-000001`-style reference number. Manage requests under **Transport Calculator → Customer requests**; administrators can filter by status and update a request to New, Contacted, Accepted, Rejected or Completed. This table is owned by the plugin and does not create a CPT or depend on JetEngine. Email notifications and PDF documents are separate future work.
+
 ### Add-on format
 Enter one add-on per line using `key|Label|Price`:
 
@@ -54,16 +63,16 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Not implemented in 0.1.0
+### Not implemented in 0.2.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Map provider integration, address autocomplete and road-route distance
 - Jalali/Persian date picker (the current date input follows the browser locale)
-- Request management, customer records and email notifications
+- Customer/admin email notifications
 - Proforma invoice generation and PDF attachments
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
 - Per-profile visual style controls; pricing profiles can be configured independently, but comprehensive per-profile styling is not available yet
 - Comprehensive Elementor style controls for every component and state
-- GDPR consent workflow and configurable data-retention controls
+- Configurable data-retention/deletion controls and privacy-policy versioning; current form records processing consent but does not yet include a configurable retention workflow
 
 Default rates are sample values only. Configure and verify all rates before production use.
 
@@ -90,7 +99,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
 
 ### وضعیت انتشار
-- نسخه: **0.1.0**
+- نسخه: **0.2.0**
 - وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
 - نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
 - برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.
@@ -128,7 +137,7 @@ unpacking|بازکردن بسته‌بندی|45
 تمام مبالغ باید از یک ارز واحد باشند. تبدیل ارز در این نسخه وجود ندارد.
 
 ### مواردی که هنوز پیاده‌سازی نشده‌اند
-این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر در نسخه 0.1.0 موجود نیستند:
+این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر در نسخه 0.2.0 موجود نیستند:
 - اتصال به سرویس نقشه، تکمیل خودکار آدرس و محاسبه مسیر جاده‌ای
 - تاریخ‌نگار شمسی (ورودی تاریخ فعلی از زبان/تنظیمات مرورگر پیروی می‌کند)
 - مدیریت درخواست‌ها، اطلاعات مشتری و ارسال ایمیل

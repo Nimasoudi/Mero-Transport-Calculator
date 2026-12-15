@@ -104,4 +104,31 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
         $settings = Mero_TC_Core::defaults();
         $this->assertSame( 0, (int) $settings['data_retention_days'] );
     }
+
+    public function test_request_persists_canonical_gregorian_move_date() {
+        $customer = array(
+            'first_name' => 'Date',
+            'last_name' => 'Integration',
+            'email' => 'date-integration@example.test',
+            'phone' => '+491234567',
+            'move_date' => '2027-03-20',
+        );
+        $created = Mero_TC_Requests::create(
+            $customer,
+            array( 'language' => 'fa', 'move_date_source' => 'localized-date-picker' ),
+            array( 'total' => 180 ),
+            'default',
+            '1.1.0'
+        );
+
+        $this->assertIsArray( $created );
+        global $wpdb;
+        $row = $wpdb->get_row( $wpdb->prepare(
+            'SELECT move_date, request_data FROM ' . Mero_TC_Requests::table_name() . ' WHERE id = %d',
+            $created['id']
+        ) );
+
+        $this->assertNotNull( $row );
+        $this->assertSame( '2027-03-20', $row->move_date );
+    }
 }

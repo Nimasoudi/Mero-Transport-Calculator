@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 0.9.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,9 +13,9 @@ A single-page transport estimate calculator with an Elementor widget, configurab
 
 Mero Transport Cost Calculator adds a responsive transport estimate calculator to WordPress. Use the Elementor widget or the [mero_transport_calculator] shortcode.
 
-Version 0.9.0 adds optional WPML String Translation registration for custom pricing labels and company details. Version 0.8.0 adds visual per-profile move-type and space-size option management. Version 0.2.0 introduced configurable pricing profiles and server-side pricing rules, plus customer estimate requests stored with unique request numbers and quote snapshots.
+Version 1.0.0 adds built-in Persian and German translations for plugin administration, customer requests, PDFs and email notifications. Version 0.8.0 adds visual per-profile move-type and space-size option management. Version 0.2.0 introduced configurable pricing profiles and server-side pricing rules, plus customer estimate requests stored with unique request numbers and quote snapshots.
 
-A Persian (Iran) gettext translation is included. English is the source language.
+English is the source language. Built-in Persian and German catalogs cover the calculator interface and the plugin's WordPress administration, request inbox, PDF and email strings without requiring WPML. WPML String Translation remains optional for administrator-defined labels and company details.
 
 This is an early developer MVP. Google Maps routing, a Persian Jalali date picker, customer/admin email notifications, estimate and optional pro-forma PDF documents, multilingual English/German/Persian UI, WPML language detection, and per-widget Elementor design controls are included. WPML String Translation optionally registers custom move/space/add-on labels and company details; configurable data-retention controls remain planned.
 
@@ -38,6 +38,12 @@ No. Configure one currency symbol and use that currency for all rates.
 No. The displayed amount is an indicative, non-binding estimate.
 
 == Changelog ==
+
+= 1.0.0 =
+* Add built-in Persian and German translations for plugin gettext strings.
+* Cover administration settings, Elementor controls, request inbox, PDF documents and customer/admin email notifications.
+* Apply translations using the active WordPress locale; leave other text domains unchanged.
+* Add automated translation fallback tests that run without WPML.
 
 = 0.9.0 =
 * Register custom move-type, space-size, add-on and company labels with WPML String Translation when available.

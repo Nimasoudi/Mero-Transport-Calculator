@@ -7,8 +7,9 @@ test('converts Nowruz 1403 to Gregorian ISO date', () => {
     assert.equal(dates.toGregorian(1403, 1, 1), '2024-03-20');
     assert.equal(dates.parse('۱۴۰۳/۰۱/۰۱', 'fa'), '2024-03-20');
 });
-test('converts Gregorian date to Jalali display parts', () => {
+test('converts Gregorian strings and Date objects to Jalali display parts', () => {
     assert.deepEqual(dates.fromGregorian('2025-03-21'), { year: 1404, month: 1, day: 1 });
+    assert.deepEqual(dates.fromGregorian(new Date('2025-03-21T12:00:00Z')), { year: 1404, month: 1, day: 1 });
 });
 test('formats date per selected language', () => {
     assert.equal(dates.format('2024-03-20', 'fa'), '۱۴۰۳/۰۱/۰۱');

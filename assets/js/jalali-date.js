@@ -87,7 +87,7 @@
         });
         input.addEventListener('change', function () {
             var values = normalizeDigits(input.value).trim().replace(/-/g, '/').split('/');
-            if (values.length !== 3 || values.some(function (v) { return !/^\\d+$/.test(v); })) {
+            if (values.length !== 3 || values.some(function (v) { return !/^\d+$/.test(v); })) {
                 hidden.value = ''; input.setCustomValidity('تاریخ را با قالب سال/ماه/روز وارد کنید.'); return;
             }
             var date = jalaliToDate(Number(values[0]), Number(values[1]), Number(values[2]));

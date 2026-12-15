@@ -9,13 +9,47 @@
         if (!list || !add || !template) return;
 
         function updateAddState() {
-            var count = list.querySelectorAll('[data-mero-profile]').length;
-            add.disabled = count >= (window.MeroTCAdmin && MeroTCAdmin.maxProfiles ? MeroTCAdmin.maxProfiles : 30);
+            add.disabled = list.querySelectorAll('[data-mero-profile]').length >= 30;
+        }
+
+        function addField(row, title, name, type, value, required) {
+            var label = document.createElement('label');
+            label.appendChild(document.createTextNode(title));
+            var input = document.createElement('input');
+            input.type = type;
+            input.name = name;
+            input.value = value || '';
+            if (type === 'number') { input.min = '0'; input.step = '0.01'; }
+            if (required) input.required = true;
+            label.appendChild(input);
+            row.appendChild(label);
+        }
+
+        function addAddonRow(card) {
+            var addonList = card.querySelector('[data-mero-addon-list]');
+            if (!addonList) return;
+            var index = parseInt(addonList.dataset.nextIndex || addonList.querySelectorAll('[data-mero-addon]').length, 10);
+            addonList.dataset.nextIndex = String(index + 1);
+            var prefix = addonList.dataset.name + '[' + index + ']';
+            var row = document.createElement('div');
+            row.className = 'mero-tc-addon-row';
+            row.setAttribute('data-mero-addon', '');
+            addField(row, 'Key', prefix + '[key]', 'text', '', true);
+            addField(row, 'Label', prefix + '[label]', 'text', '', true);
+            addField(row, 'Price', prefix + '[price]', 'number', '0', true);
+            var remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'button-link-delete';
+            remove.textContent = 'Remove';
+            remove.setAttribute('data-mero-remove-addon', '');
+            row.appendChild(remove);
+            addonList.appendChild(row);
+            var first = row.querySelector('input');
+            if (first) first.focus();
         }
 
         add.addEventListener('click', function () {
-            var count = list.querySelectorAll('[data-mero-profile]').length;
-            if (count >= 30) return;
+            if (list.querySelectorAll('[data-mero-profile]').length >= 30) return;
             var index = 'new' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
             var wrapper = document.createElement('div');
             wrapper.innerHTML = template.innerHTML.replace(/__INDEX__/g, index).trim();
@@ -28,6 +62,17 @@
         });
 
         list.addEventListener('click', function (event) {
+            var addAddon = event.target.closest('[data-mero-add-addon]');
+            if (addAddon) {
+                addAddonRow(addAddon.closest('[data-mero-profile]'));
+                return;
+            }
+            var removeAddon = event.target.closest('[data-mero-remove-addon]');
+            if (removeAddon) {
+                var addonRow = removeAddon.closest('[data-mero-addon]');
+                if (addonRow) addonRow.remove();
+                return;
+            }
             var remove = event.target.closest('[data-mero-remove-profile]');
             if (!remove) return;
             if (!window.confirm(window.MeroTCAdmin && MeroTCAdmin.confirmRemove ? MeroTCAdmin.confirmRemove : 'Remove this pricing profile?')) return;

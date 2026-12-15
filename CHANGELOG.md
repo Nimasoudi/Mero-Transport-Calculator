@@ -1,3 +1,11 @@
+## 1.0.2
+
+- Use one locale-aware date picker for Persian (Jalali), German and English (Gregorian).
+- Keep the submitted move date in canonical Gregorian `YYYY-MM-DD` format for server validation and storage.
+- Localize calendar month/day labels, date display and parsing; support Persian and Arabic digits and ISO input.
+- Improve keyboard access, focus states, scoped multi-instance initialization and responsive calendar sizing.
+- Add automated coverage for locale formatting, parsing, invalid dates and minimum-date validation.
+
 # Changelog
 
 ## Unreleased

@@ -41,7 +41,8 @@
         var toggle = root.querySelector('[data-mero-calendar-toggle]');
         if (!input || !hidden || !calendar || root.dataset.initialized === '1') return;
         root.dataset.initialized = '1';
-        var nowParts = parts(new Date());
+        var now = new Date();
+        var nowParts = parts(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12)));
         var state = { year: nowParts.year, month: nowParts.month };
         function close() { calendar.hidden = true; input.setAttribute('aria-expanded', 'false'); }
         function choose(date) {
@@ -66,7 +67,7 @@
             weekdays.forEach(function (day) { html += '<span class="mero-tc__calendar-weekday">' + day + '</span>'; });
             for (var blank = 0; blank < offset; blank++) html += '<span class="mero-tc__calendar-empty"></span>';
             for (var day = 1; day <= count; day++) {
-                var date = jalaliToDate(state.year, state.month, day);
+                var date = new Date(first.getTime() + (day - 1) * 86400000);
                 var value = iso(date);
                 var disabled = value < todayIso() ? ' disabled' : '';
                 var selected = value === hidden.value ? ' aria-pressed="true"' : '';

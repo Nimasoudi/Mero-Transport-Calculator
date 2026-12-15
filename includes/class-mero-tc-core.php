@@ -29,6 +29,7 @@ final class Mero_TC_Core {
             'stair_fee' => 12,
             'mover_fee' => 35,
             'tax_percent' => 0,
+            'pricing_rules' => wp_json_encode( Mero_TC_Pricing_Engine::defaults(), JSON_PRETTY_PRINT ),
             'addons' => implode( "\n", array( 'packing|' . __( 'Full packing', 'mero-transport-calculator' ) . '|80', 'unpacking|' . __( 'Unpacking', 'mero-transport-calculator' ) . '|45', 'storage|' . __( 'One month storage', 'mero-transport-calculator' ) . '|90', 'piano|' . __( 'Piano / specialty item', 'mero-transport-calculator' ) . '|120', 'disassembly|' . __( 'Furniture disassembly', 'mero-transport-calculator' ) . '|35' ) ),
         );
     }
@@ -71,6 +72,8 @@ final class Mero_TC_Core {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
+        $rules = isset( $input['pricing_rules'] ) ? $input['pricing_rules'] : $defaults['pricing_rules'];
+        $out['pricing_rules'] = wp_json_encode( Mero_TC_Pricing_Engine::sanitize( $rules ), JSON_PRETTY_PRINT );
         if ( isset( $input['addons_items_present'] ) ) {
             $addon_items = isset( $input['addons_items'] ) && is_array( $input['addons_items'] ) ? $input['addons_items'] : array();
             $addon_lines = array();
@@ -130,6 +133,8 @@ final class Mero_TC_Core {
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
+        $rules = isset( $input['pricing_rules'] ) ? $input['pricing_rules'] : $defaults['pricing_rules'];
+        $out['pricing_rules'] = wp_json_encode( Mero_TC_Pricing_Engine::sanitize( $rules ), JSON_PRETTY_PRINT );
         $out['profiles'] = array();
         $profiles_input = isset( $input['profiles'] ) && is_array( $input['profiles'] ) ? $input['profiles'] : array();
         // Keep accepting legacy JSON payloads during migration.
@@ -170,6 +175,7 @@ final class Mero_TC_Core {
                         <?php $labels = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' ); foreach ( $labels as $key => $label ) : ?>
                         <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
                         <?php endforeach; ?>
+                        <tr><th><label for="mero-tc-pricing-rules"><?php esc_html_e( 'Advanced pricing rules (JSON)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-pricing-rules" rows="14" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[pricing_rules]"><?php echo esc_textarea( $s['pricing_rules'] ); ?></textarea><p class="description"><?php esc_html_e( 'Configure move-type multipliers, space-size fees and recommended movers, long-distance threshold/rate, early-booking discount, and tax enablement. Invalid or omitted values fall back to defaults.', 'mero-transport-calculator' ); ?></p></td></tr>
                         <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Default add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="5" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea></td></tr>
                     </table>
                 </section>
@@ -205,6 +211,7 @@ final class Mero_TC_Core {
                 <label><?php echo esc_html( $label ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base ); ?>[settings][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[$key] ); ?>"></label>
                 <?php endforeach; ?>
             </div>
+            <div class="mero-tc-profile__rules"><label><?php esc_html_e( 'Advanced pricing rules (JSON)', 'mero-transport-calculator' ); ?><textarea rows="12" class="large-text code" name="<?php echo esc_attr( $base . '[settings][pricing_rules]' ); ?>"><?php echo esc_textarea( isset( $settings['pricing_rules'] ) ? $settings['pricing_rules'] : wp_json_encode( Mero_TC_Pricing_Engine::defaults(), JSON_PRETTY_PRINT ) ); ?></textarea></label><p class="description"><?php esc_html_e( 'These rules apply only to this profile.', 'mero-transport-calculator' ); ?></p></div>
             <div class="mero-tc-profile__addons">
                 <div class="mero-tc-profile__addons-head"><strong><?php esc_html_e( 'Add-on services', 'mero-transport-calculator' ); ?></strong><button type="button" class="button button-small" data-mero-add-addon><?php esc_html_e( 'Add service', 'mero-transport-calculator' ); ?></button></div>
                 <input type="hidden" name="<?php echo esc_attr( $base . '[settings][addons_items_present]' ); ?>" value="1">
@@ -291,7 +298,8 @@ final class Mero_TC_Core {
         }
         $s = $this->settings( $profile_id );
         if ( null === $s ) { wp_send_json_error( array( 'message' => 'Invalid calculator profile.' ), 400 ); }
-        $distance = isset( $_POST['distance'] ) ? min( 5000, max( 0, (float) wp_unslash( $_POST['distance'] ) ) ) : 0;
+        $input = wp_unslash( $_POST );
+        $calculation = Mero_TC_Pricing_Engine::calculate( $s, $input );
         $stairs = ( isset( $_POST['stairs_from'] ) ? min( 100, max( 0, absint( $_POST['stairs_from'] ) ) ) : 0 ) + ( isset( $_POST['stairs_to'] ) ? min( 100, max( 0, absint( $_POST['stairs_to'] ) ) ) : 0 );
         $movers = isset( $_POST['movers'] ) ? min( 20, max( 1, absint( $_POST['movers'] ) ) ) : 2;
         $base = (float) $s['base_fee'];
@@ -304,11 +312,14 @@ final class Mero_TC_Core {
         $tax = $subtotal * ( (float) $s['tax_percent'] / 100 );
         $total = $subtotal + $tax;
         wp_send_json_success( array(
-            'base' => $this->money( $base, $s ),
-            'extra' => $this->money( $extra, $s ),
-            'tax' => $this->money( $tax, $s ),
-            'total' => $this->money( $total, $s ),
-            'total_raw' => round( $total, 2 ),
+            'base' => $this->money( $calculation['base_raw'], $s ),
+            'extra' => $this->money( $calculation['extra_raw'], $s ),
+            'discount' => $this->money( $calculation['discount_raw'], $s ),
+            'subtotal' => $this->money( $calculation['subtotal_raw'], $s ),
+            'tax' => $this->money( $calculation['tax_raw'], $s ),
+            'total' => $this->money( $calculation['total_raw'], $s ),
+            'total_raw' => $calculation['total_raw'],
+            'is_long_distance' => $calculation['is_long_distance'],
         ) );
     }
 }

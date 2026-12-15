@@ -26,7 +26,7 @@ final class Mero_TC_Maps {
             'headers' => array(
                 'Content-Type' => 'application/json',
                 'X-Goog-Api-Key' => $settings['google_routes_server_key'],
-                'X-Goog-FieldMask' => 'routes.distanceMeters,routes.duration',
+                'X-Goog-FieldMask' => 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline',
             ),
             'body' => wp_json_encode( array(
                 'origin' => array( 'address' => $origin ),
@@ -52,6 +52,7 @@ final class Mero_TC_Maps {
             'distance_km' => round( $meters / 1000, 1 ),
             'duration_seconds' => $duration,
             'duration_text' => $duration ? human_time_diff( time(), time() + $duration ) : '',
+            'encoded_polyline' => isset( $data['routes'][0]['polyline']['encodedPolyline'] ) ? sanitize_text_field( $data['routes'][0]['polyline']['encodedPolyline'] ) : '',
         );
         set_transient( $cache_key, $result, 10 * MINUTE_IN_SECONDS );
         return $result;

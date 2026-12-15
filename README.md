@@ -38,26 +38,9 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 
 ### Independent calculator profiles
 
-The global settings remain the **Default settings** profile for backward compatibility. To add named profiles, open **Transport Calculator** in WordPress and enter a JSON array in **Additional calculator profiles**. Each profile has an ID, a display name and its own pricing settings:
+The global settings remain the **Default settings** profile for backward compatibility. To create named profiles, open **Transport Calculator** in WordPress and use the visual **Pricing profiles** editor. Add a profile, enter its display name and unique ID, then configure its currency, base fee, per-kilometre rate, stair fee, mover fee, tax and add-ons. Up to 30 profiles are supported.
 
-```json
-[
-  {
-    "id": "hamburg-standard",
-    "name": "Hamburg Standard",
-    "settings": {
-      "currency_symbol": "€",
-      "currency_position": "right",
-      "base_fee": 140,
-      "rate_per_km": 2.1,
-      "stair_fee": 14,
-      "mover_fee": 38,
-      "tax_percent": 0,
-      "addons": "packing|Full packing|95\nunpacking|Unpacking|55"
-    }
-  }
-]
-```
+
 
 Select the saved profile in the Elementor widget's **Pricing profile** control. Shortcodes can select the same profile with `[mero_transport_calculator profile_id="hamburg-standard"]`. The server resolves the ID against saved profiles and rejects unknown IDs; browser-submitted prices or profile settings are never accepted. Existing pages that omit `profile_id` continue using the original global settings.
 
@@ -78,7 +61,7 @@ This is an early MVP, not the complete feature set originally planned. The follo
 - Request management, customer records and email notifications
 - Proforma invoice generation and PDF attachments
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
-- Independent pricing profiles per widget instance (initial implementation: configure named profiles in the admin JSON editor and select one per Elementor widget or shortcode)
+- Per-profile visual style controls; pricing profiles can be configured independently, but comprehensive per-profile styling is not available yet
 - Comprehensive Elementor style controls for every component and state
 - GDPR consent workflow and configurable data-retention controls
 
@@ -130,7 +113,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 4. تعرفه‌ها را از منوی **Transport Calculator** تنظیم کنید.
 5. در المنتور ویجت **Mero Transport Calculator** را جست‌وجو و به صفحه اضافه کنید؛ یا از شورت‌کد استفاده کنید.
 
-### قالب خدمات جانبی
+### مدیریت پروفایل‌های تعرفه\n\nاز بخش **Pricing profiles** در پیشخوان می‌توانید تا ۳۰ پروفایل بسازید. برای هر پروفایل نام، شناسه یکتا، ارز، محل نمایش نماد، هزینه پایه، نرخ هر کیلومتر، هزینه طبقات، نیروی انسانی، مالیات و خدمات جانبی را تعیین کنید.\n\n### قالب خدمات جانبی
 هر خدمت را در یک خط و با قالب `key|عنوان|قیمت` وارد کنید:
 
 ```text
@@ -147,7 +130,7 @@ unpacking|بازکردن بسته‌بندی|45
 - مدیریت درخواست‌ها، اطلاعات مشتری و ارسال ایمیل
 - تولید پیش‌فاکتور و پیوست PDF
 - ثبت کامل رشته‌ها در WPML و پوشش ترجمه تمام اجزای رابط؛ فایل ترجمه فارسی برای رشته‌های فعلی ارائه شده و انگلیسی زبان مبناست
-- تعرفه مستقل برای هر نمونه ویجت
+- کنترل‌های کامل استایل مستقل برای هر پروفایل؛ مدیریت گرافیکی پروفایل‌های تعرفه و انتخاب آن‌ها برای ویجت/شورت‌کد در دسترس است
 - کنترل‌های کامل استایل برای تمام اجزا و حالت‌ها
 - گردش‌کار رضایت GDPR و تنظیم مدت نگهداری داده‌ها
 

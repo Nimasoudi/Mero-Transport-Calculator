@@ -28,6 +28,10 @@ final class Mero_TC_Core {
             'stair_fee' => 12,
             'mover_fee' => 35,
             'tax_percent' => 0,
+            'move_types' => "residential|Residential|1\ncommercial|Commercial|1.2\nlong_distance|Long distance|1.15\npacking_only|Packing only|0.65\nstorage|Storage|0.8\nspecialty|Specialty|1.3",
+            'space_sizes' => "studio|Studio (~350 cu ft)|350|2|0.85\n1_bedroom|1 Bedroom (~600 cu ft)|600|2|1\n2_bedroom|2 Bedroom (~900 cu ft)|900|3|1.15\n3_bedroom|3 Bedroom (~1400 cu ft)|1400|3|1.35\n4_plus|4+ Bedroom (~2000 cu ft)|2000|4|1.6\noffice|Office (~1800 cu ft)|1800|4|1.5",
+            'early_discount_weeks' => 3,
+            'early_discount_percent' => 0,
             'addons' => implode( "\n", array( 'packing|' . __( 'Full packing', 'mero-transport-calculator' ) . '|80', 'unpacking|' . __( 'Unpacking', 'mero-transport-calculator' ) . '|45', 'storage|' . __( 'One month storage', 'mero-transport-calculator' ) . '|90', 'piano|' . __( 'Piano / specialty item', 'mero-transport-calculator' ) . '|120', 'disassembly|' . __( 'Furniture disassembly', 'mero-transport-calculator' ) . '|35' ) ),
         );
     }
@@ -60,6 +64,10 @@ final class Mero_TC_Core {
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[$key] = isset( $input[$key] ) ? max( 0, (float) $input[$key] ) : $defaults[$key];
         }
+        $out['move_types'] = isset( $input['move_types'] ) ? sanitize_textarea_field( $input['move_types'] ) : $defaults['move_types'];
+        $out['space_sizes'] = isset( $input['space_sizes'] ) ? sanitize_textarea_field( $input['space_sizes'] ) : $defaults['space_sizes'];
+        $out['early_discount_weeks'] = isset( $input['early_discount_weeks'] ) ? min( 52, max( 1, absint( $input['early_discount_weeks'] ) ) ) : $defaults['early_discount_weeks'];
+        $out['early_discount_percent'] = isset( $input['early_discount_percent'] ) ? min( 100, max( 0, (float) $input['early_discount_percent'] ) ) : $defaults['early_discount_percent'];
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
         return $out;
     }
@@ -81,6 +89,10 @@ final class Mero_TC_Core {
                     foreach ( $labels as $key => $label ) : ?>
                     <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
                     <?php endforeach; ?>
+                    <tr><th><label for="mero-tc-move-types"><?php esc_html_e( 'Move types (key|label|price multiplier)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-move-types" rows="6" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[move_types]"><?php echo esc_textarea( $s['move_types'] ); ?></textarea></td></tr>
+                    <tr><th><label for="mero-tc-space-sizes"><?php esc_html_e( 'Space sizes (key|label|volume cu ft|recommended movers|price multiplier)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-space-sizes" rows="7" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[space_sizes]"><?php echo esc_textarea( $s['space_sizes'] ); ?></textarea></td></tr>
+                    <tr><th><label for="mero-tc-discount-weeks"><?php esc_html_e( 'Early booking discount threshold (weeks)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" max="52" id="mero-tc-discount-weeks" name="<?php echo esc_attr( self::OPTION ); ?>[early_discount_weeks]" value="<?php echo esc_attr( $s['early_discount_weeks'] ); ?>"></td></tr>
+                    <tr><th><label for="mero-tc-discount-percent"><?php esc_html_e( 'Early booking discount (%)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="0" max="100" step="0.01" id="mero-tc-discount-percent" name="<?php echo esc_attr( self::OPTION ); ?>[early_discount_percent]" value="<?php echo esc_attr( $s['early_discount_percent'] ); ?>"></td></tr>
                     <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="8" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea><p class="description">packing|Full packing|80</p></td></tr>
                 </table>
                 <?php submit_button(); ?>
@@ -112,22 +124,36 @@ final class Mero_TC_Core {
             <div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php esc_html_e( 'LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><h2><?php echo esc_html( $atts['heading'] ); ?></h2><p><?php esc_html_e( 'Adjust your move details to see an indicative estimate.', 'mero-transport-calculator' ); ?></p></div>
             <div class="mero-tc__layout">
                 <form class="mero-tc__form">
-                    <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><option value="residential"><?php esc_html_e( 'Residential', 'mero-transport-calculator' ); ?></option><option value="commercial"><?php esc_html_e( 'Commercial', 'mero-transport-calculator' ); ?></option><option value="long_distance"><?php esc_html_e( 'Long distance', 'mero-transport-calculator' ); ?></option><option value="packing_only"><?php esc_html_e( 'Packing only', 'mero-transport-calculator' ); ?></option><option value="storage"><?php esc_html_e( 'Storage', 'mero-transport-calculator' ); ?></option><option value="specialty"><?php esc_html_e( 'Specialty', 'mero-transport-calculator' ); ?></option></select></label>
-                    <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><option value="350"><?php esc_html_e( 'Studio', 'mero-transport-calculator' ); ?></option><option value="600"><?php esc_html_e( '1 Bedroom', 'mero-transport-calculator' ); ?></option><option value="900"><?php esc_html_e( '2 Bedroom', 'mero-transport-calculator' ); ?></option><option value="1400"><?php esc_html_e( '3 Bedroom', 'mero-transport-calculator' ); ?></option><option value="2000"><?php esc_html_e( '4+ Bedroom / Office', 'mero-transport-calculator' ); ?></option></select></label>
+                    <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><?php foreach ( $this->get_rows( $s['move_types'], 3 ) as $type ) : ?><option value="<?php echo esc_attr( $type[0] ); ?>" data-multiplier="<?php echo esc_attr( $type[2] ); ?>"><?php echo esc_html( $type[1] ); ?></option><?php endforeach; ?></select></label>
+                    <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><?php foreach ( $this->get_rows( $s['space_sizes'], 5 ) as $size ) : ?><option value="<?php echo esc_attr( $size[0] ); ?>" data-volume="<?php echo esc_attr( $size[2] ); ?>" data-movers="<?php echo esc_attr( $size[3] ); ?>" data-multiplier="<?php echo esc_attr( $size[4] ); ?>"><?php echo esc_html( $size[1] ); ?></option><?php endforeach; ?></select></label>
                     <label><?php esc_html_e( 'Distance (km)', 'mero-transport-calculator' ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
                     <div class="mero-tc__range"><input type="range" min="1" max="500" value="25" aria-label="<?php esc_attr_e( 'Distance in kilometres', 'mero-transport-calculator' ); ?>" data-distance-range></div>
                     <div class="mero-tc__two"><label><?php esc_html_e( 'Flights at pickup', 'mero-transport-calculator' ); ?><input type="number" name="stairs_from" min="0" max="100" value="0"></label><label><?php esc_html_e( 'Flights at drop-off', 'mero-transport-calculator' ); ?><input type="number" name="stairs_to" min="0" max="100" value="0"></label></div>
                     <div class="mero-tc__two"><label><?php esc_html_e( 'Moving from', 'mero-transport-calculator' ); ?><input type="text" name="from_address" maxlength="180"></label><label><?php esc_html_e( 'Moving to', 'mero-transport-calculator' ); ?><input type="text" name="to_address" maxlength="180"></label></div>
                     <fieldset><legend><?php esc_html_e( 'Additional services', 'mero-transport-calculator' ); ?></legend><?php foreach ( $addons as $addon ) : ?><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="<?php echo esc_attr( $addon['key'] ); ?>"><span><?php echo esc_html( $addon['label'] ); ?></span><small><?php echo esc_html( $this->money( $addon['price'], $s ) ); ?></small></label><?php endforeach; ?></fieldset>
-                    <div class="mero-tc__two"><label><?php esc_html_e( 'Preferred move date', 'mero-transport-calculator' ); ?><input type="date" name="move_date"></label><label><?php esc_html_e( 'Number of movers', 'mero-transport-calculator' ); ?><input type="number" name="movers" min="1" max="20" value="2"></label></div>
+                    <div class="mero-tc__two"><label><?php esc_html_e( 'Preferred move date', 'mero-transport-calculator' ); ?><input type="date" name="move_date"></label><label><?php esc_html_e( 'Number of movers', 'mero-transport-calculator' ); ?><input type="number" name="movers" min="1" max="20" value="2" data-mero-movers></label></div>
                     <label><?php esc_html_e( 'Anything else we should know? (max. 500 characters)', 'mero-transport-calculator' ); ?><textarea name="message" maxlength="500" rows="3"></textarea></label>
                     <button class="mero-tc__submit" type="button" data-mero-submit><?php esc_html_e( 'Update estimate', 'mero-transport-calculator' ); ?></button>
                     <p class="mero-tc__disclaimer"><?php esc_html_e( 'This is a non-binding estimate and not a final offer.', 'mero-transport-calculator' ); ?></p>
                 </form>
-                <aside class="mero-tc__summary"><span><?php esc_html_e( 'YOUR LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php esc_html_e( 'Base fee', 'mero-transport-calculator' ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Distance & services', 'mero-transport-calculator' ); ?></span><b data-mero-extra>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Tax', 'mero-transport-calculator' ); ?></span><b data-mero-tax>—</b></div><div class="mero-tc__line mero-tc__grand"><span><?php esc_html_e( 'Estimated total', 'mero-transport-calculator' ); ?></span><b data-mero-total-line>—</b></div><p data-mero-status aria-live="polite"></p></aside>
+                <aside class="mero-tc__summary"><span><?php esc_html_e( 'YOUR LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php esc_html_e( 'Base fee', 'mero-transport-calculator' ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Distance & services', 'mero-transport-calculator' ); ?></span><b data-mero-extra>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Early booking discount', 'mero-transport-calculator' ); ?></span><b data-mero-discount>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Tax', 'mero-transport-calculator' ); ?></span><b data-mero-tax>—</b></div><div class="mero-tc__line mero-tc__grand"><span><?php esc_html_e( 'Estimated total', 'mero-transport-calculator' ); ?></span><b data-mero-total-line>—</b></div><p data-mero-status aria-live="polite"></p></aside>
             </div>
         </div>
         <?php return ob_get_clean();
+    }
+
+    private function get_rows( $raw, $columns ) {
+        $rows = array();
+        foreach ( preg_split( '/\\r\\n|\\r|\\n/', (string) $raw ) as $line ) {
+            $parts = array_map( 'trim', explode( '|', $line ) );
+            if ( count( $parts ) >= $columns && '' !== $parts[0] && '' !== $parts[1] ) {
+                $parts[0] = sanitize_key( $parts[0] );
+                $parts[1] = sanitize_text_field( $parts[1] );
+                for ( $i = 2; $i < $columns; $i++ ) { $parts[$i] = max( 0, (float) $parts[$i] ); }
+                $rows[] = $parts;
+            }
+        }
+        return $rows;
     }
 
     private function get_addons( $settings ) {
@@ -150,21 +176,40 @@ final class Mero_TC_Core {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
         $s = $this->settings();
         $distance = isset( $_POST['distance'] ) ? min( 5000, max( 0, (float) wp_unslash( $_POST['distance'] ) ) ) : 0;
+        $move_type = isset( $_POST['move_type'] ) ? sanitize_key( wp_unslash( $_POST['move_type'] ) ) : '';
+        $space_size = isset( $_POST['space_size'] ) ? sanitize_key( wp_unslash( $_POST['space_size'] ) ) : '';
+        $type_row = null;
+        foreach ( $this->get_rows( $s['move_types'], 3 ) as $row ) { if ( $row[0] === $move_type ) { $type_row = $row; break; } }
+        $size_row = null;
+        foreach ( $this->get_rows( $s['space_sizes'], 5 ) as $row ) { if ( $row[0] === $space_size ) { $size_row = $row; break; } }
+        if ( ! $type_row || ! $size_row ) { wp_send_json_error( array( 'message' => 'Invalid move configuration.' ), 400 ); }
         $stairs = ( isset( $_POST['stairs_from'] ) ? min( 100, max( 0, absint( $_POST['stairs_from'] ) ) ) : 0 ) + ( isset( $_POST['stairs_to'] ) ? min( 100, max( 0, absint( $_POST['stairs_to'] ) ) ) : 0 );
         $movers = isset( $_POST['movers'] ) ? min( 20, max( 1, absint( $_POST['movers'] ) ) ) : 2;
-        $base = (float) $s['base_fee'];
-        $extra = ( $distance * (float) $s['rate_per_km'] ) + ( $stairs * (float) $s['stair_fee'] ) + ( $movers * (float) $s['mover_fee'] );
+        $type_multiplier = (float) $type_row[2];
+        $size_multiplier = (float) $size_row[4];
+        $base = (float) $s['base_fee'] * $type_multiplier * $size_multiplier;
+        $extra = ( $distance * (float) $s['rate_per_km'] * $type_multiplier ) + ( $stairs * (float) $s['stair_fee'] ) + ( $movers * (float) $s['mover_fee'] );
         $selected = isset( $_POST['addons'] ) && is_array( $_POST['addons'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['addons'] ) ) : array();
         foreach ( $this->get_addons( $s ) as $addon ) {
             if ( in_array( $addon['key'], $selected, true ) ) { $extra += $addon['price']; }
         }
         $subtotal = $base + $extra;
-        $tax = $subtotal * ( (float) $s['tax_percent'] / 100 );
-        $total = $subtotal + $tax;
+        $discount = 0;
+        $move_date = isset( $_POST['move_date'] ) ? sanitize_text_field( wp_unslash( $_POST['move_date'] ) ) : '';
+        if ( $move_date && preg_match( '/^\\d{4}-\\d{2}-\\d{2}$/', $move_date ) && (float) $s['early_discount_percent'] > 0 ) {
+            $date = DateTimeImmutable::createFromFormat( '!Y-m-d', $move_date, wp_timezone() );
+            $today = new DateTimeImmutable( 'today', wp_timezone() );
+            $minimum_date = $today->modify( '+' . absint( $s['early_discount_weeks'] ) . ' weeks' );
+            if ( $date && $date->format( 'Y-m-d' ) === $move_date && $date >= $minimum_date ) { $discount = $subtotal * ( (float) $s['early_discount_percent'] / 100 ); }
+        }
+        $taxable = max( 0, $subtotal - $discount );
+        $tax = $taxable * ( (float) $s['tax_percent'] / 100 );
+        $total = $taxable + $tax;
         wp_send_json_success( array(
             'base' => $this->money( $base, $s ),
             'extra' => $this->money( $extra, $s ),
             'tax' => $this->money( $tax, $s ),
+            'discount' => $discount > 0 ? '-' . $this->money( $discount, $s ) : $this->money( 0, $s ),
             'total' => $this->money( $total, $s ),
             'total_raw' => round( $total, 2 ),
         ) );

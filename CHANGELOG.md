@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Add an optional WPML String Translation bridge for configurable move types, space sizes, add-ons and Elementor headings. The calculator remains usable without WPML.
+- Display the server-calculated early-booking discount in the live estimate breakdown.
+
+
 ## 0.1.0 — Initial developer preview
 
 - Added WordPress plugin bootstrap, shortcode, and Elementor widget.

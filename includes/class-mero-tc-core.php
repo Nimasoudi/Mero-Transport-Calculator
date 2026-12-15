@@ -17,6 +17,10 @@ final class Mero_TC_Core {
         add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
         add_action( 'wp_ajax_mero_tc_quote', array( $this, 'ajax_quote' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_quote', array( $this, 'ajax_quote' ) );
+        add_action( 'wp_ajax_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
+        add_action( 'wp_ajax_nopriv_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
+        $requests = new Mero_TC_Requests();
+        $requests->register_hooks();
         add_shortcode( 'mero_transport_calculator', array( $this, 'shortcode' ) );
     }
 
@@ -266,7 +270,13 @@ final class Mero_TC_Core {
                     <fieldset><legend><?php esc_html_e( 'Additional services', 'mero-transport-calculator' ); ?></legend><?php foreach ( $addons as $addon ) : ?><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="<?php echo esc_attr( $addon['key'] ); ?>"><span><?php echo esc_html( $addon['label'] ); ?></span><small><?php echo esc_html( $this->money( $addon['price'], $s ) ); ?></small></label><?php endforeach; ?></fieldset>
                     <div class="mero-tc__two"><label><?php esc_html_e( 'Preferred move date', 'mero-transport-calculator' ); ?><input type="date" name="move_date"></label><label><?php esc_html_e( 'Number of movers', 'mero-transport-calculator' ); ?><input type="number" name="movers" min="1" max="20" value="2"></label></div>
                     <label><?php esc_html_e( 'Anything else we should know? (max. 500 characters)', 'mero-transport-calculator' ); ?><textarea name="message" maxlength="500" rows="3"></textarea></label>
+                    <fieldset class="mero-tc__customer"><legend><?php esc_html_e( 'Your contact details', 'mero-transport-calculator' ); ?></legend>
+                        <div class="mero-tc__two"><label><?php esc_html_e( 'First name', 'mero-transport-calculator' ); ?><input required type="text" name="first_name" maxlength="100" autocomplete="given-name"></label><label><?php esc_html_e( 'Last name', 'mero-transport-calculator' ); ?><input required type="text" name="last_name" maxlength="100" autocomplete="family-name"></label></div>
+                        <div class="mero-tc__two"><label><?php esc_html_e( 'Email address', 'mero-transport-calculator' ); ?><input required type="email" name="customer_email" maxlength="190" autocomplete="email"></label><label><?php esc_html_e( 'Phone number', 'mero-transport-calculator' ); ?><input required type="tel" name="customer_phone" maxlength="60" autocomplete="tel"></label></div>
+                    </fieldset>
+                    <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php esc_html_e( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', 'mero-transport-calculator' ); ?></span></label>
                     <button class="mero-tc__submit" type="button" data-mero-submit><?php esc_html_e( 'Update estimate', 'mero-transport-calculator' ); ?></button>
+                    <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php esc_html_e( 'Send estimate request', 'mero-transport-calculator' ); ?></button>
                     <p class="mero-tc__disclaimer"><?php esc_html_e( 'This is a non-binding estimate and not a final offer.', 'mero-transport-calculator' ); ?></p>
                 </form>
                 <aside class="mero-tc__summary"><span><?php esc_html_e( 'YOUR LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php esc_html_e( 'Base fee', 'mero-transport-calculator' ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Distance & services', 'mero-transport-calculator' ); ?></span><b data-mero-extra>—</b></div>
@@ -291,6 +301,80 @@ final class Mero_TC_Core {
     private function money( $amount, $settings ) {
         $formatted = number_format_i18n( (float) $amount, 2 );
         return 'left' === $settings['currency_position'] ? $settings['currency_symbol'] . $formatted : $formatted . ' ' . $settings['currency_symbol'];
+    }
+
+    public function ajax_submit_request() {
+        check_ajax_referer( 'mero_tc_quote', 'nonce' );
+        $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
+        $profile_token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
+        if ( '' === $profile_token || ! hash_equals( $this->profile_token( $profile_id ), $profile_token ) ) {
+            wp_send_json_error( array( 'message' => __( 'Invalid calculator profile token.', 'mero-transport-calculator' ) ), 403 );
+        }
+        $settings = $this->settings( $profile_id );
+        if ( null === $settings ) { wp_send_json_error( array( 'message' => __( 'Invalid calculator profile.', 'mero-transport-calculator' ) ), 400 ); }
+
+        $first_name = isset( $_POST['first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) : '';
+        $last_name = isset( $_POST['last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['last_name'] ) ) : '';
+        $email = isset( $_POST['customer_email'] ) ? sanitize_email( wp_unslash( $_POST['customer_email'] ) ) : '';
+        $phone = isset( $_POST['customer_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['customer_phone'] ) ) : '';
+        $move_date = isset( $_POST['move_date'] ) ? sanitize_text_field( wp_unslash( $_POST['move_date'] ) ) : '';
+        if ( '' === $first_name || '' === $last_name || ! is_email( $email ) || '' === $phone || empty( $_POST['consent'] ) ) {
+            wp_send_json_error( array( 'message' => __( 'Please complete your name, valid email, phone number and processing consent.', 'mero-transport-calculator' ) ), 400 );
+        }
+        if ( ! preg_match( '/^[0-9+().\-\s]{6,60}$/', $phone ) ) {
+            wp_send_json_error( array( 'message' => __( 'Please enter a valid phone number.', 'mero-transport-calculator' ) ), 400 );
+        }
+        $date_object = DateTime::createFromFormat( '!Y-m-d', $move_date, wp_timezone() );
+        $date_errors = DateTime::getLastErrors();
+        $valid_date = $date_object && ( false === $date_errors || ( 0 === $date_errors['warning_count'] && 0 === $date_errors['error_count'] ) ) && $date_object->format( 'Y-m-d' ) === $move_date;
+        if ( ! $valid_date || $move_date < wp_date( 'Y-m-d' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Please select a valid move date that is not in the past.', 'mero-transport-calculator' ) ), 400 );
+        }
+
+        $input = wp_unslash( $_POST );
+        $calculation = Mero_TC_Pricing_Engine::calculate( $settings, $input );
+        $customer = array(
+            'first_name' => $first_name,
+            'last_name' => $last_name,
+            'email' => $email,
+            'phone' => $phone,
+            'move_date' => $move_date,
+        );
+        $request_data = array(
+            'move_type' => isset( $input['move_type'] ) ? sanitize_key( $input['move_type'] ) : 'residential',
+            'space_size' => isset( $input['space_size'] ) ? absint( $input['space_size'] ) : 350,
+            'distance_km' => isset( $input['distance'] ) ? min( 5000, max( 0, (float) $input['distance'] ) ) : 0,
+            'stairs_from' => isset( $input['stairs_from'] ) ? min( 100, absint( $input['stairs_from'] ) ) : 0,
+            'stairs_to' => isset( $input['stairs_to'] ) ? min( 100, absint( $input['stairs_to'] ) ) : 0,
+            'movers' => isset( $input['movers'] ) ? min( 20, max( 1, absint( $input['movers'] ) ) ) : 2,
+            'from_address' => isset( $input['from_address'] ) ? sanitize_text_field( $input['from_address'] ) : '',
+            'to_address' => isset( $input['to_address'] ) ? sanitize_text_field( $input['to_address'] ) : '',
+            'addons' => isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array(),
+            'message' => isset( $input['message'] ) ? sanitize_textarea_field( $input['message'] ) : '',
+        );
+        $quote = array(
+            'base' => $calculation['base_raw'],
+            'extra' => $calculation['extra_raw'],
+            'adjustment' => $calculation['adjustment_raw'],
+            'discount' => $calculation['discount_raw'],
+            'subtotal' => $calculation['subtotal_raw'],
+            'tax' => $calculation['tax_raw'],
+            'total' => $calculation['total_raw'],
+            'total_display' => $this->money( $calculation['total_raw'], $settings ),
+            'currency_symbol' => $settings['currency_symbol'],
+            'currency_position' => $settings['currency_position'],
+            'tax_percent' => $settings['tax_percent'],
+            'is_long_distance' => $calculation['is_long_distance'],
+        );
+        $saved = Mero_TC_Requests::create( $customer, $request_data, $quote, $profile_id );
+        if ( is_wp_error( $saved ) ) {
+            wp_send_json_error( array( 'message' => $saved->get_error_message() ), 500 );
+        }
+        wp_send_json_success( array(
+            'request_number' => $saved['request_number'],
+            'total' => $quote['total_display'],
+            'message' => sprintf( __( 'Your request %s has been received. We will contact you soon.', 'mero-transport-calculator' ), $saved['request_number'] ),
+        ) );
     }
 
     public function ajax_quote() {

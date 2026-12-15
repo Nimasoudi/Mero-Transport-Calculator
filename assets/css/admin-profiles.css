@@ -1,0 +1,20 @@
+.mero-tc-admin { max-width: 1120px; }
+.mero-tc-admin__section { margin: 24px 0; padding: 22px 24px; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; }
+.mero-tc-admin__section h2 { margin: 0 0 8px; }
+.mero-tc-admin__section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.mero-tc-admin__section-head .button { margin-top: 4px; }
+.mero-tc-profiles { display: grid; gap: 16px; margin-top: 18px; }
+.mero-tc-profile { padding: 18px; border: 1px solid #dcdcde; border-radius: 8px; background: #f9f9f9; }
+.mero-tc-profile__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.mero-tc-profile__identity, .mero-tc-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-bottom: 16px; }
+.mero-tc-profile label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.mero-tc-profile input, .mero-tc-profile select, .mero-tc-profile textarea { width: 100%; max-width: 100%; }
+.mero-tc-profile small { color: #646970; font-weight: 400; }
+.mero-tc-profile__addons { max-width: 100%; }
+.mero-tc-profile__addons textarea { font-family: monospace; font-weight: 400; }
+.mero-tc-admin [data-mero-add-profile]:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 782px) {
+    .mero-tc-admin__section { padding: 16px; }
+    .mero-tc-admin__section-head { flex-direction: column; }
+    .mero-tc-profile__identity, .mero-tc-profile__grid { grid-template-columns: 1fr; }
+}

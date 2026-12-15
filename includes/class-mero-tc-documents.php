@@ -222,16 +222,28 @@ final class Mero_TC_Documents {
             . esc_html__( 'Moving from:', 'mero-transport-calculator' ) . ' ' . esc_html( $request['from_address'] ?? '' ) . '<br>'
             . esc_html__( 'Moving to:', 'mero-transport-calculator' ) . ' ' . esc_html( $request['to_address'] ?? '' ) . '<br>'
             . esc_html__( 'Phone:', 'mero-transport-calculator' ) . ' ' . esc_html( $row->customer_phone ) . '</p>';
+        if ( ! empty( $request['addons_detail'] ) && is_array( $request['addons_detail'] ) ) {
+            $request_html .= '<p><strong>' . esc_html__( 'Selected services', 'mero-transport-calculator' ) . '</strong><br>';
+            foreach ( $request['addons_detail'] as $addon ) {
+                if ( ! is_array( $addon ) ) { continue; }
+                $addon_label = Mero_TC_Locale::translate_custom( $addon['label'] ?? '', $language, 'Add-on service' );
+                $request_html .= esc_html( $addon_label ) . ' — ' . esc_html( self::money( $addon['price'] ?? 0, $quote ) ) . '<br>';
+            }
+            $request_html .= '</p>';
+        }
         if ( ! empty( $request['message'] ) ) {
             $request_html .= '<p><strong>' . esc_html__( 'Customer message:', 'mero-transport-calculator' ) . '</strong><br>' . nl2br( esc_html( $request['message'] ) ) . '</p>';
         }
         $company = self::company_settings();
         $company_name = Mero_TC_Locale::translate_custom( $company['company_name'], $language, 'Company name' );
+        $company_address = Mero_TC_Locale::translate_custom( $company['company_address'], $language, 'Company address' );
+        $company_footer = array_filter( array( $company_name, $company_address, $company['company_email'], $company['company_phone'], $company['company_website'] ) );
         $html = '<p>' . sprintf( esc_html__( 'Hello %s,', 'mero-transport-calculator' ), esc_html( $row->customer_first_name ) ) . '</p>'
             . '<p>' . esc_html__( 'We have received your transport estimate request. This is a non-binding estimate, subject to review and confirmation.', 'mero-transport-calculator' ) . '</p>'
             . '<p>' . esc_html__( 'Request reference:', 'mero-transport-calculator' ) . ' <strong>' . esc_html( $row->request_number ) . '</strong></p>'
             . $request_html . '<h3>' . esc_html__( 'Estimate breakdown', 'mero-transport-calculator' ) . '</h3>' . $breakdown_html
-            . '<p>' . esc_html__( 'We will contact you to review the details.', 'mero-transport-calculator' ) . '</p>';
+            . '<p>' . esc_html__( 'We will contact you to review the details.', 'mero-transport-calculator' ) . '</p>'
+            . '<p>' . implode( '<br>', array_map( 'esc_html', $company_footer ) ) . '</p>';
         $reply_to = sanitize_email( $company['company_email'] );
         $headers = array( 'Content-Type: text/html; charset=UTF-8' );
         if ( is_email( $reply_to ) ) {

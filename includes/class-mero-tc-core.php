@@ -488,7 +488,7 @@ final class Mero_TC_Core {
             isset( $_POST['to_address'] ) ? sanitize_text_field( wp_unslash( $_POST['to_address'] ) ) : '',
             $this->settings()
         );
-        if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => $route->get_error_message() ), 422 ); }
+        if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Unable to calculate route. Please check both addresses and try again.', $language ) ), 422 ); }
         wp_send_json_success( $route );
     }
 
@@ -505,7 +505,7 @@ final class Mero_TC_Core {
         $input = wp_unslash( $_POST );
         if ( isset( $input['distance_mode'] ) && 'map' === $input['distance_mode'] ) {
             $route = Mero_TC_Maps::get_route( $input['from_address'] ?? '', $input['to_address'] ?? '', $this->settings() );
-            if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => $route->get_error_message() ), 422 ); }
+            if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Unable to calculate route. Please check both addresses and try again.', $language ) ), 422 ); }
             $input['distance'] = $route['distance_km'];
         }
         $calculation = Mero_TC_Pricing_Engine::calculate( $s, $input );

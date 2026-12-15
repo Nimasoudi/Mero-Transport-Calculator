@@ -169,9 +169,6 @@ final class Mero_TC_Core {
         $out['google_maps_enabled'] = ! empty( $input['google_maps_enabled'] ) ? 1 : 0;
         $out['google_maps_browser_key'] = isset( $input['google_maps_browser_key'] ) ? sanitize_text_field( $input['google_maps_browser_key'] ) : '';
         $out['google_routes_server_key'] = isset( $input['google_routes_server_key'] ) ? sanitize_text_field( $input['google_routes_server_key'] ) : '';
-        $out['google_maps_enabled'] = ! empty( $input['google_maps_enabled'] ) ? 1 : 0;
-        $out['google_maps_browser_key'] = isset( $input['google_maps_browser_key'] ) ? sanitize_text_field( $input['google_maps_browser_key'] ) : '';
-        $out['google_routes_server_key'] = isset( $input['google_routes_server_key'] ) ? sanitize_text_field( $input['google_routes_server_key'] ) : '';
         $rules = isset( $input['pricing_rules'] ) ? $input['pricing_rules'] : $defaults['pricing_rules'];
         $out['pricing_rules'] = wp_json_encode( Mero_TC_Pricing_Engine::sanitize( $rules ), JSON_PRETTY_PRINT );
         $out['profiles'] = array();

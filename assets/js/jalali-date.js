@@ -7,7 +7,7 @@
     var weekdays = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
     function parts(date) {
         var result = {};
-        partsFormatter.formatToParts(date).forEach(function (part) { if (part.type !== 'literal') result[part.type] = Number(part.value); });
+        partsFormatter.formatToParts(date).forEach(function (part) { if ( 'year' === part.type || 'month' === part.type || 'day' === part.type ) result[part.type] = Number(part.value); });
         return result;
     }
     function jalaliToDate(year, month, day) {

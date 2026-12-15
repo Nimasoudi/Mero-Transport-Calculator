@@ -5,6 +5,7 @@ function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\\-]/', '', st
 function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
 function absint( $value ) { return abs( (int) $value ); }
 function wp_timezone() { return new DateTimeZone( 'UTC' ); }
+function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
 require_once dirname( __DIR__, 2 ) . '/includes/class-mero-tc-pricing-engine.php';
 
 function assert_same( $expected, $actual, $message ) {
@@ -48,5 +49,9 @@ assert_same( true, $all_disabled['space_sizes']['450']['enabled'], 'at least one
 $legacy = Mero_TC_Pricing_Engine::sanitize( '{"move_types":{"commercial":{"multiplier":1.5,"fixed_fee":7}}}' );
 assert_same( true, isset( $legacy['move_types']['residential'] ), 'legacy partial JSON keeps built-in fallback move types' );
 assert_same( 1.5, $legacy['move_types']['commercial']['multiplier'], 'legacy JSON pricing values remain compatible' );
+
+$new_schema = Mero_TC_Pricing_Engine::sanitize( wp_json_encode( $custom ) );
+assert_same( false, isset( $new_schema['move_types']['residential'] ), 'removed built-in options stay removed after JSON storage' );
+assert_same( true, isset( $new_schema['move_types']['local_move'] ), 'custom options survive JSON storage and reload' );
 
 echo "All configurable pricing option tests passed.\n";

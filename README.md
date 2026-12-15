@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **0.3.0**
+- Version: **0.4.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -27,6 +27,10 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Editable add-on list
 - Nonce-protected AJAX quote calculation; the server recalculates totals from saved rates
 - Kilometres as the distance unit
+- Optional Google Maps with click-to-select origin/destination and Places address autocomplete
+- Server-side Google Routes API driving distance; route is revalidated before quote and request storage
+- Manual distance mode remains available; its slider is hidden by default when map mode is configured
+- Separate restricted browser and server API keys; server key is never sent to the browser
 - Separate customer request submission with first/last name, email, phone, move date, addresses and message
 - Required processing-consent checkbox (separate from marketing consent)
 - Persistent request records with unique request numbers and server-calculated quote snapshots
@@ -55,7 +59,7 @@ Select the saved profile in the Elementor widget's **Pricing profile** control. 
 
 ### Customer estimate requests
 
-The calculator has a separate **Send estimate request** action. It validates the required customer name, email, phone, move date and processing-consent checkbox on the server, recalculates the estimate from the selected saved pricing profile, and stores the request and quote snapshot in a dedicated WordPress database table. Each saved request receives an `MTC-YYYYMMDD-000001`-style reference number. Manage requests under **Transport Calculator → Customer requests**; administrators can filter by status and update a request to New, Contacted, Accepted, Rejected or Completed. This table is owned by the plugin and does not create a CPT or depend on JetEngine. Email notifications and PDF estimate/pro-forma documents are included from version 0.3.0.
+The calculator has a separate **Send estimate request** action. It validates the required customer name, email, phone, move date and processing-consent checkbox on the server, recalculates the estimate from the selected saved pricing profile, and stores the request and quote snapshot in a dedicated WordPress database table. Each saved request receives an `MTC-YYYYMMDD-000001`-style reference number. Manage requests under **Transport Calculator → Customer requests**; administrators can filter by status and update a request to New, Contacted, Accepted, Rejected or Completed. This table is owned by the plugin and does not create a CPT or depend on JetEngine. Email notifications and PDF estimate/pro-forma documents are included from version 0.3.0. Google Maps routing is available from version 0.4.0 when the two API keys are configured.
 
 ### Add-on format
 Enter one add-on per line using `key|Label|Price`:
@@ -67,9 +71,8 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Not implemented in 0.3.0
+### Not implemented in 0.4.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
-- Map provider integration, address autocomplete and road-route distance
 - Jalali/Persian date picker (the current date input follows the browser locale)
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language

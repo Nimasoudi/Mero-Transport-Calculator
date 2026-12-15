@@ -313,11 +313,11 @@ final class Mero_TC_Core {
         $settings = $this->settings( $profile_id );
         if ( null === $settings ) { wp_send_json_error( array( 'message' => __( 'Invalid calculator profile.', 'mero-transport-calculator' ) ), 400 ); }
 
-        $first_name = isset( $_POST['first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['first_name'] ) ) : '';
-        $last_name = isset( $_POST['last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['last_name'] ) ) : '';
-        $email = isset( $_POST['customer_email'] ) ? sanitize_email( wp_unslash( $_POST['customer_email'] ) ) : '';
-        $phone = isset( $_POST['customer_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['customer_phone'] ) ) : '';
-        $move_date = isset( $_POST['move_date'] ) ? sanitize_text_field( wp_unslash( $_POST['move_date'] ) ) : '';
+        $first_name = isset( $_POST['first_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['first_name'] ) ), 0, 100 ) : '';
+        $last_name = isset( $_POST['last_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['last_name'] ) ), 0, 100 ) : '';
+        $email = isset( $_POST['customer_email'] ) ? substr( sanitize_email( wp_unslash( $_POST['customer_email'] ) ), 0, 190 ) : '';
+        $phone = isset( $_POST['customer_phone'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['customer_phone'] ) ), 0, 60 ) : '';
+        $move_date = isset( $_POST['move_date'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['move_date'] ) ), 0, 10 ) : '';
         if ( '' === $first_name || '' === $last_name || ! is_email( $email ) || '' === $phone || empty( $_POST['consent'] ) ) {
             wp_send_json_error( array( 'message' => __( 'Please complete your name, valid email, phone number and processing consent.', 'mero-transport-calculator' ) ), 400 );
         }
@@ -340,6 +340,9 @@ final class Mero_TC_Core {
             'phone' => $phone,
             'move_date' => $move_date,
         );
+        $allowed_addons = wp_list_pluck( $this->get_addons( $settings ), 'key' );
+        $selected_addons = isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array();
+        $selected_addons = array_values( array_intersect( $selected_addons, $allowed_addons ) );
         $request_data = array(
             'move_type' => isset( $input['move_type'] ) ? sanitize_key( $input['move_type'] ) : 'residential',
             'space_size' => isset( $input['space_size'] ) ? absint( $input['space_size'] ) : 350,
@@ -347,10 +350,10 @@ final class Mero_TC_Core {
             'stairs_from' => isset( $input['stairs_from'] ) ? min( 100, absint( $input['stairs_from'] ) ) : 0,
             'stairs_to' => isset( $input['stairs_to'] ) ? min( 100, absint( $input['stairs_to'] ) ) : 0,
             'movers' => isset( $input['movers'] ) ? min( 20, max( 1, absint( $input['movers'] ) ) ) : 2,
-            'from_address' => isset( $input['from_address'] ) ? sanitize_text_field( $input['from_address'] ) : '',
-            'to_address' => isset( $input['to_address'] ) ? sanitize_text_field( $input['to_address'] ) : '',
-            'addons' => isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array(),
-            'message' => isset( $input['message'] ) ? sanitize_textarea_field( $input['message'] ) : '',
+            'from_address' => isset( $input['from_address'] ) ? substr( sanitize_text_field( $input['from_address'] ), 0, 180 ) : '',
+            'to_address' => isset( $input['to_address'] ) ? substr( sanitize_text_field( $input['to_address'] ), 0, 180 ) : '',
+            'addons' => $selected_addons,
+            'message' => isset( $input['message'] ) ? substr( sanitize_textarea_field( $input['message'] ), 0, 500 ) : '',
         );
         $quote = array(
             'base' => $calculation['base_raw'],

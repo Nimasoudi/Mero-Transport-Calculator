@@ -21,7 +21,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         ) );
         $this->add_control( 'language', array(
             'label' => Mero_TC_Locale::translate( 'Calculator language', $admin_language ),
-            'type' => \\Elementor\\Controls_Manager::SELECT,
+            'type' => \Elementor\Controls_Manager::SELECT,
             'options' => array(
                 'auto' => Mero_TC_Locale::translate( 'Follow page / global setting', $admin_language ),
                 'en' => Mero_TC_Locale::translate( 'English', $admin_language ),

@@ -1,6 +1,6 @@
 # Feature matrix / ماتریس وضعیت امکانات
 
-This document audits the current development branch, based on the 0.6.0 multilingual developer preview. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
+This document audits the current development branch, based on the 0.7.0 Elementor-controls developer preview. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
 
 این سند کد واقعی نسخه **0.6.0** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
 

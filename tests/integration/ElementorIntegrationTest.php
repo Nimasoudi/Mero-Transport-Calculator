@@ -59,7 +59,12 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
 
     public function test_widget_registers_responsive_layout_and_style_controls() {
         $widget = $this->widgets_manager->get_widget_types( 'mero_transport_calculator' );
-        $controls = $widget->get_controls();
+        // Elementor can store style controls in a separate optimized stack.
+        $stack = $widget->get_stack( false );
+        $controls = array_merge(
+            isset( $stack['controls'] ) ? $stack['controls'] : array(),
+            isset( $stack['style_controls'] ) ? $stack['style_controls'] : array()
+        );
 
         foreach ( array(
             'layout_gap',

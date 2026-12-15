@@ -49,11 +49,11 @@
             if (first) first.focus();
         }
 
-        function addOptionRow(group) {
-            var listEl = root.querySelector('[data-mero-option-list="' + group + '"]');
+        function addOptionRow(group, trigger) {
+            var editor = trigger && trigger.closest('[data-mero-option-editor]');
+            var listEl = editor && editor.querySelector('[data-mero-option-list="' + group + '"]');
             if (!listEl) return;
-            var index = parseInt(listEl.dataset.nextIndex || listEl.querySelectorAll('[data-mero-option]').length, 10);
-            listEl.dataset.nextIndex = String(index + 1);
+            var index = 'new' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
             var prefix = listEl.dataset.name + '[' + index + ']';
             var row = document.createElement('div');
             row.className = 'mero-tc-option-row';
@@ -100,7 +100,7 @@
         root.addEventListener('click', function (event) {
             var addOption = event.target.closest('[data-mero-add-option]');
             if (addOption) {
-                addOptionRow(addOption.getAttribute('data-mero-add-option'));
+                addOptionRow(addOption.getAttribute('data-mero-add-option'), addOption);
                 return;
             }
             var removeOption = event.target.closest('[data-mero-remove-option]');

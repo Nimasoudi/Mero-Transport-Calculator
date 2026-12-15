@@ -54,4 +54,10 @@ $new_schema = Mero_TC_Pricing_Engine::sanitize( wp_json_encode( $custom ) );
 assert_same( false, isset( $new_schema['move_types']['residential'] ), 'removed built-in options stay removed after JSON storage' );
 assert_same( true, isset( $new_schema['move_types']['local_move'] ), 'custom options survive JSON storage and reload' );
 
+$normalized_size = Mero_TC_Pricing_Engine::sanitize( array(
+    'space_sizes' => array( array( 'key' => '00500', 'label' => 'Normalized size', 'enabled' => 1, 'recommended_movers' => 2, 'fixed_fee' => 0 ) ),
+) );
+assert_same( true, isset( $normalized_size['space_sizes']['500'] ), 'numeric space-size keys are normalized before matching form submissions' );
+assert_same( false, isset( $normalized_size['space_sizes']['100001'] ), 'space-size keys above the supported maximum are rejected' );
+
 echo "All configurable pricing option tests passed.\n";

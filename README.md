@@ -38,7 +38,7 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 
 ### Independent calculator profiles
 
-The global settings remain the **Default settings** profile for backward compatibility. To create named profiles, open **Transport Calculator** in WordPress and use the visual **Pricing profiles** editor. Add a profile, enter its display name and unique ID, then configure its currency, base fee, per-kilometre rate, stair fee, mover fee, tax and add-ons. Up to 30 profiles are supported.
+The global settings remain the **Default settings** profile for backward compatibility. To create named profiles, open **Transport Calculator** in WordPress and use the visual **Pricing profiles** editor. Add a profile, enter its display name and unique ID, then configure its currency, base fee, per-kilometre rate, stair fee, mover fee, tax and add-on services using individual fields. Add-on rows can be added or removed. Up to 30 profiles are supported.
 
 
 
@@ -115,7 +115,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 
 ### مدیریت پروفایل‌های تعرفه
 
-از بخش **Pricing profiles** در پیشخوان می‌توانید تا ۳۰ پروفایل بسازید. برای هر پروفایل نام، شناسه یکتا، ارز، محل نمایش نماد، هزینه پایه، نرخ هر کیلومتر، هزینه طبقات، نیروی انسانی، مالیات و خدمات جانبی را تعیین کنید.
+از بخش **Pricing profiles** در پیشخوان می‌توانید تا ۳۰ پروفایل بسازید. برای هر پروفایل نام، شناسه یکتا، ارز، محل نمایش نماد، هزینه پایه، نرخ هر کیلومتر، هزینه طبقات، نیروی انسانی و مالیات را تعیین کنید. خدمات جانبی نیز به‌صورت ردیف‌های جداگانه قابل افزودن و حذف هستند.
 
 ### قالب خدمات جانبی
 هر خدمت را در یک خط و با قالب `key|عنوان|قیمت` وارد کنید:

@@ -107,7 +107,7 @@ final class Mero_TC_Privacy {
         $cutoff = $cutoff_object->format( 'Y-m-d H:i:s' );
         $table = Mero_TC_Requests::table_name();
         if ( isset( $settings['data_retention_action'] ) && 'anonymize' === $settings['data_retention_action'] ) {
-            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, request_data FROM {$table} WHERE created_at < %s", $cutoff ) );
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, request_data FROM {$table} WHERE created_at < %s AND customer_email NOT LIKE 'anonymized-%%@example.invalid'", $cutoff ) );
             $count = 0;
             foreach ( $rows as $row ) {
                 $details = json_decode( $row->request_data, true );

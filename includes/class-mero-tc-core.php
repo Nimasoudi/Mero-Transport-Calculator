@@ -64,6 +64,7 @@ final class Mero_TC_Core {
         $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
+            if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
         $out['profiles'] = array();

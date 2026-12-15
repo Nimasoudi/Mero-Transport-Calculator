@@ -498,10 +498,10 @@ final class Mero_TC_Core {
         $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
         $profile_token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
         if ( '' === $profile_token || ! hash_equals( $this->profile_token( $profile_id ), $profile_token ) ) {
-            wp_send_json_error( array( 'message' => 'Invalid calculator profile token.' ), 403 );
+            wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Invalid calculator profile token.', $language ) ), 403 );
         }
         $s = $this->settings( $profile_id );
-        if ( null === $s ) { wp_send_json_error( array( 'message' => 'Invalid calculator profile.' ), 400 ); }
+        if ( null === $s ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Invalid calculator profile.', $language ) ), 400 ); }
         $input = wp_unslash( $_POST );
         if ( isset( $input['distance_mode'] ) && 'map' === $input['distance_mode'] ) {
             $route = Mero_TC_Maps::get_route( $input['from_address'] ?? '', $input['to_address'] ?? '', $this->settings() );

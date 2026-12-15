@@ -233,7 +233,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
 
         $this->assertStringContainsString( 'data-mero-map-panel', $html );
         $this->assertStringContainsString( 'data-mero-map ', $html );
-        $this->assertStringContainsString( 'name="distance_mode" value="map" checked='checked'', $html );
+        $this->assertStringContainsString( "name=\"distance_mode\" value=\"map\" checked='checked'", $html );
         $this->assertStringContainsString( 'name="distance" min="0" max="5000" value="25" step="1" hidden', $html );
         $this->assertStringNotContainsString( 'server-secret-test-key', $html );
     }

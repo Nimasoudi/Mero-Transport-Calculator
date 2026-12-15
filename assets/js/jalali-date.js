@@ -185,7 +185,7 @@
         if (hidden.value) input.value = format(hidden.value, language);
     }
     function boot() { document.querySelectorAll('[data-mero-date-picker]').forEach(init); }
-    var api = { toGregorian: jalaliToDate, fromGregorian: function (value) { var d = dateFromIso(value); return d ? jalaliParts(d) : null; }, parse: parse, format: format, normalizeDigits: normalizeDigits };
+    var api = { toGregorian: function (year, month, day) { var d = jalaliToDate(Number(year), Number(month), Number(day)); return d ? iso(d) : null; }, fromGregorian: function (value) { var d = dateFromIso(value); return d ? jalaliParts(d) : null; }, parse: parse, format: format, normalizeDigits: normalizeDigits };
     if (typeof window !== 'undefined') window.MeroTCDatePicker = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof document !== 'undefined') {

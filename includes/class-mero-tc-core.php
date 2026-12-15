@@ -52,7 +52,7 @@ final class Mero_TC_Core {
             'google_routes_server_key' => '',
             'google_maps_enabled' => 0,
             'pricing_rules' => wp_json_encode( Mero_TC_Pricing_Engine::defaults(), JSON_PRETTY_PRINT ),
-            'addons' => implode( "\n", array( 'packing|' . __( 'Full packing', 'mero-transport-calculator' ) . '|80', 'unpacking|' . __( 'Unpacking', 'mero-transport-calculator' ) . '|45', 'storage|' . __( 'One month storage', 'mero-transport-calculator' ) . '|90', 'piano|' . __( 'Piano / specialty item', 'mero-transport-calculator' ) . '|120', 'disassembly|' . __( 'Furniture disassembly', 'mero-transport-calculator' ) . '|35' ) ),
+            'addons' => implode( "\n", array( 'packing|' . 'Full packing' . '|80', 'unpacking|' . 'Unpacking' . '|45', 'storage|' . 'One month storage' . '|90', 'piano|' . 'Piano / specialty item' . '|120', 'disassembly|' . 'Furniture disassembly' . '|35' ) ),
         );
     }
 

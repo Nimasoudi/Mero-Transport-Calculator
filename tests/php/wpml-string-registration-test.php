@@ -74,7 +74,7 @@ assert_same( 'Other domain', Mero_TC_Locale::filter_gettext( 'Other domain', 'Tr
 assert_same( 'Privatumzug', Mero_TC_Locale::translate_custom( 'Residential', 'de', 'Move type option' ), 'built-in move-type labels translate without WPML' );
 assert_same( 'مسکونی', Mero_TC_Locale::translate_custom( 'Residential', 'fa', 'Move type option' ), 'built-in Persian move-type labels translate without WPML' );
 assert_same( 'Kompletter Verpackungsservice', Mero_TC_Locale::translate_custom( 'Full packing', 'de', 'Add-on service' ), 'built-in add-on labels translate without WPML' );
-assert_same( 'Großraumwohnung', Mero_TC_Locale::translate_custom( 'Large home', 'de', 'Space size option' ), 'custom labels remain unchanged without WPML when no built-in mapping exists' );
+assert_same( 'Large home', Mero_TC_Locale::translate_custom( 'Large home', 'de', 'Space size option' ), 'custom labels remain unchanged without WPML when no built-in mapping exists' );
 $GLOBALS['mero_test_locale'] = 'de_DE';
 assert_same( 'Bitte geben Sie die Abhol- und Zieladresse ein.', Mero_TC_Locale::filter_gettext( 'Please enter both pickup and destination addresses.', 'Please enter both pickup and destination addresses.', 'mero-transport-calculator' ), 'Google Maps address validation is translated in German' );
 assert_same( 'Akzentfarbe', Mero_TC_Locale::filter_gettext( 'Accent color', 'Accent color', 'mero-transport-calculator' ), 'Elementor style controls are translated in German' );

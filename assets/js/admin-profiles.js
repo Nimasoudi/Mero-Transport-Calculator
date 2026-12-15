@@ -66,9 +66,13 @@
                 addField(row, labels.fixedFee || 'Fixed fee', prefix + '[fixed_fee]', 'number', '0', true);
             } else {
                 addField(row, labels.keySize || 'Size key (numeric)', prefix + '[key]', 'number', '', true);
+                var sizeKey = row.querySelector('input[name="' + prefix + '[key]"]');
+                if (sizeKey) { sizeKey.min = '1'; sizeKey.step = '1'; }
                 addField(row, labels.label || 'Label', prefix + '[label]', 'text', '', true);
                 addField(row, labels.fixedFee || 'Fixed fee', prefix + '[fixed_fee]', 'number', '0', true);
                 addField(row, labels.movers || 'Recommended movers', prefix + '[recommended_movers]', 'number', '2', true);
+                var movers = row.querySelector('input[name="' + prefix + '[recommended_movers]"]');
+                if (movers) { movers.min = '1'; movers.max = '20'; movers.step = '1'; }
             }
             addField(row, labels.order || 'Order', prefix + '[order]', 'number', String((listEl.querySelectorAll('[data-mero-option]').length + 1) * 10), false);
             var enabled = document.createElement('label');

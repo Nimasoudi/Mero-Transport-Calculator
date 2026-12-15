@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.0 — Built-in Persian and German translation coverage
+- Extend the internal translation catalogs to cover WordPress administration, Elementor controls, customer request inbox, PDF estimates and email notifications.
+- Apply built-in translations through the plugin-specific WordPress gettext filter, using the active WordPress locale and leaving other text domains untouched.
+- Keep English as the source language and retain optional WPML String Translation only for administrator-authored custom labels and company details.
+- Add automated tests for German/Persian translation fallback without WPML.
+
 ## 0.9.0 — WPML custom string coverage
 - Register administrator-authored move-type, space-size and add-on labels with WPML String Translation when available.
 - Register company name and address for translation and render translated values in PDFs and notification emails.

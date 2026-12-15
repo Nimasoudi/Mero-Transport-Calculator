@@ -32,8 +32,46 @@ final class Mero_TC_Core {
         );
     }
 
-    public function settings() {
-        return wp_parse_args( get_option( self::OPTION, array() ), self::defaults() );
+    public function settings( $profile_id = 'default' ) {
+        $global = wp_parse_args( get_option( self::OPTION, array() ), self::defaults() );
+        if ( 'default' === $profile_id ) { return $global; }
+        if ( empty( $global['profiles'] ) || ! is_array( $global['profiles'] ) ) { return null; }
+        foreach ( $global['profiles'] as $profile ) {
+            if ( isset( $profile['id'] ) && hash_equals( (string) $profile['id'], (string) $profile_id ) ) {
+                return array_merge( $global, $profile['settings'] );
+            }
+        }
+        return null;
+    }
+
+    private function profile_token( $profile_id ) {
+        return hash_hmac( 'sha256', (string) $profile_id, wp_salt( 'auth' ) );
+    }
+
+    public function profile_options() {
+        $options = array( 'default' => __( 'Default settings', 'mero-transport-calculator' ) );
+        $settings = $this->settings();
+        if ( ! empty( $settings['profiles'] ) && is_array( $settings['profiles'] ) ) {
+            foreach ( $settings['profiles'] as $profile ) {
+                if ( ! empty( $profile['id'] ) && ! empty( $profile['name'] ) ) {
+                    $options[ $profile['id'] ] = $profile['name'];
+                }
+            }
+        }
+        return $options;
+    }
+
+    private function sanitize_profile_settings( $input ) {
+        $defaults = self::defaults();
+        $out = array();
+        $out['currency_symbol'] = isset( $input['currency_symbol'] ) ? sanitize_text_field( $input['currency_symbol'] ) : $defaults['currency_symbol'];
+        $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
+        foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
+            if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
+        }
+        $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
+        return $out;
     }
 
     public function admin_menu() {
@@ -58,9 +96,29 @@ final class Mero_TC_Core {
         $out['currency_symbol'] = isset( $input['currency_symbol'] ) ? sanitize_text_field( $input['currency_symbol'] ) : $defaults['currency_symbol'];
         $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
-            $out[$key] = isset( $input[$key] ) ? max( 0, (float) $input[$key] ) : $defaults[$key];
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
+            if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
+        $out['profiles'] = array();
+        if ( isset( $input['profiles_json'] ) && is_string( $input['profiles_json'] ) ) {
+            $decoded = json_decode( wp_unslash( $input['profiles_json'] ), true );
+            if ( is_array( $decoded ) ) {
+                $seen = array();
+                foreach ( $decoded as $profile ) {
+                    if ( ! is_array( $profile ) || empty( $profile['id'] ) || empty( $profile['name'] ) || ! isset( $profile['settings'] ) || ! is_array( $profile['settings'] ) ) { continue; }
+                    $id = sanitize_key( $profile['id'] );
+                    if ( '' === $id || 'default' === $id || isset( $seen[ $id ] ) ) { continue; }
+                    $seen[ $id ] = true;
+                    $out['profiles'][] = array(
+                        'id' => $id,
+                        'name' => sanitize_text_field( $profile['name'] ),
+                        'settings' => $this->sanitize_profile_settings( $profile['settings'] ),
+                    );
+                    if ( count( $out['profiles'] ) >= 30 ) { break; }
+                }
+            }
+        }
         return $out;
     }
 
@@ -82,6 +140,7 @@ final class Mero_TC_Core {
                     <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
                     <?php endforeach; ?>
                     <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="8" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea><p class="description">packing|Full packing|80</p></td></tr>
+                    <tr><th><label for="mero-tc-profiles"><?php esc_html_e( 'Additional calculator profiles (JSON)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-profiles" rows="14" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[profiles_json]"><?php echo esc_textarea( wp_json_encode( isset( $s['profiles'] ) ? $s['profiles'] : array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ); ?></textarea><p class="description"><?php esc_html_e( 'Each profile has an id, name and settings object. Supported settings: currency_symbol, currency_position, base_fee, rate_per_km, stair_fee, mover_fee, tax_percent and addons. Existing global settings remain the default profile.', 'mero-transport-calculator' ); ?></p></td></tr>
                 </table>
                 <?php submit_button(); ?>
             </form>
@@ -102,16 +161,18 @@ final class Mero_TC_Core {
     }
 
     public function shortcode( $atts = array() ) {
-        $atts = shortcode_atts( array( 'heading' => __( 'Calculate your transport cost', 'mero-transport-calculator' ) ), $atts, 'mero_transport_calculator' );
+        $atts = shortcode_atts( array( 'heading' => __( 'Calculate your transport cost', 'mero-transport-calculator' ), 'profile_id' => 'default' ), $atts, 'mero_transport_calculator' );
+        $profile_id = sanitize_key( $atts['profile_id'] );
+        $s = $this->settings( $profile_id );
+        if ( null === $s ) { return '<p class="mero-tc__error">' . esc_html__( 'The selected calculator profile is unavailable.', 'mero-transport-calculator' ) . '</p>'; }
         wp_enqueue_style( 'mero-tc-front' );
         wp_enqueue_script( 'mero-tc-front' );
-        $s = $this->settings();
         $addons = $this->get_addons( $s );
         ob_start(); ?>
         <div class="mero-tc" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
             <div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php esc_html_e( 'LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><h2><?php echo esc_html( $atts['heading'] ); ?></h2><p><?php esc_html_e( 'Adjust your move details to see an indicative estimate.', 'mero-transport-calculator' ); ?></p></div>
             <div class="mero-tc__layout">
-                <form class="mero-tc__form">
+                <form class="mero-tc__form"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>">
                     <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><option value="residential"><?php esc_html_e( 'Residential', 'mero-transport-calculator' ); ?></option><option value="commercial"><?php esc_html_e( 'Commercial', 'mero-transport-calculator' ); ?></option><option value="long_distance"><?php esc_html_e( 'Long distance', 'mero-transport-calculator' ); ?></option><option value="packing_only"><?php esc_html_e( 'Packing only', 'mero-transport-calculator' ); ?></option><option value="storage"><?php esc_html_e( 'Storage', 'mero-transport-calculator' ); ?></option><option value="specialty"><?php esc_html_e( 'Specialty', 'mero-transport-calculator' ); ?></option></select></label>
                     <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><option value="350"><?php esc_html_e( 'Studio', 'mero-transport-calculator' ); ?></option><option value="600"><?php esc_html_e( '1 Bedroom', 'mero-transport-calculator' ); ?></option><option value="900"><?php esc_html_e( '2 Bedroom', 'mero-transport-calculator' ); ?></option><option value="1400"><?php esc_html_e( '3 Bedroom', 'mero-transport-calculator' ); ?></option><option value="2000"><?php esc_html_e( '4+ Bedroom / Office', 'mero-transport-calculator' ); ?></option></select></label>
                     <label><?php esc_html_e( 'Distance (km)', 'mero-transport-calculator' ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
@@ -148,7 +209,13 @@ final class Mero_TC_Core {
 
     public function ajax_quote() {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
-        $s = $this->settings();
+        $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
+        $profile_token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
+        if ( '' === $profile_token || ! hash_equals( $this->profile_token( $profile_id ), $profile_token ) ) {
+            wp_send_json_error( array( 'message' => 'Invalid calculator profile token.' ), 403 );
+        }
+        $s = $this->settings( $profile_id );
+        if ( null === $s ) { wp_send_json_error( array( 'message' => 'Invalid calculator profile.' ), 400 ); }
         $distance = isset( $_POST['distance'] ) ? min( 5000, max( 0, (float) wp_unslash( $_POST['distance'] ) ) ) : 0;
         $stairs = ( isset( $_POST['stairs_from'] ) ? min( 100, max( 0, absint( $_POST['stairs_from'] ) ) ) : 0 ) + ( isset( $_POST['stairs_to'] ) ? min( 100, max( 0, absint( $_POST['stairs_to'] ) ) ) : 0 );
         $movers = isset( $_POST['movers'] ) ? min( 20, max( 1, absint( $_POST['movers'] ) ) ) : 2;

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Add named pricing profiles that can be assigned per Elementor widget or shortcode; legacy global settings remain the default.
+- Validate profile IDs and resolve all profile pricing from saved server-side settings during quote requests.
+
+
 ## 0.1.0 — Initial developer preview
 
 - Added WordPress plugin bootstrap, shortcode, and Elementor widget.

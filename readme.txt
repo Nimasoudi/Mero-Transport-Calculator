@@ -39,6 +39,11 @@ No. The displayed amount is an indicative, non-binding estimate.
 
 == Changelog ==
 
+= 1.0.2 =
+* Use a locale-aware date picker: Jalali for Persian, Gregorian for German and English.
+* Format and parse localized dates while submitting canonical Gregorian ISO dates.
+* Improve responsive calendar sizing, keyboard support and automated date validation tests.
+
 = 1.0.1 =
 * Complete built-in Persian and German translations for Google Maps validation and Elementor styling controls.
 * Translate dynamic pricing labels in default settings and named pricing profiles.

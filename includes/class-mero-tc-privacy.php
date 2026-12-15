@@ -87,7 +87,7 @@ final class Mero_TC_Privacy {
         $count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE customer_email = %s", $email ) );
         $deleted = $wpdb->delete( $table, array( 'customer_email' => $email ), array( '%s' ) );
         if ( false === $deleted ) {
-            return array( 'items_removed' => false, 'items_retained' => false, 'messages' => array( __( 'The request records could not be erased. Please retry or remove them manually.', 'mero-transport-calculator' ) ), 'items_retained' => array() );
+            return array( 'items_removed' => false, 'items_retained' => false, 'messages' => array( __( 'The request records could not be erased. Please retry or remove them manually.', 'mero-transport-calculator' ) ) );
         }
         return array(
             'items_removed' => $count > 0,

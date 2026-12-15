@@ -2,7 +2,7 @@
 /**
  * Date validation and customer submission integration tests.
  */
-class Mero_TC_Date_Submission_Integration_Test extends WP_UnitTestCase {
+class Mero_TC_Date_Submission_Integration_Test extends WP_Ajax_UnitTestCase {
 
     private $table;
 
@@ -36,8 +36,8 @@ class Mero_TC_Date_Submission_Integration_Test extends WP_UnitTestCase {
             'distance_mode' => 'manual',
             'distance' => '25',
             'movers' => '2',
-            'move_type' => 'standard',
-            'space_size' => '1',
+            'move_type' => 'residential',
+            'space_size' => '350',
         );
     }
 
@@ -46,6 +46,8 @@ class Mero_TC_Date_Submission_Integration_Test extends WP_UnitTestCase {
             $this->_handleAjax( 'mero_tc_submit_request' );
         } catch ( WPAjaxDieContinueException $exception ) {
             // Expected: wp_send_json_* terminates the AJAX request through wp_die.
+        } catch ( WPAjaxDieStopException $exception ) {
+            // Error responses may use the stop variant when an HTTP error status is set.
         }
         return json_decode( $this->_last_response, true );
     }

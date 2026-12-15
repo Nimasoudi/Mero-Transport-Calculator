@@ -1,8 +1,8 @@
 # Feature matrix / ماتریس وضعیت امکانات
 
-This document audits the current development branch, based on the 0.1.0 developer preview. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
+This document audits the current development branch, based on the 0.2.0 developer preview. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
 
-این سند کد واقعی نسخه **0.1.0** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
+این سند کد واقعی نسخه **0.2.0** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
 
 ## Implemented / پیاده‌سازی‌شده
 
@@ -25,10 +25,10 @@ This document audits the current development branch, based on the 0.1.0 develope
 
 - **Move type / نوع جابه‌جایی:** supported values are priced through configurable multipliers and fixed fees. The available option labels/keys remain code-defined in this iteration.
 - **Space size / اندازه محل:** preset size keys can apply a configurable fixed fee and define a recommended mover count; the current form still uses a fixed preset list.
-- **From/to addresses / آدرس مبدأ و مقصد:** text inputs only. No geocoding, map routing, route distance or persistence.
+- **From/to addresses / آدرس مبدأ و مقصد:** saved as customer-provided text when a request is submitted; no geocoding, map routing or route verification.
 - **Preferred date / تاریخ جابه‌جایی:** native browser date input; it can trigger the configured early-booking discount. Jalali selection/locale formatting is still pending.
-- **Message / توضیحات:** text area only. It is not submitted to a request record or email.
-- **Submit button / دکمه فرم:** “Update estimate” only recalculates the quote; it does not submit a customer request.
+- **Message / توضیحات:** saved with the request record; email delivery is not implemented yet.
+- **Update estimate / به‌روزرسانی برآورد:** recalculates only. **Send estimate request** separately submits the form and creates a request record.
 
 ## Not implemented yet / هنوز پیاده‌سازی نشده
 
@@ -38,7 +38,6 @@ This document audits the current development branch, based on the 0.1.0 develope
 - Estimate PDF, pro-forma PDF, validity period or PDF attachments.
 - Visual form controls for editing every advanced pricing-rule field (the current advanced rule editor uses validated JSON per profile).
 - Configurable labels and custom add/remove options for move types and space sizes; current option keys are code-defined.
-- Automatic application of recommended mover counts in the front-end when the space size changes.
 - Currency catalog, per-calculator currency selection, custom unit catalog or currency conversion.
 - Comprehensive Elementor Content/Style controls; the widget currently exposes only the heading and accent color.
 - Full WPML string registration and complete Persian/English translation coverage.

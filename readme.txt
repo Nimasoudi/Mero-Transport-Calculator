@@ -39,6 +39,12 @@ No. The displayed amount is an indicative, non-binding estimate.
 
 == Changelog ==
 
+= 0.6.0 =
+* Add English, German and Persian calculator UI.
+* Add automatic WPML/WordPress language detection and per-widget language override.
+* Add Jalali date picker for Persian and localized Gregorian dates for English/German.
+
+
 = 0.2.0 =
 * Added independent pricing profiles and configurable server-side pricing rules.
 * Added customer estimate requests, unique request numbers and admin status management.

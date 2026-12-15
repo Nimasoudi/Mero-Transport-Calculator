@@ -1,5 +1,9 @@
 (function () {
     'use strict';
+    function getStrings(root) {
+        var language = root && root.dataset ? root.dataset.language : 'en';
+        return (MeroTC.languages && MeroTC.languages[language]) || MeroTC.strings;
+    }
     function formatRequest(form) {
         var data = new FormData(form);
         data.append('action', 'mero_tc_quote');
@@ -10,7 +14,7 @@
         var root = form.closest('.mero-tc');
         if (!root) return;
         var status = root.querySelector('[data-mero-status]');
-        if (status) status.textContent = MeroTC.strings.calculating;
+        if (status) status.textContent = getStrings(root).calculating;
         fetch(MeroTC.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formatRequest(form) })
             .then(function (response) { return response.json(); })
             .then(function (response) {
@@ -26,7 +30,7 @@
                 });
                 if (status) status.textContent = '';
             })
-            .catch(function () { if (status) status.textContent = MeroTC.strings.error; });
+            .catch(function () { if (status) status.textContent = getStrings(root).error; });
     }
     function sendRequest(form, button) {
         var root = form.closest('.mero-tc');
@@ -37,13 +41,13 @@
         data.append('nonce', MeroTC.nonce);
         button.disabled = true;
         var originalText = button.textContent;
-        button.textContent = MeroTC.strings.sending;
-        if (status) status.textContent = MeroTC.strings.sending;
+        button.textContent = getStrings(root).sending;
+        if (status) status.textContent = getStrings(root).sending;
         fetch(MeroTC.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data })
             .then(function (response) { return response.json(); })
             .then(function (response) {
                 if (!response || !response.success) {
-                    var message = response && response.data && response.data.message ? response.data.message : MeroTC.strings.requestError;
+                    var message = response && response.data && response.data.message ? response.data.message : getStrings(root).requestError;
                     throw new Error(message);
                 }
                 if (status) status.textContent = response.data.message;
@@ -54,7 +58,7 @@
                 if (range && distance) range.value = distance.value;
             })
             .catch(function (error) {
-                if (status) status.textContent = error.message || MeroTC.strings.requestError;
+                if (status) status.textContent = error.message || getStrings(root).requestError;
                 button.textContent = originalText;
             })
             .finally(function () { button.disabled = false; });
@@ -66,11 +70,11 @@
         data.append('action', 'mero_tc_route');
         data.append('nonce', MeroTC.nonce);
         button.disabled = true;
-        if (status) status.textContent = 'Calculating road route…';
+        if (status) status.textContent = getStrings(root).routeCalculating;
         fetch(MeroTC.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data })
             .then(function (response) { return response.json(); })
             .then(function (response) {
-                if (!response || !response.success) throw new Error(response && response.data && response.data.message ? response.data.message : 'Unable to calculate route.');
+                if (!response || !response.success) throw new Error(response && response.data && response.data.message ? response.data.message : getStrings(root).routeError);
                 var distance = form.querySelector('[name="distance"]');
                 if (distance) distance.value = response.data.distance_km;
                 form.dataset.routeReady = '1';

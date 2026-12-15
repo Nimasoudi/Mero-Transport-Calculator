@@ -29,6 +29,7 @@ final class Mero_TC_Core {
 
     public static function defaults() {
         return array(
+            'default_language' => 'auto',
             'currency_symbol' => '€',
             'currency_position' => 'right',
             'base_fee' => 120,
@@ -87,6 +88,7 @@ final class Mero_TC_Core {
     private function sanitize_profile_settings( $input ) {
         $defaults = self::defaults();
         $out = array();
+        $out['default_language'] = isset( $input['default_language'] ) && in_array( $input['default_language'], array( 'auto', 'en', 'de', 'fa' ), true ) ? $input['default_language'] : 'auto';
         $out['currency_symbol'] = isset( $input['currency_symbol'] ) ? sanitize_text_field( $input['currency_symbol'] ) : $defaults['currency_symbol'];
         $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
@@ -206,6 +208,7 @@ final class Mero_TC_Core {
                     <h2><?php esc_html_e( 'Default pricing', 'mero-transport-calculator' ); ?></h2>
                     <p class="description"><?php esc_html_e( 'Fallback rates for existing widgets and shortcodes without a selected profile.', 'mero-transport-calculator' ); ?></p>
                     <table class="form-table" role="presentation">
+                        <tr><th><label for="mero-tc-language"><?php esc_html_e( 'Default calculator language', 'mero-transport-calculator' ); ?></label></th><td><select id="mero-tc-language" name="<?php echo esc_attr( self::OPTION ); ?>[default_language]"><option value="auto" <?php selected( $s['default_language'], 'auto' ); ?>><?php esc_html_e( 'Automatically follow the current page language (WPML when available)', 'mero-transport-calculator' ); ?></option><option value="en" <?php selected( $s['default_language'], 'en' ); ?>><?php esc_html_e( 'English', 'mero-transport-calculator' ); ?></option><option value="de" <?php selected( $s['default_language'], 'de' ); ?>><?php esc_html_e( 'German', 'mero-transport-calculator' ); ?></option><option value="fa" <?php selected( $s['default_language'], 'fa' ); ?>><?php esc_html_e( 'Persian', 'mero-transport-calculator' ); ?></option></select><p class="description"><?php esc_html_e( 'Use the automatic option to follow WPML’s current page language. Without WPML, the WordPress site locale is used.', 'mero-transport-calculator' ); ?></p></td></tr>
                         <tr><th><label for="mero-tc-currency"><?php esc_html_e( 'Currency symbol', 'mero-transport-calculator' ); ?></label></th><td><input id="mero-tc-currency" name="<?php echo esc_attr( self::OPTION ); ?>[currency_symbol]" value="<?php echo esc_attr( $s['currency_symbol'] ); ?>" class="regular-text"></td></tr>
                         <tr><th><?php esc_html_e( 'Currency position', 'mero-transport-calculator' ); ?></th><td><select name="<?php echo esc_attr( self::OPTION ); ?>[currency_position]"><option value="right" <?php selected( $s['currency_position'], 'right' ); ?>><?php esc_html_e( 'After amount', 'mero-transport-calculator' ); ?></option><option value="left" <?php selected( $s['currency_position'], 'left' ); ?>><?php esc_html_e( 'Before amount', 'mero-transport-calculator' ); ?></option></select></td></tr>
                         <?php $labels = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' ); foreach ( $labels as $key => $label ) : ?>
@@ -296,56 +299,66 @@ final class Mero_TC_Core {
     public function register_assets() {
         wp_register_style( 'mero-tc-front', MERO_TC_URL . 'assets/css/calculator.css', array(), MERO_TC_VERSION );
         wp_register_script( 'mero-tc-front', MERO_TC_URL . 'assets/js/calculator.js', array(), MERO_TC_VERSION, true );
+        wp_register_script( 'mero-tc-jalali-date', MERO_TC_URL . 'assets/js/jalali-date.js', array(), MERO_TC_VERSION, true );
         wp_localize_script( 'mero-tc-front', 'MeroTC', array(
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce' => wp_create_nonce( 'mero_tc_quote' ),
             'maps' => array( 'enabled' => ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ) && ! empty( $this->settings()['google_routes_server_key'] ), 'browserKey' => $this->settings()['google_maps_browser_key'] ),
             'currency' => $this->settings()['currency_symbol'],
             'position' => $this->settings()['currency_position'],
-            'strings' => array( 'calculating' => __( 'Calculating…', 'mero-transport-calculator' ), 'error' => __( 'Unable to calculate this estimate. Please try again.', 'mero-transport-calculator' ), 'requestError' => __( 'Unable to send your request. Please try again.', 'mero-transport-calculator' ), 'sending' => __( 'Sending request…', 'mero-transport-calculator' ) ),
+            'strings' => Mero_TC_Locale::js_strings( Mero_TC_Locale::resolve() ),
+            'languages' => array(
+                'en' => Mero_TC_Locale::js_strings( 'en' ),
+                'de' => Mero_TC_Locale::js_strings( 'de' ),
+                'fa' => Mero_TC_Locale::js_strings( 'fa' ),
+            ),
         ) );
     }
 
     public function shortcode( $atts = array() ) {
-        $atts = shortcode_atts( array( 'heading' => __( 'Calculate your transport cost', 'mero-transport-calculator' ), 'profile_id' => 'default' ), $atts, 'mero_transport_calculator' );
+        $atts = shortcode_atts( array( 'heading' => __( 'Calculate your transport cost', 'mero-transport-calculator' ), 'profile_id' => 'default', 'language' => 'auto' ), $atts, 'mero_transport_calculator' );
+        $language = Mero_TC_Locale::resolve( $atts['language'] );
+        $direction = Mero_TC_Locale::direction( $language );
+        $html_locale = Mero_TC_Locale::html_locale( $language );
         $profile_id = sanitize_key( $atts['profile_id'] );
         $s = $this->settings( $profile_id );
-        if ( null === $s ) { return '<p class="mero-tc__error">' . esc_html__( 'The selected calculator profile is unavailable.', 'mero-transport-calculator' ) . '</p>'; }
+        if ( null === $s ) { return '<p class="mero-tc__error">' . Mero_TC_Locale::translate( 'The selected calculator profile is unavailable.', $language ) . '</p>'; }
         wp_enqueue_style( 'mero-tc-front' );
         wp_enqueue_script( 'mero-tc-front' );
+        if ( 'fa' === $language ) { wp_enqueue_script( 'mero-tc-jalali-date' ); }
         $addons = $this->get_addons( $s );
         $pricing_rules = Mero_TC_Pricing_Engine::sanitize( $s['pricing_rules'] );
-        $size_labels = array( '350' => __( 'Studio', 'mero-transport-calculator' ), '600' => __( '1 Bedroom', 'mero-transport-calculator' ), '900' => __( '2 Bedroom', 'mero-transport-calculator' ), '1400' => __( '3 Bedroom', 'mero-transport-calculator' ), '2000' => __( '4+ Bedroom / Office', 'mero-transport-calculator' ) );
+        $size_labels = array( '350' => Mero_TC_Locale::translate( 'Studio', $language ), '600' => Mero_TC_Locale::translate( '1 Bedroom', $language ), '900' => Mero_TC_Locale::translate( '2 Bedroom', $language ), '1400' => Mero_TC_Locale::translate( '3 Bedroom', $language ), '2000' => Mero_TC_Locale::translate( '4+ Bedroom / Office', $language ) );
         $maps_enabled = ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ) && ! empty( $this->settings()['google_routes_server_key'] );
         ob_start(); ?>
-        <div class="mero-tc" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
-            <div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php esc_html_e( 'LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><h2><?php echo esc_html( $atts['heading'] ); ?></h2><p><?php esc_html_e( 'Adjust your move details to see an indicative estimate.', 'mero-transport-calculator' ); ?></p></div>
+        <div class="mero-tc" dir="<?php echo esc_attr( $direction ); ?>" lang="<?php echo esc_attr( $html_locale ); ?>" data-language="<?php echo esc_attr( $language ); ?>">
+            <div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php echo esc_html( Mero_TC_Locale::translate( 'LIVE ESTIMATE', $language ) ); ?></span><h2><?php echo esc_html( 'Calculate your transport cost' === $atts['heading'] ? Mero_TC_Locale::translate( $atts['heading'], $language ) : $atts['heading'] ); ?></h2><p><?php echo esc_html( Mero_TC_Locale::translate( 'Adjust your move details to see an indicative estimate.', $language ) ); ?></p></div>
             <div class="mero-tc__layout">
-                <form class="mero-tc__form"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>">
-                    <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><option value="residential"><?php esc_html_e( 'Residential', 'mero-transport-calculator' ); ?></option><option value="commercial"><?php esc_html_e( 'Commercial', 'mero-transport-calculator' ); ?></option><option value="long_distance"><?php esc_html_e( 'Long distance', 'mero-transport-calculator' ); ?></option><option value="packing_only"><?php esc_html_e( 'Packing only', 'mero-transport-calculator' ); ?></option><option value="storage"><?php esc_html_e( 'Storage', 'mero-transport-calculator' ); ?></option><option value="specialty"><?php esc_html_e( 'Specialty', 'mero-transport-calculator' ); ?></option></select></label>
-                    <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><?php foreach ( $size_labels as $size_key => $size_label ) : $recommended = isset( $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] ) ? $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] : 2; ?><option value="<?php echo esc_attr( $size_key ); ?>" data-recommended-movers="<?php echo esc_attr( $recommended ); ?>"><?php echo esc_html( $size_label ); ?></option><?php endforeach; ?></select></label>
-                    <fieldset class="mero-tc__distance-mode"><legend><?php esc_html_e( 'Distance input', 'mero-transport-calculator' ); ?></legend><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="map" <?php checked( $maps_enabled ); ?>> <?php esc_html_e( 'Choose route on map', 'mero-transport-calculator' ); ?></label><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="manual" <?php checked( ! $maps_enabled ); ?>> <?php esc_html_e( 'Enter distance manually', 'mero-transport-calculator' ); ?></label></fieldset>
-                    <div class="mero-tc__map-panel" data-mero-map-panel <?php echo $maps_enabled ? "" : "hidden"; ?>><div class="mero-tc__map" data-mero-map role="region" aria-label="<?php esc_attr_e( 'Select moving route on Google Map', 'mero-transport-calculator' ); ?>"></div><button type="button" class="mero-tc__route-button" data-mero-route><?php esc_html_e( 'Calculate road distance', 'mero-transport-calculator' ); ?></button><p class="mero-tc__map-help" data-mero-map-status aria-live="polite"><?php esc_html_e( 'Enter both addresses, select suggestions, then calculate the route.', 'mero-transport-calculator' ); ?></p></div>
-                    <label class="mero-tc__manual-distance" data-mero-manual-distance <?php echo $maps_enabled ? "hidden" : ""; ?>><?php esc_html_e( 'Distance (km)', 'mero-transport-calculator' ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
+                <form class="mero-tc__form"><input type="hidden" name="language" value="<?php echo esc_attr( $language ); ?>"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>">
+                    <label><?php echo esc_html( Mero_TC_Locale::translate( 'Move type', $language ) ); ?><select name="move_type"><option value="residential"><?php echo esc_html( Mero_TC_Locale::translate( 'Residential', $language ) ); ?></option><option value="commercial"><?php echo esc_html( Mero_TC_Locale::translate( 'Commercial', $language ) ); ?></option><option value="long_distance"><?php echo esc_html( Mero_TC_Locale::translate( 'Long distance', $language ) ); ?></option><option value="packing_only"><?php echo esc_html( Mero_TC_Locale::translate( 'Packing only', $language ) ); ?></option><option value="storage"><?php echo esc_html( Mero_TC_Locale::translate( 'Storage', $language ) ); ?></option><option value="specialty"><?php echo esc_html( Mero_TC_Locale::translate( 'Specialty', $language ) ); ?></option></select></label>
+                    <label><?php echo esc_html( Mero_TC_Locale::translate( 'Home / space size', $language ) ); ?><select name="space_size"><?php foreach ( $size_labels as $size_key => $size_label ) : $recommended = isset( $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] ) ? $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] : 2; ?><option value="<?php echo esc_attr( $size_key ); ?>" data-recommended-movers="<?php echo esc_attr( $recommended ); ?>"><?php echo esc_html( $size_label ); ?></option><?php endforeach; ?></select></label>
+                    <fieldset class="mero-tc__distance-mode"><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Distance input', $language ) ); ?></legend><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="map" <?php checked( $maps_enabled ); ?>> <?php echo esc_html( Mero_TC_Locale::translate( 'Choose route on map', $language ) ); ?></label><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="manual" <?php checked( ! $maps_enabled ); ?>> <?php echo esc_html( Mero_TC_Locale::translate( 'Enter distance manually', $language ) ); ?></label></fieldset>
+                    <div class="mero-tc__map-panel" data-mero-map-panel <?php echo $maps_enabled ? "" : "hidden"; ?>><div class="mero-tc__map" data-mero-map role="region" aria-label="<?php esc_attr_e( 'Select moving route on Google Map', 'mero-transport-calculator' ); ?>"></div><button type="button" class="mero-tc__route-button" data-mero-route><?php echo esc_html( Mero_TC_Locale::translate( 'Calculate road distance', $language ) ); ?></button><p class="mero-tc__map-help" data-mero-map-status aria-live="polite"><?php echo esc_html( Mero_TC_Locale::translate( 'Enter both addresses, select suggestions, then calculate the route.', $language ) ); ?></p></div>
+                    <label class="mero-tc__manual-distance" data-mero-manual-distance <?php echo $maps_enabled ? "hidden" : ""; ?>><?php echo esc_html( Mero_TC_Locale::translate( 'Distance (km)', $language ) ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
                     <div class="mero-tc__range" data-mero-manual-range <?php echo $maps_enabled ? "hidden" : ""; ?>><input type="range" min="1" max="500" value="25" aria-label="<?php esc_attr_e( 'Distance in kilometres', 'mero-transport-calculator' ); ?>" data-distance-range></div>
-                    <div class="mero-tc__two"><label><?php esc_html_e( 'Flights at pickup', 'mero-transport-calculator' ); ?><input type="number" name="stairs_from" min="0" max="100" value="0"></label><label><?php esc_html_e( 'Flights at drop-off', 'mero-transport-calculator' ); ?><input type="number" name="stairs_to" min="0" max="100" value="0"></label></div>
-                    <div class="mero-tc__two"><label><?php esc_html_e( 'Moving from', 'mero-transport-calculator' ); ?><input type="text" name="from_address" maxlength="180"></label><label><?php esc_html_e( 'Moving to', 'mero-transport-calculator' ); ?><input type="text" name="to_address" maxlength="180"></label></div>
-                    <fieldset><legend><?php esc_html_e( 'Additional services', 'mero-transport-calculator' ); ?></legend><?php foreach ( $addons as $addon ) : ?><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="<?php echo esc_attr( $addon['key'] ); ?>"><span><?php echo esc_html( $addon['label'] ); ?></span><small><?php echo esc_html( $this->money( $addon['price'], $s ) ); ?></small></label><?php endforeach; ?></fieldset>
-                    <div class="mero-tc__two"><label><?php esc_html_e( 'Preferred move date', 'mero-transport-calculator' ); ?><input required type="date" name="move_date" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>"></label><label><?php esc_html_e( 'Number of movers', 'mero-transport-calculator' ); ?><input type="number" name="movers" min="1" max="20" value="2"></label></div>
-                    <label><?php esc_html_e( 'Anything else we should know? (max. 500 characters)', 'mero-transport-calculator' ); ?><textarea name="message" maxlength="500" rows="3"></textarea></label>
-                    <fieldset class="mero-tc__customer"><legend><?php esc_html_e( 'Your contact details', 'mero-transport-calculator' ); ?></legend>
-                        <div class="mero-tc__two"><label><?php esc_html_e( 'First name', 'mero-transport-calculator' ); ?><input required type="text" name="first_name" maxlength="100" autocomplete="given-name"></label><label><?php esc_html_e( 'Last name', 'mero-transport-calculator' ); ?><input required type="text" name="last_name" maxlength="100" autocomplete="family-name"></label></div>
-                        <div class="mero-tc__two"><label><?php esc_html_e( 'Email address', 'mero-transport-calculator' ); ?><input required type="email" name="customer_email" maxlength="190" autocomplete="email"></label><label><?php esc_html_e( 'Phone number', 'mero-transport-calculator' ); ?><input required type="tel" name="customer_phone" maxlength="60" autocomplete="tel"></label></div>
+                    <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Flights at pickup', $language ) ); ?><input type="number" name="stairs_from" min="0" max="100" value="0"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Flights at drop-off', $language ) ); ?><input type="number" name="stairs_to" min="0" max="100" value="0"></label></div>
+                    <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Moving from', $language ) ); ?><input type="text" name="from_address" maxlength="180"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Moving to', $language ) ); ?><input type="text" name="to_address" maxlength="180"></label></div>
+                    <fieldset><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Additional services', $language ) ); ?></legend><?php foreach ( $addons as $addon ) : ?><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="<?php echo esc_attr( $addon['key'] ); ?>"><span><?php echo esc_html( Mero_TC_Locale::translate_custom( $addon['label'], $language, 'Add-on service' ) ); ?></span><small><?php echo esc_html( $this->money( $addon['price'], $s ) ); ?></small></label><?php endforeach; ?></fieldset>
+                    <div class="mero-tc__two"><?php if ( 'fa' === $language ) : ?><label><?php echo esc_html( Mero_TC_Locale::translate( 'Preferred move date', $language ) ); ?><div class="mero-tc__jalali-picker" data-mero-jalali-picker><input type="hidden" name="move_date" data-mero-date-value><input type="text" required inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" aria-haspopup="dialog" aria-expanded="false" data-mero-jalali-input><button type="button" class="mero-tc__calendar-toggle" data-mero-calendar-toggle aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Open calendar', $language ) ); ?>">▦</button><div class="mero-tc__calendar" data-mero-calendar role="dialog" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Choose move date', $language ) ); ?>" hidden></div></div></label><?php else : ?><label><?php echo esc_html( Mero_TC_Locale::translate( 'Preferred move date', $language ) ); ?><input required type="date" name="move_date" min="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" lang="<?php echo esc_attr( $html_locale ); ?>"></label><?php endif; ?><label><?php echo esc_html( Mero_TC_Locale::translate( 'Number of movers', $language ) ); ?><input type="number" name="movers" min="1" max="20" value="2"></label></div>
+                    <label><?php echo esc_html( Mero_TC_Locale::translate( 'Anything else we should know? (max. 500 characters)', $language ) ); ?><textarea name="message" maxlength="500" rows="3"></textarea></label>
+                    <fieldset class="mero-tc__customer"><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Your contact details', $language ) ); ?></legend>
+                        <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'First name', $language ) ); ?><input required type="text" name="first_name" maxlength="100" autocomplete="given-name"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Last name', $language ) ); ?><input required type="text" name="last_name" maxlength="100" autocomplete="family-name"></label></div>
+                        <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Email address', $language ) ); ?><input required type="email" name="customer_email" maxlength="190" autocomplete="email"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Phone number', $language ) ); ?><input required type="tel" name="customer_phone" maxlength="60" autocomplete="tel"></label></div>
                     </fieldset>
-                    <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php esc_html_e( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', 'mero-transport-calculator' ); ?></span></label>
-                    <label class="mero-tc__consent"><input type="checkbox" name="proforma_requested" value="1"><span><?php esc_html_e( 'I would also like to receive a non-tax pro forma estimate.', 'mero-transport-calculator' ); ?></span></label>
-                    <button class="mero-tc__submit" type="button" data-mero-submit><?php esc_html_e( 'Update estimate', 'mero-transport-calculator' ); ?></button>
-                    <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php esc_html_e( 'Send estimate request', 'mero-transport-calculator' ); ?></button>
-                    <p class="mero-tc__disclaimer"><?php esc_html_e( 'This is a non-binding estimate and not a final offer.', 'mero-transport-calculator' ); ?></p>
+                    <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', $language ) ); ?></span></label>
+                    <label class="mero-tc__consent"><input type="checkbox" name="proforma_requested" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I would also like to receive a non-tax pro forma estimate.', $language ) ); ?></span></label>
+                    <button class="mero-tc__submit" type="button" data-mero-submit><?php echo esc_html( Mero_TC_Locale::translate( 'Update estimate', $language ) ); ?></button>
+                    <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php echo esc_html( Mero_TC_Locale::translate( 'Send estimate request', $language ) ); ?></button>
+                    <p class="mero-tc__disclaimer"><?php echo esc_html( Mero_TC_Locale::translate( 'This is a non-binding estimate and not a final offer.', $language ) ); ?></p>
                 </form>
-                <aside class="mero-tc__summary"><span><?php esc_html_e( 'YOUR LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php esc_html_e( 'Base fee', 'mero-transport-calculator' ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Distance & services', 'mero-transport-calculator' ); ?></span><b data-mero-extra>—</b></div>
-                    <div class="mero-tc__line"><span><?php esc_html_e( 'Service adjustment', 'mero-transport-calculator' ); ?></span><b data-mero-adjustment>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Discount', 'mero-transport-calculator' ); ?></span><b data-mero-discount>—</b></div>
-                    <div class="mero-tc__line"><span><?php esc_html_e( 'Tax', 'mero-transport-calculator' ); ?></span><b data-mero-tax>—</b></div><div class="mero-tc__line mero-tc__grand"><span><?php esc_html_e( 'Estimated total', 'mero-transport-calculator' ); ?></span><b data-mero-total-line>—</b></div><p data-mero-status aria-live="polite"></p></aside>
+                <aside class="mero-tc__summary"><span><?php echo esc_html( Mero_TC_Locale::translate( 'YOUR LIVE ESTIMATE', $language ) ); ?></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Base fee', $language ) ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Distance & services', $language ) ); ?></span><b data-mero-extra>—</b></div>
+                    <div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Service adjustment', $language ) ); ?></span><b data-mero-adjustment>—</b></div><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Discount', $language ) ); ?></span><b data-mero-discount>—</b></div>
+                    <div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Tax', $language ) ); ?></span><b data-mero-tax>—</b></div><div class="mero-tc__line mero-tc__grand"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Estimated total', $language ) ); ?></span><b data-mero-total-line>—</b></div><p data-mero-status aria-live="polite"></p></aside>
             </div>
         </div>
         <?php return ob_get_clean();
@@ -378,13 +391,14 @@ final class Mero_TC_Core {
 
     public function ajax_submit_request() {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
+        $language = isset( $_POST['language'] ) ? Mero_TC_Locale::resolve( sanitize_key( wp_unslash( $_POST['language'] ) ) ) : Mero_TC_Locale::resolve();
         $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
         $profile_token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
         if ( '' === $profile_token || ! hash_equals( $this->profile_token( $profile_id ), $profile_token ) ) {
-            wp_send_json_error( array( 'message' => __( 'Invalid calculator profile token.', 'mero-transport-calculator' ) ), 403 );
+            wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Invalid calculator profile token.', $language ) ), 403 );
         }
         $settings = $this->settings( $profile_id );
-        if ( null === $settings ) { wp_send_json_error( array( 'message' => __( 'Invalid calculator profile.', 'mero-transport-calculator' ) ), 400 ); }
+        if ( null === $settings ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Invalid calculator profile.', $language ) ), 400 ); }
 
         $first_name = isset( $_POST['first_name'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['first_name'] ) ), 100 ) : '';
         $last_name = isset( $_POST['last_name'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['last_name'] ) ), 100 ) : '';
@@ -392,22 +406,22 @@ final class Mero_TC_Core {
         $phone = isset( $_POST['customer_phone'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['customer_phone'] ) ), 60 ) : '';
         $move_date = isset( $_POST['move_date'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['move_date'] ) ), 10 ) : '';
         if ( '' === $first_name || '' === $last_name || ! is_email( $email ) || '' === $phone || empty( $_POST['consent'] ) ) {
-            wp_send_json_error( array( 'message' => __( 'Please complete your name, valid email, phone number and processing consent.', 'mero-transport-calculator' ) ), 400 );
+            wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Please complete your name, valid email, phone number and processing consent.', $language ) ), 400 );
         }
         if ( ! preg_match( '/^[0-9+().\-\s]{6,60}$/', $phone ) ) {
-            wp_send_json_error( array( 'message' => __( 'Please enter a valid phone number.', 'mero-transport-calculator' ) ), 400 );
+            wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Please enter a valid phone number.', $language ) ), 400 );
         }
         $date_object = DateTime::createFromFormat( '!Y-m-d', $move_date, wp_timezone() );
         $date_errors = DateTime::getLastErrors();
         $valid_date = $date_object && ( false === $date_errors || ( 0 === $date_errors['warning_count'] && 0 === $date_errors['error_count'] ) ) && $date_object->format( 'Y-m-d' ) === $move_date;
         if ( ! $valid_date || $move_date < wp_date( 'Y-m-d' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Please select a valid move date that is not in the past.', 'mero-transport-calculator' ) ), 400 );
+            wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Please select a valid move date that is not in the past.', $language ) ), 400 );
         }
 
         $input = wp_unslash( $_POST );
         if ( isset( $input['distance_mode'] ) && 'map' === $input['distance_mode'] ) {
             $route = Mero_TC_Maps::get_route( $input['from_address'] ?? '', $input['to_address'] ?? '', $this->settings() );
-            if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => $route->get_error_message() ), 422 ); }
+            if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Unable to calculate route. Please check both addresses and try again.', $language ) ), 422 ); }
             $input['distance'] = $route['distance_km'];
         }
         $calculation = Mero_TC_Pricing_Engine::calculate( $settings, $input );
@@ -457,16 +471,17 @@ final class Mero_TC_Core {
         wp_send_json_success( array(
             'request_number' => $saved['request_number'],
             'total' => $quote['total_display'],
-            'message' => sprintf( __( 'Your request %s has been received. We will contact you soon.', 'mero-transport-calculator' ), $saved['request_number'] ),
+            'message' => sprintf( Mero_TC_Locale::translate( 'Your request %s has been received. We will contact you soon.', $language ), $saved['request_number'] ),
         ) );
     }
 
     public function ajax_route() {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
+        $language = isset( $_POST['language'] ) ? Mero_TC_Locale::resolve( sanitize_key( wp_unslash( $_POST['language'] ) ) ) : Mero_TC_Locale::resolve();
         $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
         $token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
         if ( '' === $token || ! hash_equals( $this->profile_token( $profile_id ), $token ) ) {
-            wp_send_json_error( array( 'message' => __( 'Invalid calculator profile token.', 'mero-transport-calculator' ) ), 403 );
+            wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Invalid calculator profile token.', $language ) ), 403 );
         }
         $route = Mero_TC_Maps::get_route(
             isset( $_POST['from_address'] ) ? sanitize_text_field( wp_unslash( $_POST['from_address'] ) ) : '',
@@ -479,6 +494,7 @@ final class Mero_TC_Core {
 
     public function ajax_quote() {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
+        $language = isset( $_POST['language'] ) ? Mero_TC_Locale::resolve( sanitize_key( wp_unslash( $_POST['language'] ) ) ) : Mero_TC_Locale::resolve();
         $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
         $profile_token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
         if ( '' === $profile_token || ! hash_equals( $this->profile_token( $profile_id ), $profile_token ) ) {

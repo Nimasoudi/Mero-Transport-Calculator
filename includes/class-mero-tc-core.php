@@ -214,7 +214,7 @@ final class Mero_TC_Core {
                         <?php $labels = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' ); foreach ( $labels as $key => $label ) : ?>
                         <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
                         <?php endforeach; ?>
-                        <tr><th><label for="mero-tc-pricing-rules"><?php esc_html_e( 'Advanced pricing rules (JSON)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-pricing-rules" rows="14" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[pricing_rules]"><?php echo esc_textarea( $s['pricing_rules'] ); ?></textarea><p class="description"><?php esc_html_e( 'Configure move-type multipliers, space-size fees and recommended movers, long-distance threshold/rate, early-booking discount, and tax enablement. Invalid or omitted values fall back to defaults.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><td colspan="2"><?php $this->render_pricing_rules_editor( self::OPTION, $s ); ?></td></tr>
                         <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Default add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="5" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea></td></tr>
                     </table>
                 </section>
@@ -259,6 +259,60 @@ final class Mero_TC_Core {
         <?php
     }
 
+    private function render_pricing_rules_editor( $base, $settings ) {
+        $rules = Mero_TC_Pricing_Engine::sanitize( isset( $settings['pricing_rules'] ) ? $settings['pricing_rules'] : null );
+        $move_types = Mero_TC_Pricing_Engine::ordered_options( $rules['move_types'] );
+        $space_sizes = Mero_TC_Pricing_Engine::ordered_options( $rules['space_sizes'] );
+        ?>
+        <div class="mero-tc-option-editor" data-mero-option-editor>
+            <section class="mero-tc-option-group">
+                <div class="mero-tc-option-group__head"><h3><?php esc_html_e( 'Move types', 'mero-transport-calculator' ); ?></h3><button type="button" class="button button-small" data-mero-add-option="move_types"><?php esc_html_e( 'Add move type', 'mero-transport-calculator' ); ?></button></div>
+                <div class="mero-tc-option-list" data-mero-option-list="move_types" data-name="<?php echo esc_attr( $base . '[pricing_rules][move_types]' ); ?>">
+                    <?php foreach ( $move_types as $key => $item ) : ?>
+                    <div class="mero-tc-option-row" data-mero-option>
+                        <label><?php esc_html_e( 'Key', 'mero-transport-calculator' ); ?><input required pattern="[a-zA-Z0-9_-]+" name="<?php echo esc_attr( $base . '[pricing_rules][move_types][' . $key . '][key]' ); ?>" value="<?php echo esc_attr( $key ); ?>"></label>
+                        <label><?php esc_html_e( 'Label', 'mero-transport-calculator' ); ?><input required name="<?php echo esc_attr( $base . '[pricing_rules][move_types][' . $key . '][label]' ); ?>" value="<?php echo esc_attr( $item['label'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Multiplier', 'mero-transport-calculator' ); ?><input required type="number" min="0" max="10" step="0.01" name="<?php echo esc_attr( $base . '[pricing_rules][move_types][' . $key . '][multiplier]' ); ?>" value="<?php echo esc_attr( $item['multiplier'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Fixed fee', 'mero-transport-calculator' ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base . '[pricing_rules][move_types][' . $key . '][fixed_fee]' ); ?>" value="<?php echo esc_attr( $item['fixed_fee'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Order', 'mero-transport-calculator' ); ?><input type="number" min="0" max="9999" name="<?php echo esc_attr( $base . '[pricing_rules][move_types][' . $key . '][order]' ); ?>" value="<?php echo esc_attr( $item['order'] ); ?>"></label>
+                        <label class="mero-tc-option-row__enabled"><input type="hidden" name="<?php echo esc_attr( $base . '[pricing_rules][move_types][' . $key . '][enabled]' ); ?>" value="0"><input type="checkbox" name="<?php echo esc_attr( $base . '[pricing_rules][move_types][' . $key . '][enabled]' ); ?>" value="1" <?php checked( ! empty( $item['enabled'] ) ); ?>> <?php esc_html_e( 'Enabled', 'mero-transport-calculator' ); ?></label>
+                        <button type="button" class="button-link-delete" data-mero-remove-option><?php esc_html_e( 'Remove', 'mero-transport-calculator' ); ?></button>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+            <section class="mero-tc-option-group">
+                <div class="mero-tc-option-group__head"><h3><?php esc_html_e( 'Space sizes', 'mero-transport-calculator' ); ?></h3><button type="button" class="button button-small" data-mero-add-option="space_sizes"><?php esc_html_e( 'Add space size', 'mero-transport-calculator' ); ?></button></div>
+                <div class="mero-tc-option-list" data-mero-option-list="space_sizes" data-name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes]' ); ?>">
+                    <?php foreach ( $space_sizes as $key => $item ) : ?>
+                    <div class="mero-tc-option-row" data-mero-option>
+                        <label><?php esc_html_e( 'Size key (numeric)', 'mero-transport-calculator' ); ?><input required type="number" min="1" step="1" name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes][' . $key . '][key]' ); ?>" value="<?php echo esc_attr( $key ); ?>"></label>
+                        <label><?php esc_html_e( 'Label', 'mero-transport-calculator' ); ?><input required name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes][' . $key . '][label]' ); ?>" value="<?php echo esc_attr( $item['label'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Fixed fee', 'mero-transport-calculator' ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes][' . $key . '][fixed_fee]' ); ?>" value="<?php echo esc_attr( $item['fixed_fee'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Recommended movers', 'mero-transport-calculator' ); ?><input required type="number" min="1" max="20" step="1" name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes][' . $key . '][recommended_movers]' ); ?>" value="<?php echo esc_attr( $item['recommended_movers'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Order', 'mero-transport-calculator' ); ?><input type="number" min="0" max="9999" name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes][' . $key . '][order]' ); ?>" value="<?php echo esc_attr( $item['order'] ); ?>"></label>
+                        <label class="mero-tc-option-row__enabled"><input type="hidden" name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes][' . $key . '][enabled]' ); ?>" value="0"><input type="checkbox" name="<?php echo esc_attr( $base . '[pricing_rules][space_sizes][' . $key . '][enabled]' ); ?>" value="1" <?php checked( ! empty( $item['enabled'] ) ); ?>> <?php esc_html_e( 'Enabled', 'mero-transport-calculator' ); ?></label>
+                        <button type="button" class="button-link-delete" data-mero-remove-option><?php esc_html_e( 'Remove', 'mero-transport-calculator' ); ?></button>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+            <section class="mero-tc-option-group mero-tc-option-group--advanced">
+                <h3><?php esc_html_e( 'Other pricing rules', 'mero-transport-calculator' ); ?></h3>
+                <div class="mero-tc-option-row mero-tc-option-row--advanced">
+                    <label><?php esc_html_e( 'Long-distance threshold (km)', 'mero-transport-calculator' ); ?><input type="number" min="0" max="5000" step="0.1" name="<?php echo esc_attr( $base . '[pricing_rules][long_distance][threshold_km]' ); ?>" value="<?php echo esc_attr( $rules['long_distance']['threshold_km'] ); ?>"></label>
+                    <label><?php esc_html_e( 'Long-distance rate per km', 'mero-transport-calculator' ); ?><input type="number" min="0" step="0.01" name="<?php echo esc_attr( $base . '[pricing_rules][long_distance][rate_per_km]' ); ?>" value="<?php echo esc_attr( $rules['long_distance']['rate_per_km'] ); ?>"></label>
+                    <label class="mero-tc-option-row__enabled"><input type="hidden" name="<?php echo esc_attr( $base . '[pricing_rules][early_booking][enabled]' ); ?>" value="0"><input type="checkbox" name="<?php echo esc_attr( $base . '[pricing_rules][early_booking][enabled]' ); ?>" value="1" <?php checked( ! empty( $rules['early_booking']['enabled'] ) ); ?>> <?php esc_html_e( 'Enable early-booking discount', 'mero-transport-calculator' ); ?></label>
+                    <label><?php esc_html_e( 'Minimum weeks in advance', 'mero-transport-calculator' ); ?><input type="number" min="1" max="52" step="1" name="<?php echo esc_attr( $base . '[pricing_rules][early_booking][minimum_weeks]' ); ?>" value="<?php echo esc_attr( $rules['early_booking']['minimum_weeks'] ); ?>"></label>
+                    <label><?php esc_html_e( 'Discount type', 'mero-transport-calculator' ); ?><select name="<?php echo esc_attr( $base . '[pricing_rules][early_booking][type]' ); ?>"><option value="percent" <?php selected( $rules['early_booking']['type'], 'percent' ); ?>><?php esc_html_e( 'Percentage', 'mero-transport-calculator' ); ?></option><option value="fixed" <?php selected( $rules['early_booking']['type'], 'fixed' ); ?>><?php esc_html_e( 'Fixed amount', 'mero-transport-calculator' ); ?></option></select></label>
+                    <label><?php esc_html_e( 'Discount value', 'mero-transport-calculator' ); ?><input type="number" min="0" step="0.01" name="<?php echo esc_attr( $base . '[pricing_rules][early_booking][value]' ); ?>" value="<?php echo esc_attr( $rules['early_booking']['value'] ); ?>"></label>
+                    <label class="mero-tc-option-row__enabled"><input type="hidden" name="<?php echo esc_attr( $base . '[pricing_rules][tax_enabled]' ); ?>" value="0"><input type="checkbox" name="<?php echo esc_attr( $base . '[pricing_rules][tax_enabled]' ); ?>" value="1" <?php checked( ! empty( $rules['tax_enabled'] ) ); ?>> <?php esc_html_e( 'Apply tax', 'mero-transport-calculator' ); ?></label>
+                </div>
+            </section>
+        </div>
+        <?php
+    }
+
     private function render_profile_card( $index, $profile, $settings, $template = false ) {
         $base = self::OPTION . '[profiles][' . $index . ']';
         $id = $template ? '' : ( isset( $profile['id'] ) ? $profile['id'] : '' );
@@ -277,7 +331,7 @@ final class Mero_TC_Core {
                 <label><?php echo esc_html( $label ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base ); ?>[settings][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[$key] ); ?>"></label>
                 <?php endforeach; ?>
             </div>
-            <div class="mero-tc-profile__rules"><label><?php esc_html_e( 'Advanced pricing rules (JSON)', 'mero-transport-calculator' ); ?><textarea rows="12" class="large-text code" name="<?php echo esc_attr( $base . '[settings][pricing_rules]' ); ?>"><?php echo esc_textarea( isset( $settings['pricing_rules'] ) ? $settings['pricing_rules'] : wp_json_encode( Mero_TC_Pricing_Engine::defaults(), JSON_PRETTY_PRINT ) ); ?></textarea></label><p class="description"><?php esc_html_e( 'These rules apply only to this profile.', 'mero-transport-calculator' ); ?></p></div>
+            <div class="mero-tc-profile__rules"><?php $this->render_pricing_rules_editor( $base . '[settings]', $settings ); ?><p class="description"><?php esc_html_e( 'These options and pricing rules apply only to this profile.', 'mero-transport-calculator' ); ?></p></div>
             <div class="mero-tc-profile__addons">
                 <div class="mero-tc-profile__addons-head"><strong><?php esc_html_e( 'Add-on services', 'mero-transport-calculator' ); ?></strong><button type="button" class="button button-small" data-mero-add-addon><?php esc_html_e( 'Add service', 'mero-transport-calculator' ); ?></button></div>
                 <input type="hidden" name="<?php echo esc_attr( $base . '[settings][addons_items_present]' ); ?>" value="1">
@@ -328,7 +382,8 @@ final class Mero_TC_Core {
         if ( 'fa' === $language ) { wp_enqueue_script( 'mero-tc-jalali-date' ); }
         $addons = $this->get_addons( $s );
         $pricing_rules = Mero_TC_Pricing_Engine::sanitize( $s['pricing_rules'] );
-        $size_labels = array( '350' => Mero_TC_Locale::translate( 'Studio', $language ), '600' => Mero_TC_Locale::translate( '1 Bedroom', $language ), '900' => Mero_TC_Locale::translate( '2 Bedroom', $language ), '1400' => Mero_TC_Locale::translate( '3 Bedroom', $language ), '2000' => Mero_TC_Locale::translate( '4+ Bedroom / Office', $language ) );
+        $move_options = Mero_TC_Pricing_Engine::ordered_options( $pricing_rules['move_types'] );
+        $size_options = Mero_TC_Pricing_Engine::ordered_options( $pricing_rules['space_sizes'] );
         $maps_enabled = ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ) && ! empty( $this->settings()['google_routes_server_key'] );
         ob_start(); ?>
         <?php $root_classes = array( 'mero-tc' ); if ( '1' !== (string) $atts['show_summary'] ) { $root_classes[] = 'mero-tc--no-summary'; } ?>
@@ -336,8 +391,8 @@ final class Mero_TC_Core {
             <?php if ( '1' === (string) $atts['show_intro'] ) : ?><div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php echo esc_html( Mero_TC_Locale::translate( 'LIVE ESTIMATE', $language ) ); ?></span><h2><?php echo esc_html( 'Calculate your transport cost' === $atts['heading'] ? Mero_TC_Locale::translate( $atts['heading'], $language ) : $atts['heading'] ); ?></h2><p><?php echo esc_html( Mero_TC_Locale::translate( 'Adjust your move details to see an indicative estimate.', $language ) ); ?></p></div><?php endif; ?>
             <div class="mero-tc__layout">
                 <form class="mero-tc__form"><input type="hidden" name="language" value="<?php echo esc_attr( $language ); ?>"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>">
-                    <label><?php echo esc_html( Mero_TC_Locale::translate( 'Move type', $language ) ); ?><select name="move_type"><option value="residential"><?php echo esc_html( Mero_TC_Locale::translate( 'Residential', $language ) ); ?></option><option value="commercial"><?php echo esc_html( Mero_TC_Locale::translate( 'Commercial', $language ) ); ?></option><option value="long_distance"><?php echo esc_html( Mero_TC_Locale::translate( 'Long distance', $language ) ); ?></option><option value="packing_only"><?php echo esc_html( Mero_TC_Locale::translate( 'Packing only', $language ) ); ?></option><option value="storage"><?php echo esc_html( Mero_TC_Locale::translate( 'Storage', $language ) ); ?></option><option value="specialty"><?php echo esc_html( Mero_TC_Locale::translate( 'Specialty', $language ) ); ?></option></select></label>
-                    <label><?php echo esc_html( Mero_TC_Locale::translate( 'Home / space size', $language ) ); ?><select name="space_size"><?php foreach ( $size_labels as $size_key => $size_label ) : $recommended = isset( $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] ) ? $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] : 2; ?><option value="<?php echo esc_attr( $size_key ); ?>" data-recommended-movers="<?php echo esc_attr( $recommended ); ?>"><?php echo esc_html( $size_label ); ?></option><?php endforeach; ?></select></label>
+                    <label><?php echo esc_html( Mero_TC_Locale::translate( 'Move type', $language ) ); ?><select name="move_type"><?php foreach ( $move_options as $move_key => $move_option ) : ?><option value="<?php echo esc_attr( $move_key ); ?>"><?php echo esc_html( Mero_TC_Locale::translate_custom( $move_option['label'], $language, 'Move type option' ) ); ?></option><?php endforeach; ?></select></label>
+                    <label><?php echo esc_html( Mero_TC_Locale::translate( 'Home / space size', $language ) ); ?><select name="space_size"><?php foreach ( $size_options as $size_key => $size_option ) : ?><option value="<?php echo esc_attr( $size_key ); ?>" data-recommended-movers="<?php echo esc_attr( $size_option['recommended_movers'] ); ?>"><?php echo esc_html( Mero_TC_Locale::translate_custom( $size_option['label'], $language, 'Space size option' ) ); ?></option><?php endforeach; ?></select></label>
                     <fieldset class="mero-tc__distance-mode"><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Distance input', $language ) ); ?></legend><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="map" <?php checked( $maps_enabled ); ?>> <?php echo esc_html( Mero_TC_Locale::translate( 'Choose route on map', $language ) ); ?></label><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="manual" <?php checked( ! $maps_enabled ); ?>> <?php echo esc_html( Mero_TC_Locale::translate( 'Enter distance manually', $language ) ); ?></label></fieldset>
                     <div class="mero-tc__map-panel" data-mero-map-panel <?php echo $maps_enabled ? "" : "hidden"; ?>><div class="mero-tc__map" data-mero-map role="region" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Select moving route on Google Map', $language ) ); ?>"></div><button type="button" class="mero-tc__route-button" data-mero-route><?php echo esc_html( Mero_TC_Locale::translate( 'Calculate road distance', $language ) ); ?></button><p class="mero-tc__map-help" data-mero-map-status aria-live="polite"><?php echo esc_html( Mero_TC_Locale::translate( 'Enter both addresses, select suggestions, then calculate the route.', $language ) ); ?></p></div>
                     <label class="mero-tc__manual-distance" data-mero-manual-distance <?php echo $maps_enabled ? "hidden" : ""; ?>><?php echo esc_html( Mero_TC_Locale::translate( 'Distance (km)', $language ) ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>

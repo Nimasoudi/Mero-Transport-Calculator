@@ -53,6 +53,9 @@ final class Mero_TC_Core {
             'google_maps_browser_key' => '',
             'google_routes_server_key' => '',
             'google_maps_enabled' => 0,
+            'data_retention_days' => 0,
+            'data_retention_action' => 'delete',
+            'privacy_policy_version' => '1.0',
             'pricing_rules' => wp_json_encode( Mero_TC_Pricing_Engine::defaults(), JSON_PRETTY_PRINT ),
             'addons' => implode( "\n", array( 'packing|' . 'Full packing' . '|80', 'unpacking|' . 'Unpacking' . '|45', 'storage|' . 'One month storage' . '|90', 'piano|' . 'Piano / specialty item' . '|120', 'disassembly|' . 'Furniture disassembly' . '|35' ) ),
         );
@@ -226,6 +229,12 @@ final class Mero_TC_Core {
         $out['google_maps_enabled'] = ! empty( $input['google_maps_enabled'] ) ? 1 : 0;
         $out['google_maps_browser_key'] = isset( $input['google_maps_browser_key'] ) ? sanitize_text_field( $input['google_maps_browser_key'] ) : '';
         $out['google_routes_server_key'] = isset( $input['google_routes_server_key'] ) ? sanitize_text_field( $input['google_routes_server_key'] ) : '';
+        $allowed_retention = array( 0, 30, 90, 180, 365, 730 );
+        $retention_days = isset( $input['data_retention_days'] ) ? absint( $input['data_retention_days'] ) : 0;
+        $out['data_retention_days'] = in_array( $retention_days, $allowed_retention, true ) ? $retention_days : 0;
+        $out['data_retention_action'] = isset( $input['data_retention_action'] ) && 'anonymize' === $input['data_retention_action'] ? 'anonymize' : 'delete';
+        $out['privacy_policy_version'] = isset( $input['privacy_policy_version'] ) ? sanitize_text_field( $input['privacy_policy_version'] ) : '1.0';
+        $out['privacy_policy_version'] = substr( $out['privacy_policy_version'], 0, 32 );
         $rules = isset( $input['pricing_rules'] ) ? $input['pricing_rules'] : $defaults['pricing_rules'];
         $out['pricing_rules'] = wp_json_encode( Mero_TC_Pricing_Engine::sanitize( $rules ), JSON_PRETTY_PRINT );
         $out['profiles'] = array();
@@ -289,6 +298,20 @@ final class Mero_TC_Core {
                         <tr><th><label for="mero-tc-routes-server-key"><?php esc_html_e( 'Routes API server key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-routes-server-key" name="<?php echo esc_attr( self::OPTION ); ?>[google_routes_server_key]" value="<?php echo esc_attr( $s['google_routes_server_key'] ); ?>"><p class="description"><?php esc_html_e( 'Keep this key server-side. Restrict it by server IP where possible and enable Routes API only.', 'mero-transport-calculator' ); ?></p></td></tr>
                     </table>
                     <p class="description"><?php esc_html_e( 'Google Maps Platform billing must be enabled. Route distance is requested and verified on the server; manual distance remains available.', 'mero-transport-calculator' ); ?></p>
+                </section>
+                <section class="mero-tc-admin__section">
+                    <h2><?php esc_html_e( 'Privacy and data retention', 'mero-transport-calculator' ); ?></h2>
+                    <p class="description"><?php esc_html_e( 'Configure how long customer estimate requests are retained. Automatic cleanup runs daily when enabled.', 'mero-transport-calculator' ); ?></p>
+                    <table class="form-table" role="presentation">
+                        <tr><th><label for="mero-tc-retention-days"><?php esc_html_e( 'Request data retention', 'mero-transport-calculator' ); ?></label></th><td><select id="mero-tc-retention-days" name="<?php echo esc_attr( self::OPTION ); ?>[data_retention_days]">
+                            <option value="0" <?php selected( (int) $s['data_retention_days'], 0 ); ?>><?php esc_html_e( 'Keep until manually deleted (no automatic cleanup)', 'mero-transport-calculator' ); ?></option>
+                            <?php foreach ( array( 30, 90, 180, 365, 730 ) as $days ) : ?><option value="<?php echo esc_attr( $days ); ?>" <?php selected( (int) $s['data_retention_days'], $days ); ?>><?php echo esc_html( sprintf( _n( '%d day', '%d days', $days, 'mero-transport-calculator' ), $days ) ); ?></option><?php endforeach; ?>
+                        </select></td></tr>
+                        <tr><th><?php esc_html_e( 'When retention expires', 'mero-transport-calculator' ); ?></th><td><select name="<?php echo esc_attr( self::OPTION ); ?>[data_retention_action]"><option value="delete" <?php selected( $s['data_retention_action'], 'delete' ); ?>><?php esc_html_e( 'Permanently delete requests', 'mero-transport-calculator' ); ?></option><option value="anonymize" <?php selected( $s['data_retention_action'], 'anonymize' ); ?>><?php esc_html_e( 'Anonymize customer details and keep non-identifying quote data', 'mero-transport-calculator' ); ?></option></select></td></tr>
+                        <tr><th><label for="mero-tc-privacy-version"><?php esc_html_e( 'Privacy notice version', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" id="mero-tc-privacy-version" name="<?php echo esc_attr( self::OPTION ); ?>[privacy_policy_version]" value="<?php echo esc_attr( $s['privacy_policy_version'] ); ?>"><p class="description"><?php esc_html_e( 'Increase this value whenever you materially change the privacy notice. The version is recorded with each new consent.', 'mero-transport-calculator' ); ?></p></td></tr>
+                    </table>
+                    <p class="description"><?php esc_html_e( 'WordPress personal data export and erasure tools are supported for customer email addresses. Individual requests can also be deleted from the request inbox.', 'mero-transport-calculator' ); ?></p>
+                    <?php if ( function_exists( 'get_privacy_policy_url' ) && get_privacy_policy_url() ) : ?><p><a href="<?php echo esc_url( get_privacy_policy_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View the current WordPress privacy policy', 'mero-transport-calculator' ); ?></a></p><?php else : ?><p class="description"><?php esc_html_e( 'Set a Privacy Policy page under WordPress Settings → Privacy so the calculator can link to it.', 'mero-transport-calculator' ); ?></p><?php endif; ?>
                 </section>
                 <section class="mero-tc-admin__section">
                     <h2><?php esc_html_e( 'Email and PDF documents', 'mero-transport-calculator' ); ?></h2>
@@ -465,7 +488,8 @@ final class Mero_TC_Core {
                         <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'First name', $language ) ); ?><input required type="text" name="first_name" maxlength="100" autocomplete="given-name"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Last name', $language ) ); ?><input required type="text" name="last_name" maxlength="100" autocomplete="family-name"></label></div>
                         <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Email address', $language ) ); ?><input required type="email" name="customer_email" maxlength="190" autocomplete="email"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Phone number', $language ) ); ?><input required type="tel" name="customer_phone" maxlength="60" autocomplete="tel"></label></div>
                     </fieldset>
-                    <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', $language ) ); ?></span></label>
+                    <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', $language ) ); ?> <?php if ( function_exists( 'get_privacy_policy_url' ) && get_privacy_policy_url() ) : ?><a href="<?php echo esc_url( get_privacy_policy_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( Mero_TC_Locale::translate( 'Read our privacy policy', $language ) ); ?></a><?php endif; ?></span></label>
+                    <?php if ( ! empty( $s['google_maps_enabled'] ) ) : ?><p class="mero-tc__privacy-note"><?php echo esc_html( Mero_TC_Locale::translate( 'When map features are used, pickup and destination addresses may be processed by Google Maps. See Google’s privacy policy.', $language ) ); ?> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener"><?php echo esc_html( Mero_TC_Locale::translate( 'Google privacy policy', $language ) ); ?></a></p><?php endif; ?>
                     <?php if ( '1' === (string) $atts['show_proforma'] ) : ?><label class="mero-tc__consent"><input type="checkbox" name="proforma_requested" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I would also like to receive a non-tax pro forma estimate.', $language ) ); ?></span></label><?php endif; ?>
                     <button class="mero-tc__submit" type="button" data-mero-submit><?php echo esc_html( Mero_TC_Locale::translate( 'Update estimate', $language ) ); ?></button>
                     <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php echo esc_html( Mero_TC_Locale::translate( 'Send estimate request', $language ) ); ?></button>

@@ -31,6 +31,10 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Required processing-consent checkbox (separate from marketing consent)
 - Persistent request records with unique request numbers and server-calculated quote snapshots
 - WordPress admin request inbox with status filters and workflow updates
+- Customer and administrator email notifications with request details and quote breakdown
+- Branded A4 estimate PDF attachment and secure admin-side PDF download
+- Optional non-tax pro forma PDF, generated only after explicit customer opt-in
+- Configurable admin recipient, company details/logo, pro forma prefix and validity period
 - Non-binding estimate disclaimer
 
 ### Installation
@@ -63,7 +67,7 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Not implemented in 0.2.0
+### Not implemented in 0.3.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Map provider integration, address autocomplete and road-route distance
 - Jalali/Persian date picker (the current date input follows the browser locale)

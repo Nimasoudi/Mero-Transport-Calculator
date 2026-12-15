@@ -136,6 +136,7 @@ final class Mero_TC_Requests {
         $allowed = array( 'new', 'contacted', 'accepted', 'rejected', 'completed' );
         $where = in_array( $status_filter, $allowed, true ) ? $wpdb->prepare( 'WHERE status = %s', $status_filter ) : '';
         $rows = $wpdb->get_results( "SELECT * FROM {$table} {$where} ORDER BY id DESC LIMIT 100" );
+        $admin_language = Mero_TC_Locale::resolve();
         $labels = array(
             'new' => __( 'New', 'mero-transport-calculator' ),
             'contacted' => __( 'Contacted', 'mero-transport-calculator' ),
@@ -167,7 +168,7 @@ final class Mero_TC_Requests {
                                 <?php if ( is_array( $details ) && ! empty( $details['proforma_requested'] ) ) : ?><br><a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'mero_tc_download_document', 'request_id' => $row->id, 'kind' => 'proforma' ), admin_url( 'admin-post.php' ) ), 'mero_tc_download_' . $row->id . '_proforma' ) ); ?>"><?php esc_html_e( 'Download pro forma PDF', 'mero-transport-calculator' ); ?></a><?php endif; ?>
                             <?php endif; ?>
                             <?php if ( is_array( $details ) ) : ?><details><summary><?php esc_html_e( 'Move details', 'mero-transport-calculator' ); ?></summary>
-                                <?php $move_type_label = ! empty( $details['move_type_label'] ) ? $details['move_type_label'] : strtoupper( str_replace( '_', ' ', $details['move_type'] ?? '' ) ); $space_size_label = ! empty( $details['space_size_label'] ) ? $details['space_size_label'] : (string) ( $details['space_size'] ?? '' ); ?>
+                                <?php $move_type_source = ! empty( $details['move_type_label'] ) ? $details['move_type_label'] : strtoupper( str_replace( '_', ' ', $details['move_type'] ?? '' ) ); $move_type_label = Mero_TC_Locale::translate_custom( $move_type_source, $admin_language, 'Move type option' ); $space_size_source = ! empty( $details['space_size_label'] ) ? $details['space_size_label'] : (string) ( $details['space_size'] ?? '' ); $space_size_label = Mero_TC_Locale::translate_custom( $space_size_source, $admin_language, 'Space size option' ); ?>
                                 <p><?php echo esc_html( $move_type_label ); ?><?php if ( '' !== $space_size_label ) : ?> · <?php echo esc_html( $space_size_label ); ?><?php endif; ?> · <?php echo esc_html( (string) ( $details['distance_km'] ?? 0 ) ); ?> km · <?php echo esc_html( (string) ( $details['movers'] ?? 0 ) ); ?> <?php esc_html_e( 'movers', 'mero-transport-calculator' ); ?></p>
                                 <p><strong><?php esc_html_e( 'From:', 'mero-transport-calculator' ); ?></strong> <?php echo esc_html( $details['from_address'] ?? '' ); ?><br><strong><?php esc_html_e( 'To:', 'mero-transport-calculator' ); ?></strong> <?php echo esc_html( $details['to_address'] ?? '' ); ?></p>
                                 <?php if ( ! empty( $details['message'] ) ) : ?><p><?php echo esc_html( $details['message'] ); ?></p><?php endif; ?>

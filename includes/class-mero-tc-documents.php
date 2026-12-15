@@ -144,6 +144,9 @@ final class Mero_TC_Documents {
         $options->set( 'isRemoteEnabled', false );
         $options->set( 'isPhpEnabled', false );
         $options->set( 'defaultFont', 'DejaVu Sans' );
+        $options->set( 'tempDir', get_temp_dir() );
+        $options->set( 'fontCache', get_temp_dir() );
+        $options->set( 'chroot', MERO_TC_PATH );
         $pdf = new \Dompdf\Dompdf( $options );
         $pdf->loadHtml( $html, 'UTF-8' );
         $pdf->setPaper( 'A4', 'portrait' );
@@ -172,6 +175,7 @@ final class Mero_TC_Documents {
         $request = json_decode( $row->request_data, true );
         $quote = json_decode( $row->quote_data, true );
         if ( ! is_array( $request ) || ! is_array( $quote ) ) { return; }
+        if ( empty( $settings['email_customer_enabled'] ) && empty( $settings['email_admin_enabled'] ) ) { return; }
         $attachments = array();
         $estimate_file = self::temp_pdf( $request_id, 'estimate' );
         if ( ! is_wp_error( $estimate_file ) ) { $attachments[] = $estimate_file; }

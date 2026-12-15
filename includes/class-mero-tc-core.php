@@ -269,7 +269,8 @@ final class Mero_TC_Core {
                     <button class="mero-tc__submit" type="button" data-mero-submit><?php esc_html_e( 'Update estimate', 'mero-transport-calculator' ); ?></button>
                     <p class="mero-tc__disclaimer"><?php esc_html_e( 'This is a non-binding estimate and not a final offer.', 'mero-transport-calculator' ); ?></p>
                 </form>
-                <aside class="mero-tc__summary"><span><?php esc_html_e( 'YOUR LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php esc_html_e( 'Base fee', 'mero-transport-calculator' ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Distance & services', 'mero-transport-calculator' ); ?></span><b data-mero-extra>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Discount', 'mero-transport-calculator' ); ?></span><b data-mero-discount>—</b></div>
+                <aside class="mero-tc__summary"><span><?php esc_html_e( 'YOUR LIVE ESTIMATE', 'mero-transport-calculator' ); ?></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php esc_html_e( 'Base fee', 'mero-transport-calculator' ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Distance & services', 'mero-transport-calculator' ); ?></span><b data-mero-extra>—</b></div>
+                    <div class="mero-tc__line"><span><?php esc_html_e( 'Service adjustment', 'mero-transport-calculator' ); ?></span><b data-mero-adjustment>—</b></div><div class="mero-tc__line"><span><?php esc_html_e( 'Discount', 'mero-transport-calculator' ); ?></span><b data-mero-discount>—</b></div>
                     <div class="mero-tc__line"><span><?php esc_html_e( 'Tax', 'mero-transport-calculator' ); ?></span><b data-mero-tax>—</b></div><div class="mero-tc__line mero-tc__grand"><span><?php esc_html_e( 'Estimated total', 'mero-transport-calculator' ); ?></span><b data-mero-total-line>—</b></div><p data-mero-status aria-live="polite"></p></aside>
             </div>
         </div>
@@ -306,6 +307,7 @@ final class Mero_TC_Core {
         wp_send_json_success( array(
             'base' => $this->money( $calculation['base_raw'], $s ),
             'extra' => $this->money( $calculation['extra_raw'], $s ),
+            'adjustment' => $this->money( $calculation['adjustment_raw'], $s ),
             'discount' => $this->money( $calculation['discount_raw'], $s ),
             'subtotal' => $this->money( $calculation['subtotal_raw'], $s ),
             'tax' => $this->money( $calculation['tax_raw'], $s ),

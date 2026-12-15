@@ -1,8 +1,8 @@
 # Feature matrix / ماتریس وضعیت امکانات
 
-This document audits the current development branch, based on the 1.0.1 built-in translation audit. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
+This document audits the current development branch, based on the 1.0.2 multilingual date-picker audit. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
 
-این سند کد واقعی نسخه **1.0.1** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
+این سند کد واقعی نسخه **1.0.2** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
 
 ## Implemented / پیاده‌سازی‌شده
 
@@ -25,7 +25,7 @@ This document audits the current development branch, based on the 1.0.1 built-in
 ## Visible but not connected to pricing / نمایشی اما خارج از فرمول قیمت
 
 - **From/to addresses / آدرس مبدأ و مقصد:** can be selected on the map or entered with Places autocomplete; road distance is re-queried by the server before quote calculation and request storage.
-- **Preferred date / تاریخ جابه‌جایی:** Persian uses a Jalali date picker and submits canonical ISO Gregorian dates; English and German use localized native Gregorian date inputs. The selected date can trigger the configured early-booking discount.
+- **Preferred date / تاریخ جابه‌جایی:** Persian uses a Jalali calendar and Persian numerals; German and English use a custom Gregorian calendar with locale-specific date formatting. All three submit canonical Gregorian ISO dates. The selected date can trigger the configured early-booking discount.
 - **Message / توضیحات:** saved with the request record. Customer/admin email notifications are implemented; successful delivery still depends on the destination site's mail/SMTP configuration.
 - **Update estimate / به‌روزرسانی برآورد:** recalculates only. **Send estimate request** separately submits the form and creates a request record.
 

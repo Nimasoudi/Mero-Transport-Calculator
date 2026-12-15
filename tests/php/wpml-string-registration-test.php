@@ -1,12 +1,13 @@
 <?php
 define( 'ABSPATH', __DIR__ . '/' );
 
+$GLOBALS['mero_wpml_enabled'] = true;
 $GLOBALS['mero_wpml_actions'] = array();
 $GLOBALS['mero_wpml_translations'] = array();
 $GLOBALS['mero_locale_stack'] = array();
 
 function has_filter( $hook ) {
-    return in_array( $hook, array( 'wpml_translate_single_string', 'wpml_switch_language' ), true ) ? 1 : false;
+    return ! empty( $GLOBALS['mero_wpml_enabled'] ) && in_array( $hook, array( 'wpml_translate_single_string', 'wpml_switch_language' ), true ) ? 1 : false;
 }
 function has_action( $hook ) { return has_filter( $hook ); }
 function do_action( $hook, ...$args ) {
@@ -55,5 +56,9 @@ $state = Mero_TC_Locale::switch_language( 'de' );
 assert_same( 'de_DE', end( $GLOBALS['mero_locale_stack'] ), 'document locale switches to the requested language' );
 Mero_TC_Locale::restore_language( $state );
 assert_same( true, ! empty( $GLOBALS['mero_locale_restored'] ), 'document locale is restored after rendering' );
+
+$GLOBALS['mero_wpml_enabled'] = false;
+assert_same( false, Mero_TC_Locale::register_custom_string( 'No WPML', 'Custom calculator label' ), 'registration is skipped when WPML is unavailable' );
+assert_same( 'No WPML', Mero_TC_Locale::translate_custom( 'No WPML', 'de' ), 'source labels remain usable without WPML' );
 
 echo "All WPML string translation tests passed.\n";

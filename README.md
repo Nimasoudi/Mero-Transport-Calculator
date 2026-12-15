@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **0.1.0**
+- Version: **0.2.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -63,7 +63,7 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Not implemented in 0.1.0
+### Not implemented in 0.2.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Map provider integration, address autocomplete and road-route distance
 - Jalali/Persian date picker (the current date input follows the browser locale)
@@ -99,7 +99,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
 
 ### وضعیت انتشار
-- نسخه: **0.1.0**
+- نسخه: **0.2.0**
 - وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
 - نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
 - برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.
@@ -137,7 +137,7 @@ unpacking|بازکردن بسته‌بندی|45
 تمام مبالغ باید از یک ارز واحد باشند. تبدیل ارز در این نسخه وجود ندارد.
 
 ### مواردی که هنوز پیاده‌سازی نشده‌اند
-این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر در نسخه 0.1.0 موجود نیستند:
+این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر در نسخه 0.2.0 موجود نیستند:
 - اتصال به سرویس نقشه، تکمیل خودکار آدرس و محاسبه مسیر جاده‌ای
 - تاریخ‌نگار شمسی (ورودی تاریخ فعلی از زبان/تنظیمات مرورگر پیروی می‌کند)
 - مدیریت درخواست‌ها، اطلاعات مشتری و ارسال ایمیل

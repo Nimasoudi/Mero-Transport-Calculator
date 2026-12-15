@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
+class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
     public function get_name() { return 'mero_transport_calculator'; }
     public function get_title() { return esc_html__( 'Mero Transport Calculator', 'mero-transport-calculator' ); }
     public function get_icon() { return 'eicon-calculator'; }
@@ -10,8 +10,8 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
 
     protected function register_controls() {
         $admin_language = Mero_TC_Locale::resolve();
-        $this->start_controls_section( 'content_section', array( 'label' => esc_html__( 'Calculator content', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_CONTENT ) );
-        $this->add_control( 'intro_title', array( 'label' => esc_html__( 'Heading', 'mero-transport-calculator' ), 'type' => \\Elementor\\Controls_Manager::TEXT, 'default' => 'Calculate your transport cost', 'label_block' => true ) );
+        $this->start_controls_section( 'content_section', array( 'label' => esc_html__( 'Calculator content', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_CONTENT ) );
+        $this->add_control( 'intro_title', array( 'label' => esc_html__( 'Heading', 'mero-transport-calculator' ), 'type' => \Elementor\Controls_Manager::TEXT, 'default' => 'Calculate your transport cost', 'label_block' => true ) );
         foreach ( array(
             'show_intro' => array( 'Show introduction and heading', 'yes' ),
             'show_summary' => array( 'Show live estimate summary', 'yes' ),
@@ -20,7 +20,7 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
         ) as $control_id => $config ) {
             $this->add_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::SWITCHER,
+                'type' => \Elementor\Controls_Manager::SWITCHER,
                 'label_on' => esc_html__( 'Show', 'mero-transport-calculator' ),
                 'label_off' => esc_html__( 'Hide', 'mero-transport-calculator' ),
                 'return_value' => 'yes',
@@ -30,7 +30,7 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
         }
         $this->add_control( 'language', array(
             'label' => Mero_TC_Locale::translate( 'Calculator language', $admin_language ),
-            'type' => \\Elementor\\Controls_Manager::SELECT,
+            'type' => \Elementor\Controls_Manager::SELECT,
             'options' => array(
                 'auto' => Mero_TC_Locale::translate( 'Follow page / global setting', $admin_language ),
                 'en' => Mero_TC_Locale::translate( 'English', $admin_language ),
@@ -42,44 +42,44 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
         ) );
         $this->add_control( 'profile_id', array(
             'label' => esc_html__( 'Pricing profile', 'mero-transport-calculator' ),
-            'type' => \\Elementor\\Controls_Manager::SELECT,
+            'type' => \Elementor\Controls_Manager::SELECT,
             'options' => Mero_TC_Core::instance()->profile_options(),
             'default' => 'default',
             'description' => esc_html__( 'Choose which saved pricing profile this calculator instance uses.', 'mero-transport-calculator' ),
         ) );
         $this->end_controls_section();
 
-        $this->start_controls_section( 'layout_section', array( 'label' => esc_html__( 'Layout and spacing', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $this->start_controls_section( 'layout_section', array( 'label' => esc_html__( 'Layout and spacing', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         $this->add_responsive_control( 'layout_gap', array(
             'label' => esc_html__( 'Form and summary gap', 'mero-transport-calculator' ),
-            'type' => \\Elementor\\Controls_Manager::SLIDER,
+            'type' => \Elementor\Controls_Manager::SLIDER,
             'size_units' => array( 'px', 'rem' ),
             'range' => array( 'px' => array( 'min' => 0, 'max' => 80 ), 'rem' => array( 'min' => 0, 'max' => 5 ) ),
             'selectors' => array( '{{WRAPPER}} .mero-tc__layout' => 'gap: {{SIZE}}{{UNIT}};' ),
         ) );
         $this->add_responsive_control( 'panel_padding', array(
             'label' => esc_html__( 'Panel padding', 'mero-transport-calculator' ),
-            'type' => \\Elementor\\Controls_Manager::DIMENSIONS,
+            'type' => \Elementor\Controls_Manager::DIMENSIONS,
             'size_units' => array( 'px', 'rem', '%' ),
             'selectors' => array( '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
         ) );
         $this->add_responsive_control( 'field_spacing', array(
             'label' => esc_html__( 'Spacing between fields', 'mero-transport-calculator' ),
-            'type' => \\Elementor\\Controls_Manager::SLIDER,
+            'type' => \Elementor\Controls_Manager::SLIDER,
             'size_units' => array( 'px', 'rem' ),
             'range' => array( 'px' => array( 'min' => 0, 'max' => 48 ), 'rem' => array( 'min' => 0, 'max' => 3 ) ),
             'selectors' => array( '{{WRAPPER}} .mero-tc__form > label' => 'margin-bottom: {{SIZE}}{{UNIT}};' ),
         ) );
         $this->add_responsive_control( 'field_column_gap', array(
             'label' => esc_html__( 'Two-column field gap', 'mero-transport-calculator' ),
-            'type' => \\Elementor\\Controls_Manager::SLIDER,
+            'type' => \Elementor\Controls_Manager::SLIDER,
             'size_units' => array( 'px', 'rem' ),
             'range' => array( 'px' => array( 'min' => 0, 'max' => 48 ), 'rem' => array( 'min' => 0, 'max' => 3 ) ),
             'selectors' => array( '{{WRAPPER}} .mero-tc__two' => 'column-gap: {{SIZE}}{{UNIT}};' ),
         ) );
         $this->end_controls_section();
 
-        $this->start_controls_section( 'typography_section', array( 'label' => esc_html__( 'Typography', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $this->start_controls_section( 'typography_section', array( 'label' => esc_html__( 'Typography', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         $typography_controls = array(
             'heading_typography' => '{{WRAPPER}} .mero-tc__intro h2',
             'field_label_typography' => '{{WRAPPER}} .mero-tc__form label, {{WRAPPER}} .mero-tc__form legend',
@@ -88,11 +88,11 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
             'summary_line_typography' => '{{WRAPPER}} .mero-tc__line',
         );
         foreach ( $typography_controls as $control_id => $selector ) {
-            $this->add_group_control( \\Elementor\\Group_Control_Typography::get_type(), array( 'name' => $control_id, 'selector' => $selector ) );
+            $this->add_group_control( \Elementor\Group_Control_Typography::get_type(), array( 'name' => $control_id, 'selector' => $selector ) );
         }
         $this->end_controls_section();
 
-        $this->start_controls_section( 'colors_section', array( 'label' => esc_html__( 'Colors', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $this->start_controls_section( 'colors_section', array( 'label' => esc_html__( 'Colors', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         $colors = array(
             'accent_color' => array( 'Accent color', '{{WRAPPER}} .mero-tc', '--mero-tc-accent: {{VALUE}};' ),
             'text_color' => array( 'Main text color', '{{WRAPPER}} .mero-tc', '--mero-tc-text: {{VALUE}};' ),
@@ -107,14 +107,14 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
         foreach ( $colors as $control_id => $config ) {
             $this->add_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::COLOR,
+                'type' => \Elementor\Controls_Manager::COLOR,
                 'selectors' => array( $config[1] => $config[2] ),
             ) );
         }
         $this->end_controls_section();
 
-        $this->start_controls_section( 'borders_section', array( 'label' => esc_html__( 'Borders and corners', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
-        $this->add_group_control( \\Elementor\\Group_Control_Border::get_type(), array( 'name' => 'panel_border', 'selector' => '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary' ) );
+        $this->start_controls_section( 'borders_section', array( 'label' => esc_html__( 'Borders and corners', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
+        $this->add_group_control( \Elementor\Group_Control_Border::get_type(), array( 'name' => 'panel_border', 'selector' => '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary' ) );
         foreach ( array(
             'panel_radius' => array( 'Panel corner radius', '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary', 48 ),
             'field_radius' => array( 'Input corner radius', '{{WRAPPER}} .mero-tc__form input:not([type=checkbox]):not([type=range]), {{WRAPPER}} .mero-tc__form select, {{WRAPPER}} .mero-tc__form textarea', 32 ),
@@ -122,7 +122,7 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
         ) as $control_id => $config ) {
             $this->add_responsive_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::SLIDER,
+                'type' => \Elementor\Controls_Manager::SLIDER,
                 'size_units' => array( 'px', 'rem' ),
                 'range' => array( 'px' => array( 'min' => 0, 'max' => $config[2] ), 'rem' => array( 'min' => 0, 'max' => 3 ) ),
                 'selectors' => array( $config[1] => 'border-radius: {{SIZE}}{{UNIT}};' ),
@@ -130,7 +130,7 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
         }
         $this->end_controls_section();
 
-        $this->start_controls_section( 'states_section', array( 'label' => esc_html__( 'Interactive states', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $this->start_controls_section( 'states_section', array( 'label' => esc_html__( 'Interactive states', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         foreach ( array(
             'button_hover_background' => array( 'Button hover background', '{{WRAPPER}} .mero-tc__submit:hover, {{WRAPPER}} .mero-tc__route-button:hover', 'background-color: {{VALUE}};' ),
             'button_hover_text' => array( 'Button hover text', '{{WRAPPER}} .mero-tc__submit:hover, {{WRAPPER}} .mero-tc__route-button:hover', 'color: {{VALUE}};' ),
@@ -138,7 +138,7 @@ class Mero_TC_Elementor_Widget extends \\Elementor\\Widget_Base {
         ) as $control_id => $config ) {
             $this->add_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::COLOR,
+                'type' => \Elementor\Controls_Manager::COLOR,
                 'selectors' => array( $config[1] => $config[2] ),
             ) );
         }

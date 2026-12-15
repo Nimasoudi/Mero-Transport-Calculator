@@ -30,5 +30,7 @@ jobs:
           node --test tests/js/*.test.js
       - name: Pricing option behavior tests
         run: php tests/php/pricing-engine-options-test.php
-      - name: WPML string translation behavior tests
-        run: php tests/php/wpml-string-registration-test.php
+      - name: WPML and privacy behavior tests
+        run: |
+          php tests/php/wpml-string-registration-test.php
+          php tests/php/privacy-lifecycle-test.php

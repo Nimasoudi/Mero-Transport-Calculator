@@ -5,10 +5,13 @@ This roadmap records planned areas of work; it is not a delivery commitment.
 ## Planned improvements
 
 - Add automated WordPress/Elementor integration tests for locale detection, Jalali picker interaction, configurable option rendering and server-side request submission.
-- Add configurable GDPR data-retention and deletion/anonymization controls, privacy-policy versioning and map-provider disclosure.
+- Complete real-site verification of WordPress personal-data export/erasure, cron retention cleanup and consent/version records; review the privacy policy and retention period with the site owner/legal adviser.
 - Consider a sticky mobile estimate panel after validating the current responsive layout on real devices.
 
 ## Recently delivered
+
+- Configurable request retention with daily deletion or anonymization, WordPress privacy export/erasure integration, per-request admin deletion, versioned consent records and Google Maps privacy disclosure.
+- Unified multilingual date picker with Jalali Persian and localized Gregorian German/English formatting.
 
 - Visual controls for advanced pricing rules and configurable move-type / space-size options.
 - Customer/admin email notifications and estimate/pro-forma PDF generation.

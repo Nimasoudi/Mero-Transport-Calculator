@@ -1,3 +1,12 @@
+## 1.1.0 — Privacy and data rights
+
+- Add configurable request retention (30/90/180/365/730 days) with daily permanent deletion or anonymization; automatic cleanup remains disabled by default.
+- Add WordPress personal-data exporter and eraser callbacks for customer request records.
+- Add secure per-request deletion to the admin request inbox.
+- Record a configurable privacy-notice version with each request consent.
+- Link the configured WordPress Privacy Policy and show Google Maps address-processing disclosure when map features are enabled.
+- Add automated PHP tests for privacy hook registration, export, erasure, retention and anonymization.
+
 ## 1.0.2
 
 - Use one locale-aware date picker for Persian (Jalali), German and English (Gregorian).

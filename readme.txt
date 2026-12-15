@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ A single-page transport estimate calculator with an Elementor widget, configurab
 
 Mero Transport Cost Calculator adds a responsive transport estimate calculator to WordPress. Use the Elementor widget or the [mero_transport_calculator] shortcode.
 
-Version 1.0.2 adds a locale-aware date picker with Jalali dates for Persian and localized Gregorian dates for German and English. Version 1.0.0 adds built-in Persian and German translations for plugin administration, customer requests, PDFs and email notifications. Version 0.8.0 adds visual per-profile move-type and space-size option management. Version 0.2.0 introduced configurable pricing profiles and server-side pricing rules, plus customer estimate requests stored with unique request numbers and quote snapshots.
+Version 1.1.0 adds configurable customer-request retention, scheduled deletion or anonymization, WordPress personal-data export/erasure integration, per-request admin deletion, versioned consent records and privacy disclosures. Version 1.0.2 adds a locale-aware date picker with Jalali dates for Persian and localized Gregorian dates for German and English. Version 1.0.0 adds built-in Persian and German translations for plugin administration, customer requests, PDFs and email notifications. Version 0.8.0 adds visual per-profile move-type and space-size option management. Version 0.2.0 introduced configurable pricing profiles and server-side pricing rules, plus customer estimate requests stored with unique request numbers and quote snapshots.
 
 English is the source language. Built-in Persian and German catalogs cover the calculator interface and the plugin's WordPress administration, request inbox, PDF and email strings without requiring WPML. WPML String Translation remains optional for administrator-defined labels and company details.
 
@@ -38,6 +38,12 @@ No. Configure one currency symbol and use that currency for all rates.
 No. The displayed amount is an indicative, non-binding estimate.
 
 == Changelog ==
+
+= 1.1.0 =
+* Add configurable request retention with daily deletion or anonymization; automatic cleanup is disabled by default.
+* Integrate customer requests with WordPress personal data export and erasure tools.
+* Add secure per-request deletion in the admin inbox and record the privacy notice version with consent.
+* Link the site's privacy policy and disclose Google Maps address processing when map features are enabled.
 
 = 1.0.2 =
 * Use a locale-aware date picker: Jalali for Persian, Gregorian for German and English.

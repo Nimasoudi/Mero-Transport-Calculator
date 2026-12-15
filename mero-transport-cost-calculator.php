@@ -3,7 +3,7 @@
  * Plugin Name: Mero Transport Cost Calculator
  * Plugin URI: https://github.com/Nimasoudi/Mero-Transport-Calculator
  * Description: A configurable, single-page transport estimate calculator with an Elementor widget.
- * Version: 1.0.2
+ * Version: 1.1.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Nima Masoudi
@@ -14,7 +14,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'MERO_TC_VERSION', '1.0.2' );
+define( 'MERO_TC_VERSION', '1.1.0' );
 define( 'MERO_TC_FILE', __FILE__ );
 define( 'MERO_TC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MERO_TC_URL', plugin_dir_url( __FILE__ ) );
@@ -25,6 +25,7 @@ if ( file_exists( MERO_TC_PATH . 'vendor/autoload.php' ) ) {
 
 require_once MERO_TC_PATH . 'includes/class-mero-tc-pricing-engine.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-requests.php';
+require_once MERO_TC_PATH . 'includes/class-mero-tc-privacy.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-documents.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-maps.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-locale.php';
@@ -36,6 +37,7 @@ add_action( 'plugins_loaded', static function () {
     load_plugin_textdomain( 'mero-transport-calculator', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
     add_filter( 'gettext_mero-transport-calculator', array( 'Mero_TC_Locale', 'filter_gettext' ), 20, 3 );
     Mero_TC_Requests::maybe_upgrade();
+    Mero_TC_Privacy::register_hooks();
     Mero_TC_Core::instance();
 } );
 

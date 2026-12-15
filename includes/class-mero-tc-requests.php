@@ -161,7 +161,12 @@ final class Mero_TC_Requests {
                 <?php if ( empty( $rows ) ) : ?><tr><td colspan="8"><?php esc_html_e( 'No requests found.', 'mero-transport-calculator' ); ?></td></tr><?php else : foreach ( $rows as $row ) : $quote = json_decode( $row->quote_data, true ); ?>
                     <tr>
                         <td><strong><?php echo esc_html( $row->request_number ); ?></strong><br><small><?php echo esc_html( $row->profile_id ); ?></small>
-                            <?php $details = json_decode( $row->request_data, true ); if ( is_array( $details ) ) : ?><details><summary><?php esc_html_e( 'Move details', 'mero-transport-calculator' ); ?></summary>
+                            <?php $details = json_decode( $row->request_data, true ); ?>
+                            <?php if ( Mero_TC_Documents::is_pdf_available() ) : ?>
+                                <br><a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'mero_tc_download_document', 'request_id' => $row->id, 'kind' => 'estimate' ), admin_url( 'admin-post.php' ) ), 'mero_tc_download_' . $row->id . '_estimate' ) ); ?>"><?php esc_html_e( 'Download estimate PDF', 'mero-transport-calculator' ); ?></a>
+                                <?php if ( is_array( $details ) && ! empty( $details['proforma_requested'] ) ) : ?><br><a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'mero_tc_download_document', 'request_id' => $row->id, 'kind' => 'proforma' ), admin_url( 'admin-post.php' ) ), 'mero_tc_download_' . $row->id . '_proforma' ) ); ?>"><?php esc_html_e( 'Download pro forma PDF', 'mero-transport-calculator' ); ?></a><?php endif; ?>
+                            <?php endif; ?>
+                            <?php if ( is_array( $details ) ) : ?><details><summary><?php esc_html_e( 'Move details', 'mero-transport-calculator' ); ?></summary>
                                 <p><?php echo esc_html( strtoupper( str_replace( '_', ' ', $details['move_type'] ?? '' ) ) ); ?> · <?php echo esc_html( (string) ( $details['distance_km'] ?? 0 ) ); ?> km · <?php echo esc_html( (string) ( $details['movers'] ?? 0 ) ); ?> <?php esc_html_e( 'movers', 'mero-transport-calculator' ); ?></p>
                                 <p><strong><?php esc_html_e( 'From:', 'mero-transport-calculator' ); ?></strong> <?php echo esc_html( $details['from_address'] ?? '' ); ?><br><strong><?php esc_html_e( 'To:', 'mero-transport-calculator' ); ?></strong> <?php echo esc_html( $details['to_address'] ?? '' ); ?></p>
                                 <?php if ( ! empty( $details['message'] ) ) : ?><p><?php echo esc_html( $details['message'] ); ?></p><?php endif; ?>

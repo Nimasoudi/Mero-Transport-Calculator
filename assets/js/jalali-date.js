@@ -30,6 +30,32 @@
         var now = new Date();
         return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     }
+    function parseJalali(value, minimumIso) {
+        var normalized = normalizeDigits(value).trim().replace(/-/g, '/');
+        var match = normalized.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+        if (!match) return null;
+        var date = jalaliToDate(Number(match[1]), Number(match[2]), Number(match[3]));
+        if (!date) return null;
+        var valueIso = iso(date);
+        if (minimumIso && valueIso < minimumIso) return null;
+        return valueIso;
+    }
+    function fromGregorian(value) {
+        var date = value instanceof Date ? value : new Date(String(value) + (String(value).length === 10 ? 'T12:00:00Z' : ''));
+        if (isNaN(date.getTime())) return null;
+        return parts(date);
+    }
+    var api = {
+        toGregorian: function (year, month, day) {
+            var date = jalaliToDate(Number(year), Number(month), Number(day));
+            return date ? iso(date) : null;
+        },
+        fromGregorian: fromGregorian,
+        parse: parseJalali,
+        normalizeDigits: normalizeDigits
+    };
+    if (typeof window !== 'undefined') window.MeroTCJalaliDate = api;
+    if (typeof module !== 'undefined' && module.exports) module.exports = api;
     function init(root) {
         var input = root.querySelector('[data-mero-jalali-input]');
         var hidden = root.querySelector('[data-mero-date-value]');
@@ -86,19 +112,17 @@
             if (button.hasAttribute('data-day')) choose(jalaliToDate(state.year, state.month, Number(button.getAttribute('data-day'))));
         });
         input.addEventListener('change', function () {
-            var values = normalizeDigits(input.value).trim().replace(/-/g, '/').split('/');
-            if (values.length !== 3 || values.some(function (v) { return !/^\d+$/.test(v); })) {
-                hidden.value = ''; input.setCustomValidity('تاریخ را با قالب سال/ماه/روز وارد کنید.'); return;
+            var parsed = parseJalali(input.value, todayIso());
+            if (!parsed) {
+                hidden.value = ''; input.setCustomValidity('تاریخ را به‌صورت معتبر و نه در گذشته وارد کنید.'); return;
             }
-            var date = jalaliToDate(Number(values[0]), Number(values[1]), Number(values[2]));
-            if (!date || iso(date) < todayIso()) {
-                hidden.value = ''; input.setCustomValidity('تاریخ انتخاب‌شده معتبر نیست یا در گذشته قرار دارد.'); return;
-            }
-            hidden.value = iso(date); input.setCustomValidity('');
+            hidden.value = parsed; input.setCustomValidity('');
         });
         document.addEventListener('click', function (event) { if (!root.contains(event.target)) close(); });
         document.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(); });
     }
     function boot() { document.querySelectorAll('[data-mero-jalali-picker]').forEach(init); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    }
 }());

@@ -50,7 +50,9 @@ final class Mero_TC_Locale {
     /** Translate strings from this plugin's gettext domain using the built-in catalogs. */
     public static function filter_gettext( $translation, $source, $domain ) {
         if ( 'mero-transport-calculator' !== $domain || ! is_string( $source ) ) { return $translation; }
-        $language = self::resolve();
+        $locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+        $language = self::normalize( $locale );
+        if ( ! in_array( $language, self::LANGUAGES, true ) ) { $language = self::resolve(); }
         $translated = self::translate( $source, $language );
         return $translated !== $source ? $translated : $translation;
     }

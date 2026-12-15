@@ -17,6 +17,8 @@ final class Mero_TC_Core {
         add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
         add_action( 'wp_ajax_mero_tc_quote', array( $this, 'ajax_quote' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_quote', array( $this, 'ajax_quote' ) );
+        add_action( 'wp_ajax_mero_tc_route', array( $this, 'ajax_route' ) );
+        add_action( 'wp_ajax_nopriv_mero_tc_route', array( $this, 'ajax_route' ) );
         add_action( 'wp_ajax_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
         $requests = new Mero_TC_Requests();
@@ -45,6 +47,9 @@ final class Mero_TC_Core {
             'company_logo_id' => 0,
             'proforma_prefix' => 'PRO',
             'proforma_validity_days' => 14,
+            'google_maps_browser_key' => '',
+            'google_routes_server_key' => '',
+            'google_maps_enabled' => 0,
             'pricing_rules' => wp_json_encode( Mero_TC_Pricing_Engine::defaults(), JSON_PRETTY_PRINT ),
             'addons' => implode( "\n", array( 'packing|' . __( 'Full packing', 'mero-transport-calculator' ) . '|80', 'unpacking|' . __( 'Unpacking', 'mero-transport-calculator' ) . '|45', 'storage|' . __( 'One month storage', 'mero-transport-calculator' ) . '|90', 'piano|' . __( 'Piano / specialty item', 'mero-transport-calculator' ) . '|120', 'disassembly|' . __( 'Furniture disassembly', 'mero-transport-calculator' ) . '|35' ) ),
         );
@@ -216,6 +221,15 @@ final class Mero_TC_Core {
                 </section>
 
                 <section class="mero-tc-admin__section">
+                    <h2><?php esc_html_e( 'Google Maps and route distance', 'mero-transport-calculator' ); ?></h2>
+                    <table class="form-table" role="presentation">
+                        <tr><th><?php esc_html_e( 'Enable Google Maps', 'mero-transport-calculator' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[google_maps_enabled]" value="1" <?php checked( ! empty( $s['google_maps_enabled'] ) ); ?>> <?php esc_html_e( 'Use map selection and Google road routes in the calculator', 'mero-transport-calculator' ); ?></label></td></tr>
+                        <tr><th><label for="mero-tc-maps-browser-key"><?php esc_html_e( 'Maps JavaScript / Places browser key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-maps-browser-key" name="<?php echo esc_attr( self::OPTION ); ?>[google_maps_browser_key]" value="<?php echo esc_attr( $s['google_maps_browser_key'] ); ?>"><p class="description"><?php esc_html_e( 'Restrict this key by HTTP referrer to your website. Enable Maps JavaScript API and Places API.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><label for="mero-tc-routes-server-key"><?php esc_html_e( 'Routes API server key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-routes-server-key" name="<?php echo esc_attr( self::OPTION ); ?>[google_routes_server_key]" value="<?php echo esc_attr( $s['google_routes_server_key'] ); ?>"><p class="description"><?php esc_html_e( 'Keep this key server-side. Restrict it by server IP where possible and enable Routes API only.', 'mero-transport-calculator' ); ?></p></td></tr>
+                    </table>
+                    <p class="description"><?php esc_html_e( 'Google Maps Platform billing must be enabled. Route distance is requested and verified on the server; manual distance remains available.', 'mero-transport-calculator' ); ?></p>
+                </section>
+                <section class="mero-tc-admin__section">
                     <h2><?php esc_html_e( 'Email and PDF documents', 'mero-transport-calculator' ); ?></h2>
                     <?php if ( ! Mero_TC_Documents::is_pdf_available() ) : ?><div class="notice notice-warning inline"><p><?php esc_html_e( 'PDF support is not loaded. Install the Composer dependencies (composer install --no-dev) to enable PDF attachments and downloads.', 'mero-transport-calculator' ); ?></p></div><?php endif; ?>
                     <table class="form-table" role="presentation">
@@ -282,6 +296,7 @@ final class Mero_TC_Core {
         wp_localize_script( 'mero-tc-front', 'MeroTC', array(
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce' => wp_create_nonce( 'mero_tc_quote' ),
+            'maps' => array( 'enabled' => ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ), 'browserKey' => $this->settings()['google_maps_browser_key'] ),
             'currency' => $this->settings()['currency_symbol'],
             'position' => $this->settings()['currency_position'],
             'strings' => array( 'calculating' => __( 'Calculating…', 'mero-transport-calculator' ), 'error' => __( 'Unable to calculate this estimate. Please try again.', 'mero-transport-calculator' ), 'requestError' => __( 'Unable to send your request. Please try again.', 'mero-transport-calculator' ), 'sending' => __( 'Sending request…', 'mero-transport-calculator' ) ),
@@ -305,8 +320,10 @@ final class Mero_TC_Core {
                 <form class="mero-tc__form"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>">
                     <label><?php esc_html_e( 'Move type', 'mero-transport-calculator' ); ?><select name="move_type"><option value="residential"><?php esc_html_e( 'Residential', 'mero-transport-calculator' ); ?></option><option value="commercial"><?php esc_html_e( 'Commercial', 'mero-transport-calculator' ); ?></option><option value="long_distance"><?php esc_html_e( 'Long distance', 'mero-transport-calculator' ); ?></option><option value="packing_only"><?php esc_html_e( 'Packing only', 'mero-transport-calculator' ); ?></option><option value="storage"><?php esc_html_e( 'Storage', 'mero-transport-calculator' ); ?></option><option value="specialty"><?php esc_html_e( 'Specialty', 'mero-transport-calculator' ); ?></option></select></label>
                     <label><?php esc_html_e( 'Home / space size', 'mero-transport-calculator' ); ?><select name="space_size"><?php foreach ( $size_labels as $size_key => $size_label ) : $recommended = isset( $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] ) ? $pricing_rules['space_sizes'][ $size_key ]['recommended_movers'] : 2; ?><option value="<?php echo esc_attr( $size_key ); ?>" data-recommended-movers="<?php echo esc_attr( $recommended ); ?>"><?php echo esc_html( $size_label ); ?></option><?php endforeach; ?></select></label>
-                    <label><?php esc_html_e( 'Distance (km)', 'mero-transport-calculator' ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
-                    <div class="mero-tc__range"><input type="range" min="1" max="500" value="25" aria-label="<?php esc_attr_e( 'Distance in kilometres', 'mero-transport-calculator' ); ?>" data-distance-range></div>
+                    <fieldset class="mero-tc__distance-mode"><legend><?php esc_html_e( 'Distance input', 'mero-transport-calculator' ); ?></legend><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="map" checked> <?php esc_html_e( 'Choose route on map', 'mero-transport-calculator' ); ?></label><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="manual"> <?php esc_html_e( 'Enter distance manually', 'mero-transport-calculator' ); ?></label></fieldset>
+                    <div class="mero-tc__map-panel" data-mero-map-panel><div class="mero-tc__map" data-mero-map role="region" aria-label="<?php esc_attr_e( 'Select moving route on Google Map', 'mero-transport-calculator' ); ?>"></div><button type="button" class="mero-tc__route-button" data-mero-route><?php esc_html_e( 'Calculate road distance', 'mero-transport-calculator' ); ?></button><p class="mero-tc__map-help" data-mero-map-status aria-live="polite"><?php esc_html_e( 'Enter both addresses, select suggestions, then calculate the route.', 'mero-transport-calculator' ); ?></p></div>
+                    <label class="mero-tc__manual-distance" data-mero-manual-distance hidden><?php esc_html_e( 'Distance (km)', 'mero-transport-calculator' ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
+                    <div class="mero-tc__range" data-mero-manual-range hidden><input type="range" min="1" max="500" value="25" aria-label="<?php esc_attr_e( 'Distance in kilometres', 'mero-transport-calculator' ); ?>" data-distance-range></div>
                     <div class="mero-tc__two"><label><?php esc_html_e( 'Flights at pickup', 'mero-transport-calculator' ); ?><input type="number" name="stairs_from" min="0" max="100" value="0"></label><label><?php esc_html_e( 'Flights at drop-off', 'mero-transport-calculator' ); ?><input type="number" name="stairs_to" min="0" max="100" value="0"></label></div>
                     <div class="mero-tc__two"><label><?php esc_html_e( 'Moving from', 'mero-transport-calculator' ); ?><input type="text" name="from_address" maxlength="180"></label><label><?php esc_html_e( 'Moving to', 'mero-transport-calculator' ); ?><input type="text" name="to_address" maxlength="180"></label></div>
                     <fieldset><legend><?php esc_html_e( 'Additional services', 'mero-transport-calculator' ); ?></legend><?php foreach ( $addons as $addon ) : ?><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="<?php echo esc_attr( $addon['key'] ); ?>"><span><?php echo esc_html( $addon['label'] ); ?></span><small><?php echo esc_html( $this->money( $addon['price'], $s ) ); ?></small></label><?php endforeach; ?></fieldset>
@@ -384,6 +401,11 @@ final class Mero_TC_Core {
         }
 
         $input = wp_unslash( $_POST );
+        if ( isset( $input['distance_mode'] ) && 'map' === $input['distance_mode'] ) {
+            $route = Mero_TC_Maps::get_route( $input['from_address'] ?? '', $input['to_address'] ?? '', $this->settings() );
+            if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => $route->get_error_message() ), 422 ); }
+            $input['distance'] = $route['distance_km'];
+        }
         $calculation = Mero_TC_Pricing_Engine::calculate( $settings, $input );
         $customer = array(
             'first_name' => $first_name,
@@ -435,6 +457,22 @@ final class Mero_TC_Core {
         ) );
     }
 
+    public function ajax_route() {
+        check_ajax_referer( 'mero_tc_quote', 'nonce' );
+        $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
+        $token = isset( $_POST['profile_token'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_token'] ) ) : '';
+        if ( '' === $token || ! hash_equals( $this->profile_token( $profile_id ), $token ) ) {
+            wp_send_json_error( array( 'message' => __( 'Invalid calculator profile token.', 'mero-transport-calculator' ) ), 403 );
+        }
+        $route = Mero_TC_Maps::get_route(
+            isset( $_POST['from_address'] ) ? sanitize_text_field( wp_unslash( $_POST['from_address'] ) ) : '',
+            isset( $_POST['to_address'] ) ? sanitize_text_field( wp_unslash( $_POST['to_address'] ) ) : '',
+            $this->settings()
+        );
+        if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => $route->get_error_message() ), 422 ); }
+        wp_send_json_success( $route );
+    }
+
     public function ajax_quote() {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
         $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
@@ -445,6 +483,11 @@ final class Mero_TC_Core {
         $s = $this->settings( $profile_id );
         if ( null === $s ) { wp_send_json_error( array( 'message' => 'Invalid calculator profile.' ), 400 ); }
         $input = wp_unslash( $_POST );
+        if ( isset( $input['distance_mode'] ) && 'map' === $input['distance_mode'] ) {
+            $route = Mero_TC_Maps::get_route( $input['from_address'] ?? '', $input['to_address'] ?? '', $this->settings() );
+            if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => $route->get_error_message() ), 422 ); }
+            $input['distance'] = $route['distance_km'];
+        }
         $calculation = Mero_TC_Pricing_Engine::calculate( $s, $input );
         wp_send_json_success( array(
             'base' => $this->money( $calculation['base_raw'], $s ),

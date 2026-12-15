@@ -54,6 +54,8 @@ final class Mero_TC_Locale {
     public static function translate_custom( $source, $language, $name = 'Custom calculator label' ) {
         $source = (string) $source;
         if ( '' === $source || 'en' === $language ) { return $source; }
+        $translated = self::translate( $source, $language );
+        if ( $translated !== $source ) { return $translated; }
         if ( has_filter( 'wpml_translate_single_string' ) ) {
             do_action( 'wpml_register_single_string', 'Mero Transport Calculator', $name . ': ' . $source, $source );
             $translated = apply_filters( 'wpml_translate_single_string', $source, 'Mero Transport Calculator', $name . ': ' . $source );
@@ -134,6 +136,11 @@ final class Mero_TC_Locale {
                 'Sending request…' => 'در حال ارسال درخواست…',
                 'Calculating road route…' => 'در حال محاسبه مسیر جاده‌ای…',
                 'Unable to calculate route. Please check both addresses and try again.' => 'محاسبه مسیر انجام نشد. لطفاً هر دو آدرس را بررسی و دوباره تلاش کنید.',
+                'Full packing' => 'بسته‌بندی کامل',
+                'Unpacking' => 'بازکردن بسته‌بندی',
+                'One month storage' => 'یک ماه انبارداری',
+                'Piano / specialty item' => 'پیانو / وسیله خاص',
+                'Furniture disassembly' => 'بازکردن قطعات مبلمان',
                 'The selected calculator profile is unavailable.' => 'پروفایل انتخاب‌شده ماشین‌حساب در دسترس نیست.',
                 'Invalid calculator profile token.' => 'شناسه امنیتی پروفایل ماشین‌حساب معتبر نیست.',
                 'Invalid calculator profile.' => 'پروفایل ماشین‌حساب معتبر نیست.',
@@ -209,6 +216,11 @@ final class Mero_TC_Locale {
                 'Sending request…' => 'Anfrage wird gesendet …',
                 'Calculating road route…' => 'Fahrstrecke wird berechnet …',
                 'Unable to calculate route. Please check both addresses and try again.' => 'Die Route konnte nicht berechnet werden. Bitte überprüfen Sie beide Adressen und versuchen Sie es erneut.',
+                'Full packing' => 'Kompletter Verpackungsservice',
+                'Unpacking' => 'Auspackservice',
+                'One month storage' => 'Einlagerung für einen Monat',
+                'Piano / specialty item' => 'Klavier / Spezialgegenstand',
+                'Furniture disassembly' => 'Möbelmontage und -demontage',
                 'The selected calculator profile is unavailable.' => 'Das ausgewählte Rechnerprofil ist nicht verfügbar.',
                 'Invalid calculator profile token.' => 'Das Sicherheitstoken des Rechnerprofils ist ungültig.',
                 'Invalid calculator profile.' => 'Das Rechnerprofil ist ungültig.',

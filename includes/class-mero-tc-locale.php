@@ -73,6 +73,32 @@ final class Mero_TC_Locale {
         return $source;
     }
 
+    public static function switch_language( $language ) {
+        $state = array(
+            'wpml_language' => apply_filters( 'wpml_current_language', null ),
+            'locale_switched' => false,
+        );
+        $locales = array( 'en' => 'en_US', 'de' => 'de_DE', 'fa' => 'fa_IR' );
+        $language = self::resolve( $language );
+        if ( isset( $locales[ $language ] ) && function_exists( 'switch_to_locale' ) ) {
+            $state['locale_switched'] = switch_to_locale( $locales[ $language ] );
+        }
+        if ( has_action( 'wpml_switch_language' ) ) {
+            do_action( 'wpml_switch_language', $language );
+        }
+        return $state;
+    }
+
+    public static function restore_language( $state ) {
+        if ( ! is_array( $state ) ) { return; }
+        if ( has_action( 'wpml_switch_language' ) && ! empty( $state['wpml_language'] ) ) {
+            do_action( 'wpml_switch_language', $state['wpml_language'] );
+        }
+        if ( ! empty( $state['locale_switched'] ) && function_exists( 'restore_previous_locale' ) ) {
+            restore_previous_locale();
+        }
+    }
+
     public static function js_strings( $language ) {
         $keys = array(
             'calculating' => 'Calculating…',

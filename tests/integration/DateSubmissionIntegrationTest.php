@@ -82,14 +82,21 @@ class Mero_TC_Date_Submission_Integration_Test extends WP_Ajax_UnitTestCase {
         $this->assertSame( 0, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $this->table ) );
     }
 
-    public function test_submit_endpoint_rejects_impossible_and_past_dates_without_saving() {
+    public function test_submit_endpoint_rejects_impossible_date_without_saving() {
         global $wpdb;
-        foreach ( array( '2027-02-30', '2000-01-01' ) as $invalid_date ) {
-            $_POST = $this->request_payload( $invalid_date );
-            $response = $this->submit_ajax();
-            $this->assertIsArray( $response );
-            $this->assertFalse( $response['success'] );
-        }
+        $_POST = $this->request_payload( '2027-02-30' );
+        $response = $this->submit_ajax();
+        $this->assertIsArray( $response );
+        $this->assertFalse( $response['success'] );
+        $this->assertSame( 0, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $this->table ) );
+    }
+
+    public function test_submit_endpoint_rejects_past_date_without_saving() {
+        global $wpdb;
+        $_POST = $this->request_payload( '2000-01-01' );
+        $response = $this->submit_ajax();
+        $this->assertIsArray( $response );
+        $this->assertFalse( $response['success'] );
         $this->assertSame( 0, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . $this->table ) );
     }
 

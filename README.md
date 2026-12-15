@@ -153,3 +153,33 @@ unpacking|بازکردن بسته‌بندی|45
 
 مجوز GPL-2.0-or-later؛ جزئیات در [LICENSE](LICENSE).  
 توسعه‌دهنده: نیما مسعودی — [nimawebonline.ir](https://nimawebonline.ir/)
+
+## Advanced pricing rules
+
+Each default pricing setup and named profile has an **Advanced pricing rules (JSON)** field. The JSON is validated and normalized on save; only server-stored values are used to calculate estimates. Supported properties:
+
+- `move_types`: multiplier and fixed fee for each built-in move type.
+- `space_sizes`: fixed fee and recommended mover count for each built-in size key (350, 600, 900, 1400, 2000).
+- `long_distance`: distance threshold in km and the long-distance rate per km. When the entered distance exceeds the threshold, that rate applies to the full distance.
+- `early_booking`: optional fixed or percentage discount when the selected move date is at least the configured number of weeks away.
+- `tax_enabled`: enable or disable the profile's configured tax percentage.
+
+Example structure:
+
+```json
+{
+  "move_types": {
+    "residential": { "multiplier": 1, "fixed_fee": 0 },
+    "commercial": { "multiplier": 1.15, "fixed_fee": 0 }
+  },
+  "space_sizes": {
+    "350": { "recommended_movers": 2, "fixed_fee": 0 },
+    "900": { "recommended_movers": 3, "fixed_fee": 25 }
+  },
+  "long_distance": { "threshold_km": 100, "rate_per_km": 2.4 },
+  "early_booking": { "enabled": true, "minimum_weeks": 3, "type": "percent", "value": 5 },
+  "tax_enabled": true
+}
+```
+
+The built-in move-type and size option keys are not yet editable in this iteration. Recommended mover counts update the mover field when a visitor changes the space size.

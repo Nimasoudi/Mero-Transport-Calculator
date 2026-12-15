@@ -495,6 +495,13 @@ final class Mero_TC_Core {
             $input['distance'] = $route['distance_km'];
         }
         $calculation = Mero_TC_Pricing_Engine::calculate( $settings, $input );
+        $saved_rules = Mero_TC_Pricing_Engine::sanitize( $settings['pricing_rules'] );
+        $active_move_types = Mero_TC_Pricing_Engine::ordered_options( $saved_rules['move_types'] );
+        $active_space_sizes = Mero_TC_Pricing_Engine::ordered_options( $saved_rules['space_sizes'] );
+        $selected_move_type = isset( $input['move_type'] ) ? sanitize_key( $input['move_type'] ) : '';
+        $selected_space_size = isset( $input['space_size'] ) ? (string) absint( $input['space_size'] ) : '';
+        if ( ! isset( $active_move_types[ $selected_move_type ] ) ) { $selected_move_type = (string) array_key_first( $active_move_types ); }
+        if ( ! isset( $active_space_sizes[ $selected_space_size ] ) ) { $selected_space_size = (string) array_key_first( $active_space_sizes ); }
         $customer = array(
             'first_name' => $first_name,
             'last_name' => $last_name,
@@ -506,8 +513,8 @@ final class Mero_TC_Core {
         $selected_addons = isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array();
         $selected_addons = array_values( array_intersect( $selected_addons, $allowed_addons ) );
         $request_data = array(
-            'move_type' => isset( $input['move_type'] ) ? sanitize_key( $input['move_type'] ) : 'residential',
-            'space_size' => isset( $input['space_size'] ) ? absint( $input['space_size'] ) : 350,
+            'move_type' => $selected_move_type,
+            'space_size' => absint( $selected_space_size ),
             'distance_km' => isset( $input['distance'] ) ? min( 5000, max( 0, (float) $input['distance'] ) ) : 0,
             'stairs_from' => isset( $input['stairs_from'] ) ? min( 100, absint( $input['stairs_from'] ) ) : 0,
             'stairs_to' => isset( $input['stairs_to'] ) ? min( 100, absint( $input['stairs_to'] ) ) : 0,

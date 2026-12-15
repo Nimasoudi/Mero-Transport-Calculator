@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const dates = require('../../assets/js/jalali-date.js');
 
 test('converts Nowruz 1403 to Gregorian ISO date', () => {
+    assert.equal(dates.toGregorian(1403, 1, 1), '2024-03-20');
     assert.equal(dates.parse('۱۴۰۳/۰۱/۰۱', 'fa'), '2024-03-20');
 });
 test('converts Gregorian date to Jalali display parts', () => {

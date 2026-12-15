@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+
+## 0.4.0 — Google Maps routing
+- Add optional Google Maps JavaScript map with click-to-select pickup and destination points.
+- Add Places autocomplete for both address fields.
+- Add server-side Google Routes API driving-distance calculation and revalidation during quote updates and request submission.
+- Keep a manual kilometre slider as an alternative, hidden by default when Google Maps is configured.
+- Store browser and server API keys separately; the Routes key is never exposed to front-end scripts.
+- Add short-lived route caching and per-IP request throttling to limit unnecessary API usage.
+- Add admin controls and setup guidance for enabling Google Maps and configuring restricted API keys.
 - Add customer/admin email notifications with attached estimate PDF.
 - Add customer opt-in for a non-tax pro forma PDF; no pro forma is generated unless explicitly requested.
 - Add company identity/logo, admin recipient, notification toggles, pro forma numbering prefix and validity settings.

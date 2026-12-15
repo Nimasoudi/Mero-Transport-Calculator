@@ -36,6 +36,31 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 4. Configure rates under **Transport Calculator**.
 5. In Elementor, search for **Mero Transport Calculator** and add the widget to a page. Or use the shortcode.
 
+### Independent calculator profiles
+
+The global settings remain the **Default settings** profile for backward compatibility. To add named profiles, open **Transport Calculator** in WordPress and enter a JSON array in **Additional calculator profiles**. Each profile has an ID, a display name and its own pricing settings:
+
+```json
+[
+  {
+    "id": "hamburg-standard",
+    "name": "Hamburg Standard",
+    "settings": {
+      "currency_symbol": "€",
+      "currency_position": "right",
+      "base_fee": 140,
+      "rate_per_km": 2.1,
+      "stair_fee": 14,
+      "mover_fee": 38,
+      "tax_percent": 0,
+      "addons": "packing|Full packing|95\\nunpacking|Unpacking|55"
+    }
+  }
+]
+```
+
+Select the saved profile in the Elementor widget's **Pricing profile** control. Shortcodes can select the same profile with `[mero_transport_calculator profile_id="hamburg-standard"]`. The server resolves the ID against saved profiles and rejects unknown IDs; browser-submitted prices or profile settings are never accepted. Existing pages that omit `profile_id` continue using the original global settings.
+
 ### Add-on format
 Enter one add-on per line using `key|Label|Price`:
 
@@ -53,7 +78,7 @@ This is an early MVP, not the complete feature set originally planned. The follo
 - Request management, customer records and email notifications
 - Proforma invoice generation and PDF attachments
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
-- Independent pricing profiles per widget instance
+- Independent pricing profiles per widget instance (initial implementation: configure named profiles in the admin JSON editor and select one per Elementor widget or shortcode)
 - Comprehensive Elementor style controls for every component and state
 - GDPR consent workflow and configurable data-retention controls
 

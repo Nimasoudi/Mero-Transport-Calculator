@@ -300,17 +300,6 @@ final class Mero_TC_Core {
         if ( null === $s ) { wp_send_json_error( array( 'message' => 'Invalid calculator profile.' ), 400 ); }
         $input = wp_unslash( $_POST );
         $calculation = Mero_TC_Pricing_Engine::calculate( $s, $input );
-        $stairs = ( isset( $_POST['stairs_from'] ) ? min( 100, max( 0, absint( $_POST['stairs_from'] ) ) ) : 0 ) + ( isset( $_POST['stairs_to'] ) ? min( 100, max( 0, absint( $_POST['stairs_to'] ) ) ) : 0 );
-        $movers = isset( $_POST['movers'] ) ? min( 20, max( 1, absint( $_POST['movers'] ) ) ) : 2;
-        $base = (float) $s['base_fee'];
-        $extra = ( $distance * (float) $s['rate_per_km'] ) + ( $stairs * (float) $s['stair_fee'] ) + ( $movers * (float) $s['mover_fee'] );
-        $selected = isset( $_POST['addons'] ) && is_array( $_POST['addons'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['addons'] ) ) : array();
-        foreach ( $this->get_addons( $s ) as $addon ) {
-            if ( in_array( $addon['key'], $selected, true ) ) { $extra += $addon['price']; }
-        }
-        $subtotal = $base + $extra;
-        $tax = $subtotal * ( (float) $s['tax_percent'] / 100 );
-        $total = $subtotal + $tax;
         wp_send_json_success( array(
             'base' => $this->money( $calculation['base_raw'], $s ),
             'extra' => $this->money( $calculation['extra_raw'], $s ),

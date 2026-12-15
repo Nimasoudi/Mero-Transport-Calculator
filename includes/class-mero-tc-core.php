@@ -303,6 +303,15 @@ final class Mero_TC_Core {
         return 'left' === $settings['currency_position'] ? $settings['currency_symbol'] . $formatted : $formatted . ' ' . $settings['currency_symbol'];
     }
 
+    private function limit_text( $value, $length ) {
+        $value = (string) $value;
+        $length = absint( $length );
+        if ( function_exists( 'mb_substr' ) ) {
+            return mb_substr( $value, 0, $length, 'UTF-8' );
+        }
+        return preg_replace( '/^(.{0,' . $length . '}).*$/us', '$1', $value );
+    }
+
     public function ajax_submit_request() {
         check_ajax_referer( 'mero_tc_quote', 'nonce' );
         $profile_id = isset( $_POST['profile_id'] ) ? sanitize_key( wp_unslash( $_POST['profile_id'] ) ) : 'default';
@@ -313,11 +322,11 @@ final class Mero_TC_Core {
         $settings = $this->settings( $profile_id );
         if ( null === $settings ) { wp_send_json_error( array( 'message' => __( 'Invalid calculator profile.', 'mero-transport-calculator' ) ), 400 ); }
 
-        $first_name = isset( $_POST['first_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['first_name'] ) ), 0, 100 ) : '';
-        $last_name = isset( $_POST['last_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['last_name'] ) ), 0, 100 ) : '';
-        $email = isset( $_POST['customer_email'] ) ? substr( sanitize_email( wp_unslash( $_POST['customer_email'] ) ), 0, 190 ) : '';
-        $phone = isset( $_POST['customer_phone'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['customer_phone'] ) ), 0, 60 ) : '';
-        $move_date = isset( $_POST['move_date'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['move_date'] ) ), 0, 10 ) : '';
+        $first_name = isset( $_POST['first_name'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['first_name'] ) ), 100 ) : '';
+        $last_name = isset( $_POST['last_name'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['last_name'] ) ), 100 ) : '';
+        $email = isset( $_POST['customer_email'] ) ? $this->limit_text( sanitize_email( wp_unslash( $_POST['customer_email'] ) ), 190 ) : '';
+        $phone = isset( $_POST['customer_phone'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['customer_phone'] ) ), 60 ) : '';
+        $move_date = isset( $_POST['move_date'] ) ? $this->limit_text( sanitize_text_field( wp_unslash( $_POST['move_date'] ) ), 10 ) : '';
         if ( '' === $first_name || '' === $last_name || ! is_email( $email ) || '' === $phone || empty( $_POST['consent'] ) ) {
             wp_send_json_error( array( 'message' => __( 'Please complete your name, valid email, phone number and processing consent.', 'mero-transport-calculator' ) ), 400 );
         }
@@ -350,10 +359,10 @@ final class Mero_TC_Core {
             'stairs_from' => isset( $input['stairs_from'] ) ? min( 100, absint( $input['stairs_from'] ) ) : 0,
             'stairs_to' => isset( $input['stairs_to'] ) ? min( 100, absint( $input['stairs_to'] ) ) : 0,
             'movers' => isset( $input['movers'] ) ? min( 20, max( 1, absint( $input['movers'] ) ) ) : 2,
-            'from_address' => isset( $input['from_address'] ) ? substr( sanitize_text_field( $input['from_address'] ), 0, 180 ) : '',
-            'to_address' => isset( $input['to_address'] ) ? substr( sanitize_text_field( $input['to_address'] ), 0, 180 ) : '',
+            'from_address' => isset( $input['from_address'] ) ? $this->limit_text( sanitize_text_field( $input['from_address'] ), 180 ) : '',
+            'to_address' => isset( $input['to_address'] ) ? $this->limit_text( sanitize_text_field( $input['to_address'] ), 180 ) : '',
             'addons' => $selected_addons,
-            'message' => isset( $input['message'] ) ? substr( sanitize_textarea_field( $input['message'] ), 0, 500 ) : '',
+            'message' => isset( $input['message'] ) ? $this->limit_text( sanitize_textarea_field( $input['message'] ), 500 ) : '',
         );
         $quote = array(
             'base' => $calculation['base_raw'],

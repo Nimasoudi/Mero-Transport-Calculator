@@ -17,7 +17,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         $this->add_control( 'intro_title', array(
             'label' => esc_html__( 'Heading', 'mero-transport-calculator' ),
             'type' => \Elementor\Controls_Manager::TEXT,
-            'default' => esc_html__( 'Calculate your transport cost', 'mero-transport-calculator' ),
+            'default' => 'Calculate your transport cost',
         ) );
         $this->add_control( 'language', array(
             'label' => Mero_TC_Locale::translate( 'Calculator language', $admin_language ),

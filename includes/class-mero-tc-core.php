@@ -111,6 +111,12 @@ final class Mero_TC_Core {
         wp_localize_script( 'mero-tc-admin', 'MeroTCAdmin', array(
             'maxProfiles' => 30,
             'confirmRemove' => __( 'Remove this pricing profile?', 'mero-transport-calculator' ),
+            'addonLabels' => array(
+                'key' => __( 'Key', 'mero-transport-calculator' ),
+                'label' => __( 'Label', 'mero-transport-calculator' ),
+                'price' => __( 'Price', 'mero-transport-calculator' ),
+                'remove' => __( 'Remove', 'mero-transport-calculator' ),
+            ),
         ) );
     }
 

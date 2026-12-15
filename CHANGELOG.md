@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Add a visual admin editor to create, edit and remove up to 30 named pricing profiles without editing JSON.
+- Add per-profile fields for currency, currency position, base fee, kilometre rate, stair fee, mover fee, tax and repeatable add-on service rows.
+- Preserve the previous JSON profile payload as a backward-compatible settings migration input.
 - Add named pricing profiles that can be assigned per Elementor widget or shortcode; legacy global settings remain the default.
 - Validate profile IDs and resolve all profile pricing from saved server-side settings during quote requests.
 

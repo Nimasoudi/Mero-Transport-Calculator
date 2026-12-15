@@ -13,7 +13,8 @@ This document audits the **actual source code in version 0.1.0**. It distinguish
 | Form | Single-page responsive form | فرم تک‌صفحه‌ای واکنش‌گرا |
 | Quote calculation | AJAX request protected by a WordPress nonce; total recalculated in PHP from saved settings | محاسبه AJAX با nonce وردپرس و محاسبه مجدد مبلغ در PHP بر اساس تنظیمات ذخیره‌شده |
 | Pricing inputs | Base fee, distance in km, pickup/drop-off stair counts, mover count, selected add-ons, tax percentage | هزینه پایه، مسافت کیلومتری، طبقات مبدأ و مقصد، تعداد نیرو، خدمات جانبی انتخاب‌شده و درصد مالیات |
-| Admin pricing | One global currency symbol/position, base fee, per-km rate, stair fee, mover fee, tax and editable add-on lines | نماد و محل نمایش یک ارز سراسری، هزینه پایه، نرخ هر کیلومتر، هزینه طبقات، نیروی انسانی، مالیات و فهرست خدمات جانبی قابل ویرایش |
+| Admin pricing | Default pricing plus up to 30 named visual pricing profiles; each profile has its own currency, base fee, per-km rate, stair fee, mover fee, tax and add-ons | تعرفه پیش‌فرض به‌همراه حداکثر ۳۰ پروفایل گرافیکی مستقل؛ هر پروفایل ارز، هزینه پایه، نرخ کیلومتر، طبقات، نیروی انسانی، مالیات و خدمات جانبی مستقل دارد |
+| Elementor profile assignment | Select a saved pricing profile for each widget; shortcodes accept `profile_id` | انتخاب پروفایل ذخیره‌شده برای هر ویجت؛ شورت‌کد نیز از `profile_id` پشتیبانی می‌کند |
 | Estimate display | Currency-formatted breakdown and non-binding estimate disclaimer | نمایش ریزمبالغ با نماد ارز و توضیح غیرقطعی بودن برآورد |
 | Localization | English source strings and a Persian (Iran) gettext catalog; RTL direction follows WordPress locale | رشته‌های مبنا به انگلیسی و فایل ترجمه فارسی ایران؛ جهت RTL از locale وردپرس پیروی می‌کند |
 | Repository | Bilingual README, WordPress readme, license, changelog, roadmap, contribution/security docs, issue templates and PHP/JS syntax workflows | مستندات دوزبانه، فایل readme وردپرس، مجوز، تغییرات، نقشه راه، راهنمای مشارکت و امنیت، قالب issue و گردش‌کار بررسی نحوی PHP/JS |
@@ -27,7 +28,7 @@ This document audits the **actual source code in version 0.1.0**. It distinguish
 - **Message / توضیحات:** text area only. It is not submitted to a request record or email.
 - **Submit button / دکمه فرم:** “Update estimate” only recalculates the quote; it does not submit a customer request.
 
-## Not implemented in 0.1.0 / در نسخه 0.1.0 پیاده‌سازی نشده
+## Not implemented yet / هنوز پیاده‌سازی نشده
 
 - Map provider integration, address autocomplete, map point selection or road-route distance.
 - Jalali date picker and locale-specific date formatting.

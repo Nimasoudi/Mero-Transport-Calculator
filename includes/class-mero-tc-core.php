@@ -316,7 +316,7 @@ final class Mero_TC_Core {
     }
 
     public function shortcode( $atts = array() ) {
-        $atts = shortcode_atts( array( 'heading' => __( 'Calculate your transport cost', 'mero-transport-calculator' ), 'profile_id' => 'default', 'language' => 'auto' ), $atts, 'mero_transport_calculator' );
+        $atts = shortcode_atts( array( 'heading' => 'Calculate your transport cost', 'profile_id' => 'default', 'language' => 'auto' ), $atts, 'mero_transport_calculator' );
         $language = Mero_TC_Locale::resolve( $atts['language'] );
         $direction = Mero_TC_Locale::direction( $language );
         $html_locale = Mero_TC_Locale::html_locale( $language );

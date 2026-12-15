@@ -20,7 +20,7 @@
                     var el = root.querySelector('[data-mero-' + key + ']');
                     if (el) el.textContent = d.total;
                 });
-                [['base', d.base], ['extra', d.extra], ['tax', d.tax]].forEach(function (pair) {
+                [['base', d.base], ['extra', d.extra], ['discount', d.discount], ['tax', d.tax]].forEach(function (pair) {
                     var el = root.querySelector('[data-mero-' + pair[0] + ']');
                     if (el) el.textContent = pair[1];
                 });

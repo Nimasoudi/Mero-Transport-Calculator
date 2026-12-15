@@ -71,6 +71,8 @@ final class Mero_TC_Documents {
         $quote = json_decode( $row->quote_data, true );
         if ( ! is_array( $request ) || ! is_array( $quote ) ) { return new WP_Error( 'mero_tc_document_data', __( 'The saved request data is incomplete.', 'mero-transport-calculator' ) ); }
 
+        $language = isset( $request['language'] ) ? Mero_TC_Locale::resolve( $request['language'] ) : Mero_TC_Locale::resolve();
+        $language_state = Mero_TC_Locale::switch_language( $language );
         $company = self::company_settings();
         $profile = self::settings( $row->profile_id );
         $is_proforma = 'proforma' === $kind;
@@ -83,7 +85,7 @@ final class Mero_TC_Documents {
         $valid_until = wp_date( get_option( 'date_format' ), strtotime( $row->created_at . ' +' . $valid_days . ' days' ) );
         $title = $is_proforma ? __( 'Pro forma estimate', 'mero-transport-calculator' ) : __( 'Transport estimate', 'mero-transport-calculator' );
         $logo = self::logo_data_uri( $company['company_logo_id'] );
-        $company_name = esc_html( $company['company_name'] );
+        $company_name = esc_html( Mero_TC_Locale::translate_custom( $company['company_name'], $language, 'Company name' ) );
         $customer_name = esc_html( $row->customer_first_name . ' ' . $row->customer_last_name );
         $lines = array(
             __( 'Base fee', 'mero-transport-calculator' ) => $quote['base'] ?? 0,
@@ -97,26 +99,30 @@ final class Mero_TC_Documents {
         foreach ( $lines as $label => $amount ) {
             $rows .= '<tr><td>' . esc_html( $label ) . '</td><td>' . esc_html( self::money( $amount, $quote ) ) . '</td></tr>';
         }
-        $move_type = ! empty( $request['move_type_label'] ) ? sanitize_text_field( $request['move_type_label'] ) : ( isset( $request['move_type'] ) ? ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ) ) ) : '' );
-        $space_size = ! empty( $request['space_size_label'] ) ? sanitize_text_field( $request['space_size_label'] ) : '';
+        $move_type_source = ! empty( $request['move_type_label'] ) ? sanitize_text_field( $request['move_type_label'] ) : ( isset( $request['move_type'] ) ? ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ) ) ) : '' );
+        $move_type = Mero_TC_Locale::translate_custom( $move_type_source, $language, 'Move type option' );
+        $space_size_source = ! empty( $request['space_size_label'] ) ? sanitize_text_field( $request['space_size_label'] ) : '';
+        $space_size = Mero_TC_Locale::translate_custom( $space_size_source, $language, 'Space size option' );
         $addons_html = '';
         if ( ! empty( $request['addons_detail'] ) && is_array( $request['addons_detail'] ) ) {
             $addons_html .= '<h3>' . esc_html__( 'Selected services', 'mero-transport-calculator' ) . '</h3><ul>';
             foreach ( $request['addons_detail'] as $addon ) {
                 if ( ! is_array( $addon ) ) { continue; }
-                $addons_html .= '<li>' . esc_html( $addon['label'] ?? '' ) . ' — ' . esc_html( self::money( $addon['price'] ?? 0, $quote ) ) . '</li>';
+                $addon_label = Mero_TC_Locale::translate_custom( $addon['label'] ?? '', $language, 'Add-on service' );
+                $addons_html .= '<li>' . esc_html( $addon_label ) . ' — ' . esc_html( self::money( $addon['price'] ?? 0, $quote ) ) . '</li>';
             }
             $addons_html .= '</ul>';
         }
         $logo_html = $logo ? '<img class="logo" src="' . esc_attr( $logo ) . '" alt="">' : '';
-        $company_details = array_filter( array( $company['company_address'], $company['company_email'], $company['company_phone'], $company['company_website'] ) );
+        $company_address = Mero_TC_Locale::translate_custom( $company['company_address'], $language, 'Company address' );
+        $company_details = array_filter( array( $company_address, $company['company_email'], $company['company_phone'], $company['company_website'] ) );
         $company_html = '';
         foreach ( $company_details as $detail ) { $company_html .= '<div>' . esc_html( $detail ) . '</div>'; }
         $proforma_notice = $is_proforma
             ? '<p class="notice">' . esc_html__( 'This is a non-tax pro forma estimate only. It is not a tax invoice, does not create a tax liability and is subject to final confirmation.', 'mero-transport-calculator' ) . '</p><p><strong>' . esc_html__( 'Pro forma number:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( $proforma_number ) . ' &nbsp; <strong>' . esc_html__( 'Valid until:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( $valid_until ) . '</p>'
             : '<p class="notice">' . esc_html__( 'This is a non-binding estimate, not a final offer. Final pricing is subject to review and confirmation.', 'mero-transport-calculator' ) . '</p>';
 
-        return '<!doctype html><html><head><meta charset="UTF-8"><style>
+        $document_html = '<!doctype html><html><head><meta charset="UTF-8"><style>
             @page{margin:28px}body{font-family:"DejaVu Sans",sans-serif;color:#20242a;font-size:10px;line-height:1.55}
             .top{border-bottom:2px solid #e11d48;padding-bottom:14px;margin-bottom:18px}.logo{max-width:130px;max-height:55px;display:block;margin-bottom:8px}
             h1{font-size:21px;margin:0 0 5px}.muted{color:#69717d}.grid{width:100%;margin:16px 0}.grid td{width:50%;vertical-align:top;padding:8px;background:#f7f8fa}
@@ -131,6 +137,8 @@ final class Mero_TC_Documents {
         <div class="total">' . esc_html__( 'Estimated total', 'mero-transport-calculator' ) . ': ' . esc_html( self::money( $quote['total'] ?? 0, $quote ) ) . '</div>
         <p><strong>' . esc_html__( 'Moving from:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( $request['from_address'] ?? '—' ) . '<br><strong>' . esc_html__( 'Moving to:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( $request['to_address'] ?? '—' ) . '<br><strong>' . esc_html__( 'Distance:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( (string) ( $request['distance_km'] ?? 0 ) ) . ' km<br><strong>' . esc_html__( 'Movers:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( (string) ( $request['movers'] ?? 0 ) ) . '</p>
         ' . $addons_html . $proforma_notice . '<div class="foot">' . esc_html__( 'Generated by Mero Transport Calculator.', 'mero-transport-calculator' ) . '</div></body></html>';
+        Mero_TC_Locale::restore_language( $language_state );
+        return $document_html;
     }
 
     public static function render_pdf( $request_id, $kind = 'estimate' ) {
@@ -177,6 +185,8 @@ final class Mero_TC_Documents {
         $quote = json_decode( $row->quote_data, true );
         if ( ! is_array( $request ) || ! is_array( $quote ) ) { return; }
         if ( empty( $settings['email_customer_enabled'] ) && empty( $settings['email_admin_enabled'] ) ) { return; }
+        $language = isset( $request['language'] ) ? Mero_TC_Locale::resolve( $request['language'] ) : Mero_TC_Locale::resolve();
+        $language_state = Mero_TC_Locale::switch_language( $language );
         $attachments = array();
         $estimate_file = self::temp_pdf( $request_id, 'estimate' );
         if ( ! is_wp_error( $estimate_file ) ) { $attachments[] = $estimate_file; }
@@ -200,8 +210,10 @@ final class Mero_TC_Documents {
             $breakdown_html .= '<tr><td style="padding:6px;border-bottom:1px solid #ddd">' . esc_html( $label ) . '</td><td style="padding:6px;border-bottom:1px solid #ddd;text-align:right">' . esc_html( self::money( $amount, $quote ) ) . '</td></tr>';
         }
         $breakdown_html .= '<tr><th style="padding:8px;text-align:left">' . esc_html__( 'Estimated total', 'mero-transport-calculator' ) . '</th><th style="padding:8px;text-align:right">' . esc_html( self::money( $quote['total'] ?? 0, $quote ) ) . '</th></tr></table>';
-        $move_type = ! empty( $request['move_type_label'] ) ? sanitize_text_field( $request['move_type_label'] ) : ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ?? '' ) ) );
-        $space_size = isset( $request['space_size_label'] ) ? sanitize_text_field( $request['space_size_label'] ) : '';
+        $move_type_source = ! empty( $request['move_type_label'] ) ? sanitize_text_field( $request['move_type_label'] ) : ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ?? '' ) ) );
+        $move_type = Mero_TC_Locale::translate_custom( $move_type_source, $language, 'Move type option' );
+        $space_size_source = isset( $request['space_size_label'] ) ? sanitize_text_field( $request['space_size_label'] ) : '';
+        $space_size = Mero_TC_Locale::translate_custom( $space_size_source, $language, 'Space size option' );
         $request_html = '<h3>' . esc_html__( 'Move details', 'mero-transport-calculator' ) . '</h3><p>'
             . esc_html__( 'Move type:', 'mero-transport-calculator' ) . ' ' . esc_html( $move_type ) . '<br>'
             . ( '' !== $space_size ? esc_html__( 'Space size:', 'mero-transport-calculator' ) . ' ' . esc_html( $space_size ) . '<br>' : '' )
@@ -214,6 +226,7 @@ final class Mero_TC_Documents {
             $request_html .= '<p><strong>' . esc_html__( 'Customer message:', 'mero-transport-calculator' ) . '</strong><br>' . nl2br( esc_html( $request['message'] ) ) . '</p>';
         }
         $company = self::company_settings();
+        $company_name = Mero_TC_Locale::translate_custom( $company['company_name'], $language, 'Company name' );
         $html = '<p>' . sprintf( esc_html__( 'Hello %s,', 'mero-transport-calculator' ), esc_html( $row->customer_first_name ) ) . '</p>'
             . '<p>' . esc_html__( 'We have received your transport estimate request. This is a non-binding estimate, subject to review and confirmation.', 'mero-transport-calculator' ) . '</p>'
             . '<p>' . esc_html__( 'Request reference:', 'mero-transport-calculator' ) . ' <strong>' . esc_html( $row->request_number ) . '</strong></p>'
@@ -222,7 +235,7 @@ final class Mero_TC_Documents {
         $reply_to = sanitize_email( $company['company_email'] );
         $headers = array( 'Content-Type: text/html; charset=UTF-8' );
         if ( is_email( $reply_to ) ) {
-            $headers[] = 'Reply-To: ' . sanitize_text_field( $company['company_name'] ) . ' <' . $reply_to . '>';
+            $headers[] = 'Reply-To: ' . sanitize_text_field( $company_name ) . ' <' . $reply_to . '>';
         }
 
         if ( ! empty( $settings['email_customer_enabled'] ) && is_email( $row->customer_email ) ) {
@@ -241,6 +254,7 @@ final class Mero_TC_Documents {
             }
         }
         foreach ( $attachments as $file ) { if ( is_string( $file ) && file_exists( $file ) ) { @unlink( $file ); } }
+        Mero_TC_Locale::restore_language( $language_state );
     }
 
     public static function download() {

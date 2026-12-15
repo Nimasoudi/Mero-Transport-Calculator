@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **0.2.0**
+- Version: **0.3.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -34,7 +34,7 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Non-binding estimate disclaimer
 
 ### Installation
-1. Download the repository as a ZIP (Code → Download ZIP).
+1. Download the installable ZIP from the **Build installable plugin ZIP** GitHub Actions artifact (the source-code ZIP does not include Composer dependencies).
 2. Extract it and upload the plugin directory to `wp-content/plugins/mero-transport-cost-calculator/`.
 3. Activate **Mero Transport Cost Calculator** in WordPress.
 4. Configure rates under **Transport Calculator**.
@@ -51,7 +51,7 @@ Select the saved profile in the Elementor widget's **Pricing profile** control. 
 
 ### Customer estimate requests
 
-The calculator has a separate **Send estimate request** action. It validates the required customer name, email, phone, move date and processing-consent checkbox on the server, recalculates the estimate from the selected saved pricing profile, and stores the request and quote snapshot in a dedicated WordPress database table. Each saved request receives an `MTC-YYYYMMDD-000001`-style reference number. Manage requests under **Transport Calculator → Customer requests**; administrators can filter by status and update a request to New, Contacted, Accepted, Rejected or Completed. This table is owned by the plugin and does not create a CPT or depend on JetEngine. Email notifications and PDF documents are separate future work.
+The calculator has a separate **Send estimate request** action. It validates the required customer name, email, phone, move date and processing-consent checkbox on the server, recalculates the estimate from the selected saved pricing profile, and stores the request and quote snapshot in a dedicated WordPress database table. Each saved request receives an `MTC-YYYYMMDD-000001`-style reference number. Manage requests under **Transport Calculator → Customer requests**; administrators can filter by status and update a request to New, Contacted, Accepted, Rejected or Completed. This table is owned by the plugin and does not create a CPT or depend on JetEngine. Email notifications and PDF estimate/pro-forma documents are included from version 0.3.0.
 
 ### Add-on format
 Enter one add-on per line using `key|Label|Price`:
@@ -67,8 +67,7 @@ All configured amounts must use the same currency. Currency conversion is not pr
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Map provider integration, address autocomplete and road-route distance
 - Jalali/Persian date picker (the current date input follows the browser locale)
-- Customer/admin email notifications
-- Proforma invoice generation and PDF attachments
+- Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
 - Per-profile visual style controls; pricing profiles can be configured independently, but comprehensive per-profile styling is not available yet
 - Comprehensive Elementor style controls for every component and state
@@ -85,7 +84,7 @@ Default rates are sample values only. Configure and verify all rates before prod
 The Persian (Iran) gettext catalog is available in `languages/mero-transport-calculator-fa_IR.po` and the compiled `.mo` file. The `.pot` file is the source template. English is the default source language.
 
 ### Development
-The plugin uses native WordPress hooks and does not bundle third-party PHP dependencies. Keep plugin classes and front-end selectors prefixed with `Mero_TC` / `mero-tc`.
+The plugin uses native WordPress hooks and Dompdf as its PDF rendering dependency. Install production dependencies with `composer update --no-dev --prefer-dist --optimize-autoloader`; the GitHub Actions packaging workflow builds an installable ZIP that includes `vendor/`. Keep plugin classes and front-end selectors prefixed with `Mero_TC` / `mero-tc`.
 
 ### License and author
 GPL-2.0-or-later. See [LICENSE](LICENSE).  
@@ -99,7 +98,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
 
 ### وضعیت انتشار
-- نسخه: **0.2.0**
+- نسخه: **0.3.0**
 - وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
 - نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
 - برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.
@@ -113,6 +112,10 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 - مدیریت فهرست خدمات جانبی
 - محاسبه با AJAX و محاسبه مجدد مبلغ در سمت سرور
 - استفاده از کیلومتر برای مسافت
+- ارسال ایمیل تأیید برای مشتری و اعلان برای مدیر پس از ثبت درخواست
+- تولید PDF برآورد با مشخصات شرکت و ریزهزینه‌ها
+- تولید PDF پیش‌فاکتور غیرمالیاتی فقط در صورت درخواست صریح مشتری
+- تنظیم گیرنده ایمیل مدیر، مشخصات شرکت، لوگو، پیشوند و اعتبار پیش‌فاکتور
 - نمایش توضیح غیرقطعی بودن برآورد
 
 ### نصب
@@ -140,8 +143,7 @@ unpacking|بازکردن بسته‌بندی|45
 این نسخه MVP اولیه است و هنوز تمام امکانات برنامه‌ریزی‌شده را ندارد. موارد زیر در نسخه 0.2.0 موجود نیستند:
 - اتصال به سرویس نقشه، تکمیل خودکار آدرس و محاسبه مسیر جاده‌ای
 - تاریخ‌نگار شمسی (ورودی تاریخ فعلی از زبان/تنظیمات مرورگر پیروی می‌کند)
-- مدیریت درخواست‌ها، اطلاعات مشتری و ارسال ایمیل
-- تولید پیش‌فاکتور و پیوست PDF
+- تحویل ایمیل به پیکربندی SMTP/ایمیل هاست وردپرس وابسته است؛ ارسال واقعی باید در محیط مقصد آزمایش شود
 - ثبت کامل رشته‌ها در WPML و پوشش ترجمه تمام اجزای رابط؛ فایل ترجمه فارسی برای رشته‌های فعلی ارائه شده و انگلیسی زبان مبناست
 - کنترل‌های کامل استایل مستقل برای هر پروفایل؛ مدیریت گرافیکی پروفایل‌های تعرفه و انتخاب آن‌ها برای ویجت/شورت‌کد در دسترس است
 - کنترل‌های کامل استایل برای تمام اجزا و حالت‌ها
@@ -158,7 +160,7 @@ unpacking|بازکردن بسته‌بندی|45
 فایل ترجمه فارسی ایران در مسیرهای `languages/mero-transport-calculator-fa_IR.po` و فایل کامپایل‌شده `.mo` قرار دارد. فایل `.pot` نیز قالب استخراج رشته‌هاست. زبان انگلیسی، زبان مبنای افزونه است.
 
 ### توسعه و مجوز
-افزونه بر پایه هوک‌های استاندارد وردپرس است و وابستگی PHP شخص ثالثی همراه آن نیست. برای کلاس‌ها و انتخابگرهای رابط کاربری از پیشوندهای `Mero_TC` و `mero-tc` استفاده کنید.
+افزونه بر پایه هوک‌های استاندارد وردپرس است و برای تولید PDF از Dompdf استفاده می‌کند. فایل ZIP نصب‌پذیر باید از artifact گردش‌کار GitHub Actions دریافت شود تا پوشه `vendor` نیز همراه افزونه باشد. برای کلاس‌ها و انتخابگرهای رابط کاربری از پیشوندهای `Mero_TC` و `mero-tc` استفاده کنید.
 
 مجوز GPL-2.0-or-later؛ جزئیات در [LICENSE](LICENSE).  
 توسعه‌دهنده: نیما مسعودی — [nimawebonline.ir](https://nimawebonline.ir/)

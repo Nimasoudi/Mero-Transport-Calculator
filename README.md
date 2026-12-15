@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **1.0.2**
+- Version: **1.1.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -33,8 +33,11 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Manual distance mode remains available; its slider is hidden by default when map mode is configured
 - Separate restricted browser and server API keys; server key is never sent to the browser
 - Separate customer request submission with first/last name, email, phone, move date, addresses and message
-- Required processing-consent checkbox (separate from marketing consent)
+- Required processing-consent checkbox (separate from marketing consent); optionally links to the site's WordPress Privacy Policy and records the configured notice version with each request.
 - Persistent request records with unique request numbers and server-calculated quote snapshots
+- Configurable retention period (30/90/180/365/730 days) with automatic daily deletion or anonymization; disabled by default
+- WordPress personal-data export and erasure integration for request records, plus secure per-request deletion in the admin inbox
+- Optional Google Maps privacy disclosure when map features are enabled
 - WordPress admin request inbox with status filters and workflow updates
 - Customer and administrator email notifications with request details and quote breakdown
 - Branded A4 estimate PDF attachment and secure admin-side PDF download
@@ -75,12 +78,20 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Remaining work in 1.0.2
+### Remaining work in 1.1.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
-- Configurable data-retention/deletion controls and privacy-policy versioning; current form records processing consent but does not yet include a configurable retention workflow
+- Legal review and publication of a complete site-specific privacy notice and retention schedule; plugin controls are technical tools and do not determine the lawful basis or statutory retention period for a particular business.
 
 Default rates are sample values only. Configure and verify all rates before production use.
+
+### Privacy, retention and data rights
+
+Open **Transport Calculator → Privacy and data retention** to choose how long requests are kept (30, 90, 180, 365 or 730 days), then choose permanent deletion or anonymization after expiry. Automatic cleanup is disabled by default; enabling it schedules a daily WordPress cron task. Anonymization removes customer contact details, move date, addresses and free-text message while retaining the quote record and non-identifying request details.
+
+The plugin registers a customer-request exporter and eraser with **Tools → Export Personal Data** and **Tools → Erase Personal Data**. These tools match request records by the supplied email address. Administrators can also permanently delete an individual request from **Customer requests**. Each new request records the configured privacy-notice version alongside the consent timestamp. Set a WordPress Privacy Policy page to show its link beside the consent checkbox. If Google Maps is enabled, the form displays a disclosure and link to Google's privacy policy.
+
+These controls are technical support only. Choose a retention period and privacy-notice wording appropriate to your business, jurisdiction and legal obligations; the plugin does not provide legal advice or automatically create a compliant privacy policy.
 
 ### Security notes
 - Settings require the `manage_options` capability and are sanitized.
@@ -118,7 +129,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
 
 ### وضعیت انتشار
-- نسخه: **0.8.0**
+- نسخه: **1.1.0**
 - وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
 - نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
 - برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.
@@ -164,8 +175,8 @@ unpacking|بازکردن بسته‌بندی|45
 ### مواردی که هنوز کامل نشده‌اند
 این نسخه همچنان MVP توسعه‌دهندگان است و همه امکانات برنامه‌ریزی‌شده را پوشش نمی‌دهد. موارد زیر در نسخه فعلی باقی مانده‌اند:
 - تحویل ایمیل به پیکربندی SMTP/ایمیل هاست وردپرس وابسته است؛ ارسال واقعی باید در محیط مقصد آزمایش شود.
-- گردش‌کار کامل رضایت GDPR، سیاست نگهداری داده‌ها و ابزار حذف/ناشناس‌سازی درخواست‌ها.
-- ترجمه قالب‌های PDF و ایمیل و تمام فیلدهای سفارشی مدیریتی؛ ترجمه برچسب‌های سفارشی خدمات جانبی با WPML String Translation به‌صورت اختیاری قابل انجام است.
+- ابزارهای فنی نگهداری و حذف/ناشناس‌سازی خودکار درخواست‌ها، خروجی و حذف داده‌های شخصی وردپرس، ثبت نسخه اطلاعیه حریم خصوصی و نمایش افشای پردازش نشانی‌ها توسط Google Maps اضافه شده‌اند؛ انتخاب مدت نگهداری و متن سیاست متناسب با قوانین کسب‌وکار همچنان بر عهده مدیر سایت است.
+- تحویل واقعی ایمیل همچنان به تنظیمات SMTP/هاست وابسته است و باید در محیط مقصد آزمایش شود.
 
 تعرفه‌های پیش‌فرض صرفاً نمونه هستند و قیمت واقعی خدمات محسوب نمی‌شوند. پیش از استفاده عملی، تمام تعرفه‌ها را تنظیم و بررسی کنید.
 

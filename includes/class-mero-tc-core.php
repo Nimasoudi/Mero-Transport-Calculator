@@ -242,7 +242,7 @@ final class Mero_TC_Core {
             'nonce' => wp_create_nonce( 'mero_tc_quote' ),
             'currency' => $this->settings()['currency_symbol'],
             'position' => $this->settings()['currency_position'],
-            'strings' => array( 'calculating' => __( 'Calculating…', 'mero-transport-calculator' ), 'error' => __( 'Unable to calculate this estimate. Please try again.', 'mero-transport-calculator' ) ),
+            'strings' => array( 'calculating' => __( 'Calculating…', 'mero-transport-calculator' ), 'error' => __( 'Unable to calculate this estimate. Please try again.', 'mero-transport-calculator' ), 'requestError' => __( 'Unable to send your request. Please try again.', 'mero-transport-calculator' ), 'sending' => __( 'Sending request…', 'mero-transport-calculator' ) ),
         ) );
     }
 

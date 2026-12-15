@@ -18,6 +18,14 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
             'type' => \Elementor\Controls_Manager::TEXT,
             'default' => esc_html__( 'Calculate your transport cost', 'mero-transport-calculator' ),
         ) );
+        $this->add_control( 'profile_id', array(
+            'label' => esc_html__( 'Pricing profile', 'mero-transport-calculator' ),
+            'type' => \\Elementor\\Controls_Manager::SELECT,
+            'options' => Mero_TC_Core::instance()->profile_options(),
+            'default' => 'default',
+            'description' => esc_html__( 'Choose which saved pricing profile this calculator instance uses.', 'mero-transport-calculator' ),
+        ) );
+
         $this->end_controls_section();
 
         $this->start_controls_section( 'style_section', array(
@@ -34,6 +42,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
 
     protected function render() {
         $settings = $this->get_settings_for_display();
-        echo do_shortcode( '[mero_transport_calculator heading="' . esc_attr( $settings['intro_title'] ) . '"]' );
+        $profile_id = isset( $settings['profile_id'] ) ? sanitize_key( $settings['profile_id'] ) : 'default';
+        echo do_shortcode( '[mero_transport_calculator heading="' . esc_attr( $settings['intro_title'] ) . '" profile_id="' . esc_attr( $profile_id ) . '"]' );
     }
 }

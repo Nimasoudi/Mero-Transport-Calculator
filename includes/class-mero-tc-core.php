@@ -21,6 +21,7 @@ final class Mero_TC_Core {
         add_action( 'wp_ajax_nopriv_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
         $requests = new Mero_TC_Requests();
         $requests->register_hooks();
+        Mero_TC_Documents::register_hooks();
         add_shortcode( 'mero_transport_calculator', array( $this, 'shortcode' ) );
     }
 
@@ -33,6 +34,17 @@ final class Mero_TC_Core {
             'stair_fee' => 12,
             'mover_fee' => 35,
             'tax_percent' => 0,
+            'admin_email' => get_option( 'admin_email' ),
+            'email_customer_enabled' => 1,
+            'email_admin_enabled' => 1,
+            'company_name' => get_bloginfo( 'name' ),
+            'company_address' => '',
+            'company_email' => get_option( 'admin_email' ),
+            'company_phone' => '',
+            'company_website' => home_url( '/' ),
+            'company_logo_id' => 0,
+            'proforma_prefix' => 'PRO',
+            'proforma_validity_days' => 14,
             'pricing_rules' => wp_json_encode( Mero_TC_Pricing_Engine::defaults(), JSON_PRETTY_PRINT ),
             'addons' => implode( "\n", array( 'packing|' . __( 'Full packing', 'mero-transport-calculator' ) . '|80', 'unpacking|' . __( 'Unpacking', 'mero-transport-calculator' ) . '|45', 'storage|' . __( 'One month storage', 'mero-transport-calculator' ) . '|90', 'piano|' . __( 'Piano / specialty item', 'mero-transport-calculator' ) . '|120', 'disassembly|' . __( 'Furniture disassembly', 'mero-transport-calculator' ) . '|35' ) ),
         );
@@ -137,6 +149,18 @@ final class Mero_TC_Core {
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
+        $document_defaults = Mero_TC_Documents::defaults();
+        $out['admin_email'] = isset( $input['admin_email'] ) ? sanitize_email( $input['admin_email'] ) : $document_defaults['admin_email'];
+        $out['email_customer_enabled'] = ! empty( $input['email_customer_enabled'] ) ? 1 : 0;
+        $out['email_admin_enabled'] = ! empty( $input['email_admin_enabled'] ) ? 1 : 0;
+        $out['company_name'] = isset( $input['company_name'] ) ? sanitize_text_field( $input['company_name'] ) : $document_defaults['company_name'];
+        $out['company_address'] = isset( $input['company_address'] ) ? sanitize_textarea_field( $input['company_address'] ) : '';
+        $out['company_email'] = isset( $input['company_email'] ) ? sanitize_email( $input['company_email'] ) : $document_defaults['company_email'];
+        $out['company_phone'] = isset( $input['company_phone'] ) ? sanitize_text_field( $input['company_phone'] ) : '';
+        $out['company_website'] = isset( $input['company_website'] ) ? esc_url_raw( $input['company_website'] ) : $document_defaults['company_website'];
+        $out['company_logo_id'] = isset( $input['company_logo_id'] ) ? absint( $input['company_logo_id'] ) : 0;
+        $out['proforma_prefix'] = isset( $input['proforma_prefix'] ) ? sanitize_text_field( $input['proforma_prefix'] ) : 'PRO';
+        $out['proforma_validity_days'] = isset( $input['proforma_validity_days'] ) ? min( 365, max( 1, absint( $input['proforma_validity_days'] ) ) ) : 14;
         $rules = isset( $input['pricing_rules'] ) ? $input['pricing_rules'] : $defaults['pricing_rules'];
         $out['pricing_rules'] = wp_json_encode( Mero_TC_Pricing_Engine::sanitize( $rules ), JSON_PRETTY_PRINT );
         $out['profiles'] = array();
@@ -189,6 +213,24 @@ final class Mero_TC_Core {
                         <?php foreach ( $profiles as $index => $profile ) : $ps = wp_parse_args( isset( $profile['settings'] ) ? $profile['settings'] : array(), self::defaults() ); $this->render_profile_card( $index, $profile, $ps ); endforeach; ?>
                     </div>
                     <p class="description"><?php esc_html_e( 'Profile IDs must be unique. Use lowercase letters, numbers, hyphens or underscores.', 'mero-transport-calculator' ); ?></p>
+                </section>
+
+                <section class="mero-tc-admin__section">
+                    <h2><?php esc_html_e( 'Email and PDF documents', 'mero-transport-calculator' ); ?></h2>
+                    <?php if ( ! Mero_TC_Documents::is_pdf_available() ) : ?><div class="notice notice-warning inline"><p><?php esc_html_e( 'PDF support is not loaded. Install the Composer dependencies (composer install --no-dev) to enable PDF attachments and downloads.', 'mero-transport-calculator' ); ?></p></div><?php endif; ?>
+                    <table class="form-table" role="presentation">
+                        <tr><th><label for="mero-tc-admin-email"><?php esc_html_e( 'Admin notification recipient', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="email" id="mero-tc-admin-email" name="<?php echo esc_attr( self::OPTION ); ?>[admin_email]" value="<?php echo esc_attr( $s['admin_email'] ); ?>"><p class="description"><?php esc_html_e( 'Defaults to the WordPress administration email address.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><?php esc_html_e( 'Email notifications', 'mero-transport-calculator' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[email_customer_enabled]" value="1" <?php checked( ! empty( $s['email_customer_enabled'] ) ); ?>> <?php esc_html_e( 'Send confirmation to customer', 'mero-transport-calculator' ); ?></label><br><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[email_admin_enabled]" value="1" <?php checked( ! empty( $s['email_admin_enabled'] ) ); ?>> <?php esc_html_e( 'Notify administrator', 'mero-transport-calculator' ); ?></label></td></tr>
+                        <tr><th><label for="mero-tc-company-name"><?php esc_html_e( 'Company name', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" id="mero-tc-company-name" name="<?php echo esc_attr( self::OPTION ); ?>[company_name]" value="<?php echo esc_attr( $s['company_name'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-company-address"><?php esc_html_e( 'Company address', 'mero-transport-calculator' ); ?></label></th><td><textarea class="large-text" rows="2" id="mero-tc-company-address" name="<?php echo esc_attr( self::OPTION ); ?>[company_address]"><?php echo esc_textarea( $s['company_address'] ); ?></textarea></td></tr>
+                        <tr><th><label for="mero-tc-company-email"><?php esc_html_e( 'Company email', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="email" id="mero-tc-company-email" name="<?php echo esc_attr( self::OPTION ); ?>[company_email]" value="<?php echo esc_attr( $s['company_email'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-company-phone"><?php esc_html_e( 'Company phone', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" id="mero-tc-company-phone" name="<?php echo esc_attr( self::OPTION ); ?>[company_phone]" value="<?php echo esc_attr( $s['company_phone'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-company-website"><?php esc_html_e( 'Company website', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="url" id="mero-tc-company-website" name="<?php echo esc_attr( self::OPTION ); ?>[company_website]" value="<?php echo esc_attr( $s['company_website'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-company-logo"><?php esc_html_e( 'Company logo attachment ID', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="0" id="mero-tc-company-logo" name="<?php echo esc_attr( self::OPTION ); ?>[company_logo_id]" value="<?php echo esc_attr( $s['company_logo_id'] ); ?>"><p class="description"><?php esc_html_e( 'Enter the Media Library attachment ID. PNG, JPG and GIF are supported.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><label for="mero-tc-proforma-prefix"><?php esc_html_e( 'Pro forma number prefix', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" id="mero-tc-proforma-prefix" name="<?php echo esc_attr( self::OPTION ); ?>[proforma_prefix]" value="<?php echo esc_attr( $s['proforma_prefix'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-proforma-validity"><?php esc_html_e( 'Pro forma validity (days)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" max="365" id="mero-tc-proforma-validity" name="<?php echo esc_attr( self::OPTION ); ?>[proforma_validity_days]" value="<?php echo esc_attr( $s['proforma_validity_days'] ); ?>"></td></tr>
+                    </table>
+                    <p class="description"><?php esc_html_e( 'Pro forma PDFs are generated and sent only when the customer explicitly selects the request option. They are non-tax documents, not official tax invoices.', 'mero-transport-calculator' ); ?></p>
                 </section>
                 <?php submit_button(); ?>
             </form>
@@ -275,6 +317,7 @@ final class Mero_TC_Core {
                         <div class="mero-tc__two"><label><?php esc_html_e( 'Email address', 'mero-transport-calculator' ); ?><input required type="email" name="customer_email" maxlength="190" autocomplete="email"></label><label><?php esc_html_e( 'Phone number', 'mero-transport-calculator' ); ?><input required type="tel" name="customer_phone" maxlength="60" autocomplete="tel"></label></div>
                     </fieldset>
                     <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php esc_html_e( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', 'mero-transport-calculator' ); ?></span></label>
+                    <label class="mero-tc__consent"><input type="checkbox" name="proforma_requested" value="1"><span><?php esc_html_e( 'I would also like to receive a non-tax pro forma estimate.', 'mero-transport-calculator' ); ?></span></label>
                     <button class="mero-tc__submit" type="button" data-mero-submit><?php esc_html_e( 'Update estimate', 'mero-transport-calculator' ); ?></button>
                     <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php esc_html_e( 'Send estimate request', 'mero-transport-calculator' ); ?></button>
                     <p class="mero-tc__disclaimer"><?php esc_html_e( 'This is a non-binding estimate and not a final offer.', 'mero-transport-calculator' ); ?></p>
@@ -378,10 +421,12 @@ final class Mero_TC_Core {
             'tax_percent' => $settings['tax_percent'],
             'is_long_distance' => $calculation['is_long_distance'],
         );
+        $request_data['proforma_requested'] = ! empty( $input['proforma_requested'] ) ? 1 : 0;
         $saved = Mero_TC_Requests::create( $customer, $request_data, $quote, $profile_id );
         if ( is_wp_error( $saved ) ) {
             wp_send_json_error( array( 'message' => $saved->get_error_message() ), 500 );
         }
+        Mero_TC_Documents::send_notifications( $saved['id'] );
         wp_send_json_success( array(
             'request_number' => $saved['request_number'],
             'total' => $quote['total_display'],

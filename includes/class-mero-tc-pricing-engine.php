@@ -101,7 +101,7 @@ final class Mero_TC_Pricing_Engine {
             + ( $movers * (float) $settings['mover_fee'] );
 
         $selected = isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array();
-        foreach ( $this->get_addons_placeholder( $settings ) as $addon ) {
+        foreach ( self::get_addons_placeholder( $settings ) as $addon ) {
             if ( in_array( $addon['key'], $selected, true ) ) { $extra += $addon['price']; }
         }
 

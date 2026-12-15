@@ -49,7 +49,7 @@ assert_same( 'Space size option: Large home', $registered[1][1], 'string names r
 $GLOBALS['mero_wpml_translations']['Mero Transport Calculator|Space size option: Large home'] = 'Große Wohnung';
 assert_same( 'Große Wohnung', Mero_TC_Locale::translate_custom( 'Large home', 'de', 'Space size option' ), 'custom labels resolve the WPML translation for the requested language' );
 assert_same( 'Large home', Mero_TC_Locale::translate_custom( 'Large home', 'en', 'Space size option' ), 'English keeps the source label' );
-assert_same( 'empty', Mero_TC_Locale::translate_custom( '', 'de' ), 'empty labels remain empty' === Mero_TC_Locale::translate_custom( '', 'de' ) ? 'empty' : 'unexpected' );
+assert_same( '', Mero_TC_Locale::translate_custom( '', 'de' ), 'empty labels remain empty' );
 
 $state = Mero_TC_Locale::switch_language( 'de' );
 assert_same( 'de_DE', end( $GLOBALS['mero_locale_stack'] ), 'document locale switches to the requested language' );

@@ -38,6 +38,18 @@ final class Mero_TC_Pricing_Engine {
             $decoded = $raw;
         }
         if ( ! is_array( $decoded ) ) { return $defaults; }
+        // New structured JSON includes labels/enabled/order; only older JSON needs default-key merging.
+        if ( $legacy_json ) {
+            foreach ( array( 'move_types', 'space_sizes' ) as $group ) {
+                if ( empty( $decoded[ $group ] ) || ! is_array( $decoded[ $group ] ) ) { continue; }
+                foreach ( $decoded[ $group ] as $option ) {
+                    if ( is_array( $option ) && ( isset( $option['label'] ) || isset( $option['enabled'] ) || isset( $option['order'] ) ) ) {
+                        $legacy_json = false;
+                        break 2;
+                    }
+                }
+            }
+        }
         $out = $defaults;
 
         foreach ( array( 'move_types', 'space_sizes' ) as $group ) {

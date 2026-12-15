@@ -1,0 +1,34 @@
+name: Build installable plugin ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: composer:v2
+      - name: Install production dependencies
+        run: composer update --no-dev --prefer-dist --no-interaction --optimize-autoloader
+      - name: Create plugin package
+        run: |
+          mkdir -p dist/mero-transport-cost-calculator
+          rsync -a --exclude='.git' --exclude='.github' --exclude='dist' --exclude='tests' ./ dist/mero-transport-cost-calculator/
+          cd dist
+          zip -r mero-transport-cost-calculator.zip mero-transport-cost-calculator
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: mero-transport-cost-calculator
+          path: dist/mero-transport-cost-calculator.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -67,25 +67,6 @@ final class Mero_TC_Core {
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
-        $out['profiles'] = array();
-        if ( isset( $input['profiles_json'] ) && is_string( $input['profiles_json'] ) ) {
-            $decoded = json_decode( wp_unslash( $input['profiles_json'] ), true );
-            if ( is_array( $decoded ) ) {
-                $seen = array();
-                foreach ( $decoded as $profile ) {
-                    if ( ! is_array( $profile ) || empty( $profile['id'] ) || empty( $profile['name'] ) || ! isset( $profile['settings'] ) || ! is_array( $profile['settings'] ) ) { continue; }
-                    $id = sanitize_key( $profile['id'] );
-                    if ( '' === $id || 'default' === $id || isset( $seen[ $id ] ) ) { continue; }
-                    $seen[ $id ] = true;
-                    $out['profiles'][] = array(
-                        'id' => $id,
-                        'name' => sanitize_text_field( $profile['name'] ),
-                        'settings' => $this->sanitize_profile_settings( $profile['settings'] ),
-                    );
-                    if ( count( $out['profiles'] ) >= 30 ) { break; }
-                }
-            }
-        }
         return $out;
     }
 
@@ -111,9 +92,29 @@ final class Mero_TC_Core {
         $out['currency_symbol'] = isset( $input['currency_symbol'] ) ? sanitize_text_field( $input['currency_symbol'] ) : $defaults['currency_symbol'];
         $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
-            $out[$key] = isset( $input[$key] ) ? max( 0, (float) $input[$key] ) : $defaults[$key];
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
+            if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
+        $out['profiles'] = array();
+        if ( isset( $input['profiles_json'] ) && is_string( $input['profiles_json'] ) ) {
+            $decoded = json_decode( wp_unslash( $input['profiles_json'] ), true );
+            if ( is_array( $decoded ) ) {
+                $seen = array();
+                foreach ( $decoded as $profile ) {
+                    if ( ! is_array( $profile ) || empty( $profile['id'] ) || empty( $profile['name'] ) || ! isset( $profile['settings'] ) || ! is_array( $profile['settings'] ) ) { continue; }
+                    $id = sanitize_key( $profile['id'] );
+                    if ( '' === $id || 'default' === $id || isset( $seen[ $id ] ) ) { continue; }
+                    $seen[ $id ] = true;
+                    $out['profiles'][] = array(
+                        'id' => $id,
+                        'name' => sanitize_text_field( $profile['name'] ),
+                        'settings' => $this->sanitize_profile_settings( $profile['settings'] ),
+                    );
+                    if ( count( $out['profiles'] ) >= 30 ) { break; }
+                }
+            }
+        }
         return $out;
     }
 

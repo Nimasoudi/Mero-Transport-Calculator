@@ -52,6 +52,7 @@ function privacy_assert( $expected, $actual, $message ) {
 }
 
 Mero_TC_Privacy::register_hooks();
+Mero_TC_Privacy::schedule_cleanup();
 privacy_assert( true, isset( $GLOBALS['mero_hooks']['mero_tc_daily_request_retention'] ), 'daily retention cleanup hook is registered' );
 privacy_assert( true, isset( $GLOBALS['mero_filters']['wp_privacy_personal_data_exporters'] ), 'WordPress personal-data exporter is registered' );
 privacy_assert( true, isset( $GLOBALS['mero_filters']['wp_privacy_personal_data_erasers'] ), 'WordPress personal-data eraser is registered' );

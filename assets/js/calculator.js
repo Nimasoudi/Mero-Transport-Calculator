@@ -42,7 +42,7 @@
         button.disabled = true;
         var originalText = button.textContent;
         button.textContent = getStrings(root).sending;
-        if (status) status.textContent = MeroTC.strings.sending;
+        if (status) status.textContent = getStrings(root).sending;
         fetch(MeroTC.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data })
             .then(function (response) { return response.json(); })
             .then(function (response) {
@@ -58,7 +58,7 @@
                 if (range && distance) range.value = distance.value;
             })
             .catch(function (error) {
-                if (status) status.textContent = error.message || MeroTC.strings.requestError;
+                if (status) status.textContent = error.message || getStrings(root).requestError;
                 button.textContent = originalText;
             })
             .finally(function () { button.disabled = false; });

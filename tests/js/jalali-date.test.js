@@ -73,7 +73,7 @@ test('date picker submission contract emits Gregorian ISO for all display locale
     cases.forEach(([display, language, expected]) => {
         const submitted = dates.parse(display, language, '2027-03-20');
         assert.equal(submitted, expected);
-        assert.match(submitted, /^\\d{4}-\\d{2}-\\d{2}$/);
+        assert.match(submitted, /^\d{4}-\d{2}-\d{2}$/);
     });
 });
 

@@ -34,6 +34,6 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
 
     protected function render() {
         $settings = $this->get_settings_for_display();
-        echo do_shortcode( '[mero_transport_calculator heading="' . esc_attr( $settings['intro_title'] ) . '"]' );
+        echo do_shortcode( '[mero_transport_calculator heading="' . esc_attr( $settings['intro_title'] ) . '" instance_id="' . esc_attr( $this->get_id() ) . '"]' );
     }
 }

@@ -70,7 +70,7 @@
                 addField(row, labels.fixedFee || 'Fixed fee', prefix + '[fixed_fee]', 'number', '0', true);
                 addField(row, labels.movers || 'Recommended movers', prefix + '[recommended_movers]', 'number', '2', true);
             }
-            addField(row, labels.order || 'Order', prefix + '[order]', 'number', String((index + 1) * 10), false);
+            addField(row, labels.order || 'Order', prefix + '[order]', 'number', String((listEl.querySelectorAll('[data-mero-option]').length + 1) * 10), false);
             var enabled = document.createElement('label');
             enabled.className = 'mero-tc-option-row__enabled';
             var hidden = document.createElement('input');

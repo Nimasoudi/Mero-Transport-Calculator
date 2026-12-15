@@ -27,6 +27,7 @@ register_activation_hook( __FILE__, array( 'Mero_TC_Requests', 'install' ) );
 
 add_action( 'plugins_loaded', static function () {
     load_plugin_textdomain( 'mero-transport-calculator', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+    Mero_TC_Requests::maybe_upgrade();
     Mero_TC_Core::instance();
 } );
 

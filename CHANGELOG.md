@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.5.0 — Locale-aware dates
+- Add a Persian-calendar date picker for Persian WordPress locales while keeping the submitted and stored date in ISO `YYYY-MM-DD` format.
+- Keep native date input for other locales and apply the WordPress locale to its language hint.
+- Validate Jalali selections against the current local date before submitting the estimate request.
+
+
 ## 0.4.0 — Google Maps routing
 - Add optional Google Maps JavaScript map with click-to-select pickup and destination points.
 - Add Places autocomplete for both address fields.

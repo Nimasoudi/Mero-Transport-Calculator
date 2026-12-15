@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,11 @@ No. Configure one currency symbol and use that currency for all rates.
 No. The displayed amount is an indicative, non-binding estimate.
 
 == Changelog ==
+
+= 1.0.1 =
+* Complete built-in Persian and German translations for Google Maps validation and Elementor styling controls.
+* Translate dynamic pricing labels in default settings and named pricing profiles.
+* Add automated coverage for built-in move-type/add-on labels and translation fallback without WPML.
 
 = 1.0.0 =
 * Add built-in Persian and German translations for plugin gettext strings.

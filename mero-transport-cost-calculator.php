@@ -20,7 +20,10 @@ define( 'MERO_TC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'MERO_TC_URL', plugin_dir_url( __FILE__ ) );
 
 require_once MERO_TC_PATH . 'includes/class-mero-tc-pricing-engine.php';
+require_once MERO_TC_PATH . 'includes/class-mero-tc-requests.php';
 require_once MERO_TC_PATH . 'includes/class-mero-tc-core.php';
+
+register_activation_hook( __FILE__, array( 'Mero_TC_Requests', 'install' ) );
 
 add_action( 'plugins_loaded', static function () {
     load_plugin_textdomain( 'mero-transport-calculator', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );

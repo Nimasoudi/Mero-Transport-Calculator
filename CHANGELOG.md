@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.7.1 — Jalali date reliability and tests
+- Expose reusable Jalali/Gregorian conversion helpers for browser use and automated Node.js tests.
+- Validate manually entered Jalali dates with strict month/day checks and canonical ISO Gregorian output.
+- Accept Persian and Arabic-Indic numerals and slash or hyphen date separators.
+- Add automated tests for Nowruz boundaries, leap-year dates, invalid dates, numeral normalization and minimum-date validation.
+- Run Jalali conversion tests as part of GitHub Actions.
+
 ## 0.7.0 — Elementor design controls
 - Add per-widget visibility controls for the introduction, live estimate summary, optional message field and optional pro forma checkbox.
 - Keep required pricing, date, contact and consent inputs available so hiding optional presentation elements cannot bypass request validation.

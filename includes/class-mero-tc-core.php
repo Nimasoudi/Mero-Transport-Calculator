@@ -71,7 +71,19 @@ final class Mero_TC_Core {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
         }
-        $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
+        if ( isset( $input['addons_items'] ) && is_array( $input['addons_items'] ) ) {
+            $addon_lines = array();
+            foreach ( $input['addons_items'] as $addon ) {
+                if ( ! is_array( $addon ) ) { continue; }
+                $key = isset( $addon['key'] ) ? sanitize_key( $addon['key'] ) : '';
+                $label = isset( $addon['label'] ) ? sanitize_text_field( $addon['label'] ) : '';
+                $price = isset( $addon['price'] ) ? max( 0, (float) $addon['price'] ) : 0;
+                if ( '' !== $key && '' !== $label ) { $addon_lines[] = $key . '|' . $label . '|' . $price; }
+            }
+            $out['addons'] = implode( "\n", $addon_lines );
+        } else {
+            $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
+        }
         return $out;
     }
 
@@ -186,7 +198,19 @@ final class Mero_TC_Core {
                 <label><?php echo esc_html( $label ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base ); ?>[settings][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[$key] ); ?>"></label>
                 <?php endforeach; ?>
             </div>
-            <label class="mero-tc-profile__addons"><?php esc_html_e( 'Add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?><textarea rows="4" name="<?php echo esc_attr( $base ); ?>[settings][addons]"><?php echo esc_textarea( $settings['addons'] ); ?></textarea></label>
+            <div class="mero-tc-profile__addons">
+                <div class="mero-tc-profile__addons-head"><strong><?php esc_html_e( 'Add-on services', 'mero-transport-calculator' ); ?></strong><button type="button" class="button button-small" data-mero-add-addon><?php esc_html_e( 'Add service', 'mero-transport-calculator' ); ?></button></div>
+                <div class="mero-tc-addon-list" data-mero-addon-list data-name="<?php echo esc_attr( $base . '[settings][addons_items]' ); ?>">
+                    <?php foreach ( $this->get_addons( $settings ) as $addon_index => $addon ) : ?>
+                    <div class="mero-tc-addon-row" data-mero-addon>
+                        <label><?php esc_html_e( 'Key', 'mero-transport-calculator' ); ?><input required type="text" pattern="[a-zA-Z0-9_-]+" name="<?php echo esc_attr( $base . '[settings][addons_items][' . $addon_index . '][key]' ); ?>" value="<?php echo esc_attr( $addon['key'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Label', 'mero-transport-calculator' ); ?><input required type="text" name="<?php echo esc_attr( $base . '[settings][addons_items][' . $addon_index . '][label]' ); ?>" value="<?php echo esc_attr( $addon['label'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Price', 'mero-transport-calculator' ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base . '[settings][addons_items][' . $addon_index . '][price]' ); ?>" value="<?php echo esc_attr( $addon['price'] ); ?>"></label>
+                        <button type="button" class="button-link-delete" data-mero-remove-addon><?php esc_html_e( 'Remove', 'mero-transport-calculator' ); ?></button>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
         </article>
         <?php
     }

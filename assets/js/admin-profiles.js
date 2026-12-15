@@ -34,13 +34,14 @@
             var row = document.createElement('div');
             row.className = 'mero-tc-addon-row';
             row.setAttribute('data-mero-addon', '');
-            addField(row, 'Key', prefix + '[key]', 'text', '', true);
-            addField(row, 'Label', prefix + '[label]', 'text', '', true);
-            addField(row, 'Price', prefix + '[price]', 'number', '0', true);
+            var labels = window.MeroTCAdmin && MeroTCAdmin.addonLabels ? MeroTCAdmin.addonLabels : { key: 'Key', label: 'Label', price: 'Price', remove: 'Remove' };
+            addField(row, labels.key, prefix + '[key]', 'text', '', true);
+            addField(row, labels.label, prefix + '[label]', 'text', '', true);
+            addField(row, labels.price, prefix + '[price]', 'number', '0', true);
             var remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'button-link-delete';
-            remove.textContent = 'Remove';
+            remove.textContent = labels.remove;
             remove.setAttribute('data-mero-remove-addon', '');
             row.appendChild(remove);
             addonList.appendChild(row);

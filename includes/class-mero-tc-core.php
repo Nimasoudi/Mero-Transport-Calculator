@@ -612,7 +612,7 @@ final class Mero_TC_Core {
             'is_long_distance' => $calculation['is_long_distance'],
         );
         $request_data['proforma_requested'] = ! empty( $input['proforma_requested'] ) ? 1 : 0;
-        $saved = Mero_TC_Requests::create( $customer, $request_data, $quote, $profile_id );
+        $saved = Mero_TC_Requests::create( $customer, $request_data, $quote, $profile_id, $settings['privacy_policy_version'] );
         if ( is_wp_error( $saved ) ) {
             wp_send_json_error( array( 'message' => $saved->get_error_message() ), 500 );
         }

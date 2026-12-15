@@ -21,7 +21,7 @@ final class Mero_TC_Requests {
         $charset_collate = $wpdb->get_charset_collate();
         $sql = "CREATE TABLE {$table} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            request_number varchar(32) NOT NULL DEFAULT '',
+            request_number varchar(64) NOT NULL DEFAULT '',
             profile_id varchar(64) NOT NULL DEFAULT 'default',
             customer_first_name varchar(100) NOT NULL,
             customer_last_name varchar(100) NOT NULL,

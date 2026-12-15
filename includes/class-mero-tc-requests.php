@@ -69,7 +69,7 @@ final class Mero_TC_Requests {
                 'created_at' => $now,
                 'updated_at' => $now,
             ),
-            array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
+            array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
         );
         if ( false === $inserted ) {
             return new WP_Error( 'mero_tc_request_insert_failed', __( 'The request could not be saved. Please try again.', 'mero-transport-calculator' ) );

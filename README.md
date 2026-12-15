@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **0.7.1**
+- Version: **0.8.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -25,6 +25,7 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Admin-configurable currency symbol and position
 - Configurable base fee, per-kilometre rate, stair fee, mover fee and tax percentage
 - Editable add-on list
+- Visual move-type and space-size option management for default pricing and each pricing profile: add, edit, remove, enable/disable, order and configure pricing values
 - Nonce-protected AJAX quote calculation; the server recalculates totals from saved rates
 - Kilometres as the distance unit
 - Optional Google Maps with click-to-select origin/destination and Places address autocomplete
@@ -50,7 +51,7 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 
 ### Independent calculator profiles
 
-The global settings remain the **Default settings** profile for backward compatibility. To create named profiles, open **Transport Calculator** in WordPress and use the visual **Pricing profiles** editor. Add a profile, enter its display name and unique ID, then configure its currency, base fee, per-kilometre rate, stair fee, mover fee, tax and add-on services using individual fields. Add-on rows can be added or removed. Up to 30 profiles are supported.
+The global settings remain the **Default settings** profile for backward compatibility. To create named profiles, open **Transport Calculator** in WordPress and use the visual **Pricing profiles** editor. Add a profile, enter its display name and unique ID, then configure its currency, base fee, per-kilometre rate, stair fee, mover fee, tax, add-on services, move types and space sizes. Move and space options can be added, edited, removed, enabled/disabled and ordered; their labels and pricing values are saved independently per profile. Up to 30 profiles are supported.
 
 
 
@@ -71,7 +72,7 @@ unpacking|Unpacking|45
 
 All configured amounts must use the same currency. Currency conversion is not provided.
 
-### Remaining work in 0.7.1
+### Remaining work in 0.8.0
 This is an early MVP, not the complete feature set originally planned. The following are not included yet:
 - Customer/admin email delivery still depends on the WordPress site's configured mail transport and deliverability.
 - Full WPML string registration and complete UI translation coverage; a Persian gettext catalog is included, while English remains the source language
@@ -102,7 +103,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
 
 ### وضعیت انتشار
-- نسخه: **0.7.1**
+- نسخه: **0.8.0**
 - وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
 - نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
 - برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.
@@ -114,6 +115,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 - فرم تک‌صفحه‌ای واکنش‌گرا و پنل برآورد زنده
 - تنظیم نماد ارز و محل نمایش آن از پیشخوان
 - تنظیم هزینه پایه، نرخ هر کیلومتر، هزینه طبقات، هزینه نیروی انسانی و درصد مالیات
+- مدیریت گرافیکی نوع جابه‌جایی و اندازه محل برای تعرفه پیش‌فرض و هر پروفایل؛ افزودن، حذف، فعال/غیرفعال‌سازی، ترتیب نمایش، برچسب و تنظیمات قیمت مستقل
 - مدیریت فهرست خدمات جانبی
 - محاسبه با AJAX و محاسبه مجدد مبلغ در سمت سرور
 - استفاده از کیلومتر برای مسافت
@@ -147,8 +149,6 @@ unpacking|بازکردن بسته‌بندی|45
 ### مواردی که هنوز کامل نشده‌اند
 این نسخه همچنان MVP توسعه‌دهندگان است و همه امکانات برنامه‌ریزی‌شده را پوشش نمی‌دهد. موارد زیر در نسخه فعلی باقی مانده‌اند:
 - تحویل ایمیل به پیکربندی SMTP/ایمیل هاست وردپرس وابسته است؛ ارسال واقعی باید در محیط مقصد آزمایش شود.
-- کنترل‌های کامل استایل مستقل برای تمام اجزا، حالت‌ها و breakpointها.
-- امکان ویرایش گرافیکی گزینه‌های نوع جابه‌جایی و اندازه محل و افزودن گزینه‌های سفارشی.
 - گردش‌کار کامل رضایت GDPR، سیاست نگهداری داده‌ها و ابزار حذف/ناشناس‌سازی درخواست‌ها.
 - ترجمه قالب‌های PDF و ایمیل و تمام فیلدهای سفارشی مدیریتی؛ ترجمه برچسب‌های سفارشی خدمات جانبی با WPML String Translation به‌صورت اختیاری قابل انجام است.
 
@@ -176,35 +176,17 @@ unpacking|بازکردن بسته‌بندی|45
 مجوز GPL-2.0-or-later؛ جزئیات در [LICENSE](LICENSE).  
 توسعه‌دهنده: نیما مسعودی — [nimawebonline.ir](https://nimawebonline.ir/)
 
-## Advanced pricing rules
+## Configurable move types and space sizes
 
-Each default pricing setup and named profile has an **Advanced pricing rules (JSON)** field. The JSON is validated and normalized on save; only server-stored values are used to calculate estimates. Supported properties:
+The **Default pricing** editor and each named pricing profile include visual option managers for move types and space sizes. Add or remove options, change their keys and labels, enable or disable them, and set their display order.
 
-- `move_types`: multiplier and fixed fee for each built-in move type.
-- `space_sizes`: fixed fee and recommended mover count for each built-in size key (350, 600, 900, 1400, 2000).
-- `long_distance`: distance threshold in km and the long-distance rate per km. When the entered distance exceeds the threshold, that rate applies to the full distance.
-- `early_booking`: optional fixed or percentage discount when the selected move date is at least the configured number of weeks away.
-- `tax_enabled`: enable or disable the profile's configured tax percentage.
+- Move types: multiplier and fixed fee.
+- Space sizes: fixed fee and recommended mover count.
+- Other pricing rules: long-distance threshold/rate, early-booking discount and tax enablement.
+- At least one active move type and one active space size are kept available.
+- Each pricing profile stores its own option list. The default profile remains the fallback for existing widgets and shortcodes.
 
-Example structure:
-
-```json
-{
-  "move_types": {
-    "residential": { "multiplier": 1, "fixed_fee": 0 },
-    "commercial": { "multiplier": 1.15, "fixed_fee": 0 }
-  },
-  "space_sizes": {
-    "350": { "recommended_movers": 2, "fixed_fee": 0 },
-    "900": { "recommended_movers": 3, "fixed_fee": 25 }
-  },
-  "long_distance": { "threshold_km": 100, "rate_per_km": 2.4 },
-  "early_booking": { "enabled": true, "minimum_weeks": 3, "type": "percent", "value": 5 },
-  "tax_enabled": true
-}
-```
-
-The built-in move-type and size option keys are not yet editable in this iteration. Recommended mover counts update the mover field when a visitor changes the space size.
+Option keys are validated and prices are resolved from saved server-side settings. Values submitted by the browser are treated only as selections; they cannot override configured prices. Existing installations with previously saved JSON pricing rules retain their built-in options and numeric rules.
 
 ## Elementor widget design controls (0.7.0)
 

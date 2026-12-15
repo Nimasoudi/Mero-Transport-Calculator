@@ -25,5 +25,8 @@ jobs:
       - name: JavaScript syntax check
         run: |
           node --check assets/js/calculator.js
+          node --check assets/js/admin-profiles.js
           node --check assets/js/jalali-date.js
           node --test tests/js/*.test.js
+      - name: Pricing option behavior tests
+        run: php tests/php/pricing-engine-options-test.php

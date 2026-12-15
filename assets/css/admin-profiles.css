@@ -23,3 +23,25 @@
     .mero-tc-profile__identity, .mero-tc-profile__grid, .mero-tc-addon-row { grid-template-columns: 1fr; }
     .mero-tc-addon-row .button-link-delete { justify-self: start; margin: 0; }
 }
+
+.mero-tc-option-editor { display: grid; gap: 18px; margin: 18px 0; }
+.mero-tc-option-group { padding: 16px; border: 1px solid #dcdcde; border-radius: 8px; background: #fbfbfc; }
+.mero-tc-option-group__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.mero-tc-option-group__head h3, .mero-tc-option-group--advanced h3 { margin: 0; }
+.mero-tc-option-list { display: grid; gap: 10px; }
+.mero-tc-option-row { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)) auto; align-items: end; gap: 10px; padding: 12px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
+.mero-tc-option-row label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; }
+.mero-tc-option-row input, .mero-tc-option-row select { width: 100%; max-width: 100%; }
+.mero-tc-option-row .button-link-delete { margin-bottom: 7px; }
+.mero-tc-option-row__enabled { flex-direction: row !important; align-items: center; min-height: 30px; white-space: nowrap; }
+.mero-tc-option-row__enabled input { width: auto; }
+.mero-tc-option-row--advanced { grid-template-columns: repeat(3, minmax(150px, 1fr)); margin-top: 14px; }
+.mero-tc-option-group--advanced { background: #fff; }
+@media (max-width: 1100px) {
+    .mero-tc-option-row { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
+}
+@media (max-width: 782px) {
+    .mero-tc-option-group__head { align-items: flex-start; flex-direction: column; }
+    .mero-tc-option-row, .mero-tc-option-row--advanced { grid-template-columns: 1fr; }
+    .mero-tc-option-row .button-link-delete { justify-self: start; margin: 0; }
+}

@@ -97,7 +97,8 @@ final class Mero_TC_Documents {
         foreach ( $lines as $label => $amount ) {
             $rows .= '<tr><td>' . esc_html( $label ) . '</td><td>' . esc_html( self::money( $amount, $quote ) ) . '</td></tr>';
         }
-        $move_type = isset( $request['move_type'] ) ? ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ) ) ) : '';
+        $move_type = ! empty( $request['move_type_label'] ) ? sanitize_text_field( $request['move_type_label'] ) : ( isset( $request['move_type'] ) ? ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ) ) ) : '' );
+        $space_size = ! empty( $request['space_size_label'] ) ? sanitize_text_field( $request['space_size_label'] ) : '';
         $addons_html = '';
         if ( ! empty( $request['addons_detail'] ) && is_array( $request['addons_detail'] ) ) {
             $addons_html .= '<h3>' . esc_html__( 'Selected services', 'mero-transport-calculator' ) . '</h3><ul>';
@@ -125,7 +126,7 @@ final class Mero_TC_Documents {
         </style></head><body>
         <div class="top">' . $logo_html . '<h1>' . esc_html( $title ) . '</h1><strong>' . $company_name . '</strong><div class="muted">' . $company_html . '</div></div>
         <table class="grid"><tr><td><strong>' . esc_html__( 'Prepared for', 'mero-transport-calculator' ) . '</strong><br>' . $customer_name . '<br>' . esc_html( $row->customer_email ) . '<br>' . esc_html( $row->customer_phone ) . '</td>
-        <td><strong>' . esc_html__( 'Request reference', 'mero-transport-calculator' ) . '</strong><br>' . esc_html( $row->request_number ) . '<br><strong>' . esc_html__( 'Move date', 'mero-transport-calculator' ) . '</strong><br>' . esc_html( $row->move_date ) . '<br><strong>' . esc_html__( 'Move type', 'mero-transport-calculator' ) . '</strong><br>' . esc_html( $move_type ) . '</td></tr></table>
+        <td><strong>' . esc_html__( 'Request reference', 'mero-transport-calculator' ) . '</strong><br>' . esc_html( $row->request_number ) . '<br><strong>' . esc_html__( 'Move date', 'mero-transport-calculator' ) . '</strong><br>' . esc_html( $row->move_date ) . '<br><strong>' . esc_html__( 'Move type', 'mero-transport-calculator' ) . '</strong><br>' . esc_html( $move_type ) . ( '' !== $space_size ? '<br><strong>' . esc_html__( 'Space size', 'mero-transport-calculator' ) . '</strong><br>' . esc_html( $space_size ) : '' ) . '</td></tr></table>
         <table class="items"><thead><tr><th>' . esc_html__( 'Description', 'mero-transport-calculator' ) . '</th><th>' . esc_html__( 'Amount', 'mero-transport-calculator' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table>
         <div class="total">' . esc_html__( 'Estimated total', 'mero-transport-calculator' ) . ': ' . esc_html( self::money( $quote['total'] ?? 0, $quote ) ) . '</div>
         <p><strong>' . esc_html__( 'Moving from:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( $request['from_address'] ?? '—' ) . '<br><strong>' . esc_html__( 'Moving to:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( $request['to_address'] ?? '—' ) . '<br><strong>' . esc_html__( 'Distance:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( (string) ( $request['distance_km'] ?? 0 ) ) . ' km<br><strong>' . esc_html__( 'Movers:', 'mero-transport-calculator' ) . '</strong> ' . esc_html( (string) ( $request['movers'] ?? 0 ) ) . '</p>
@@ -199,9 +200,11 @@ final class Mero_TC_Documents {
             $breakdown_html .= '<tr><td style="padding:6px;border-bottom:1px solid #ddd">' . esc_html( $label ) . '</td><td style="padding:6px;border-bottom:1px solid #ddd;text-align:right">' . esc_html( self::money( $amount, $quote ) ) . '</td></tr>';
         }
         $breakdown_html .= '<tr><th style="padding:8px;text-align:left">' . esc_html__( 'Estimated total', 'mero-transport-calculator' ) . '</th><th style="padding:8px;text-align:right">' . esc_html( self::money( $quote['total'] ?? 0, $quote ) ) . '</th></tr></table>';
-        $move_type = ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ?? '' ) ) );
+        $move_type = ! empty( $request['move_type_label'] ) ? sanitize_text_field( $request['move_type_label'] ) : ucwords( str_replace( '_', ' ', sanitize_text_field( $request['move_type'] ?? '' ) ) );
+        $space_size = isset( $request['space_size_label'] ) ? sanitize_text_field( $request['space_size_label'] ) : '';
         $request_html = '<h3>' . esc_html__( 'Move details', 'mero-transport-calculator' ) . '</h3><p>'
             . esc_html__( 'Move type:', 'mero-transport-calculator' ) . ' ' . esc_html( $move_type ) . '<br>'
+            . ( '' !== $space_size ? esc_html__( 'Space size:', 'mero-transport-calculator' ) . ' ' . esc_html( $space_size ) . '<br>' : '' )
             . esc_html__( 'Move date:', 'mero-transport-calculator' ) . ' ' . esc_html( $row->move_date ) . '<br>'
             . esc_html__( 'Distance:', 'mero-transport-calculator' ) . ' ' . esc_html( (string) ( $request['distance_km'] ?? 0 ) ) . ' km<br>'
             . esc_html__( 'Moving from:', 'mero-transport-calculator' ) . ' ' . esc_html( $request['from_address'] ?? '' ) . '<br>'

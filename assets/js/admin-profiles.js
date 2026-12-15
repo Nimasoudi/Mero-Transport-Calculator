@@ -49,6 +49,71 @@
             if (first) first.focus();
         }
 
+        function addOptionRow(group, trigger) {
+            var editor = trigger && trigger.closest('[data-mero-option-editor]');
+            var listEl = editor && editor.querySelector('[data-mero-option-list="' + group + '"]');
+            if (!listEl) return;
+            var index = 'new' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            var prefix = listEl.dataset.name + '[' + index + ']';
+            var row = document.createElement('div');
+            row.className = 'mero-tc-option-row';
+            row.setAttribute('data-mero-option', '');
+            var labels = window.MeroTCAdmin && MeroTCAdmin.optionLabels ? MeroTCAdmin.optionLabels : {};
+            if (group === 'move_types') {
+                addField(row, labels.key || 'Key', prefix + '[key]', 'text', '', true);
+                addField(row, labels.label || 'Label', prefix + '[label]', 'text', '', true);
+                addField(row, labels.multiplier || 'Multiplier', prefix + '[multiplier]', 'number', '1', true);
+                addField(row, labels.fixedFee || 'Fixed fee', prefix + '[fixed_fee]', 'number', '0', true);
+            } else {
+                addField(row, labels.keySize || 'Size key (numeric)', prefix + '[key]', 'number', '', true);
+                var sizeKey = row.querySelector('input[name="' + prefix + '[key]"]');
+                if (sizeKey) { sizeKey.min = '1'; sizeKey.max = '100000'; sizeKey.step = '1'; }
+                addField(row, labels.label || 'Label', prefix + '[label]', 'text', '', true);
+                addField(row, labels.fixedFee || 'Fixed fee', prefix + '[fixed_fee]', 'number', '0', true);
+                addField(row, labels.movers || 'Recommended movers', prefix + '[recommended_movers]', 'number', '2', true);
+                var movers = row.querySelector('input[name="' + prefix + '[recommended_movers]"]');
+                if (movers) { movers.min = '1'; movers.max = '20'; movers.step = '1'; }
+            }
+            addField(row, labels.order || 'Order', prefix + '[order]', 'number', String((listEl.querySelectorAll('[data-mero-option]').length + 1) * 10), false);
+            var enabled = document.createElement('label');
+            enabled.className = 'mero-tc-option-row__enabled';
+            var hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = prefix + '[enabled]';
+            hidden.value = '0';
+            var checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.name = prefix + '[enabled]';
+            checkbox.value = '1';
+            checkbox.checked = true;
+            enabled.appendChild(hidden);
+            enabled.appendChild(checkbox);
+            enabled.appendChild(document.createTextNode(' ' + (labels.enabled || 'Enabled')));
+            row.appendChild(enabled);
+            var remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'button-link-delete';
+            remove.textContent = labels.remove || 'Remove';
+            remove.setAttribute('data-mero-remove-option', '');
+            row.appendChild(remove);
+            listEl.appendChild(row);
+            var first = row.querySelector('input');
+            if (first) first.focus();
+        }
+
+        root.addEventListener('click', function (event) {
+            var addOption = event.target.closest('[data-mero-add-option]');
+            if (addOption) {
+                addOptionRow(addOption.getAttribute('data-mero-add-option'), addOption);
+                return;
+            }
+            var removeOption = event.target.closest('[data-mero-remove-option]');
+            if (removeOption) {
+                var optionRow = removeOption.closest('[data-mero-option]');
+                if (optionRow) optionRow.remove();
+            }
+        });
+
         add.addEventListener('click', function () {
             if (list.querySelectorAll('[data-mero-profile]').length >= 30) return;
             var index = 'new' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

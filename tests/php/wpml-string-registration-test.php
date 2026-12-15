@@ -5,7 +5,11 @@ $GLOBALS['mero_wpml_enabled'] = true;
 $GLOBALS['mero_wpml_actions'] = array();
 $GLOBALS['mero_wpml_translations'] = array();
 $GLOBALS['mero_locale_stack'] = array();
+$GLOBALS['mero_test_locale'] = 'en_US';
 
+function get_option( $key, $default = false ) { return 'mero_tc_settings' === $key ? array( 'default_language' => 'auto' ) : $default; }
+function determine_locale() { return $GLOBALS['mero_test_locale']; }
+function get_locale() { return $GLOBALS['mero_test_locale']; }
 function has_filter( $hook ) {
     return ! empty( $GLOBALS['mero_wpml_enabled'] ) && in_array( $hook, array( 'wpml_translate_single_string', 'wpml_switch_language' ), true ) ? 1 : false;
 }
@@ -18,7 +22,7 @@ function apply_filters( $hook, $value, ...$args ) {
         $key = $args[0] . '|' . $args[1];
         return isset( $GLOBALS['mero_wpml_translations'][ $key ] ) ? $GLOBALS['mero_wpml_translations'][ $key ] : $value;
     }
-    if ( 'wpml_current_language' === $hook ) { return 'en'; }
+    if ( 'wpml_current_language' === $hook ) { return ! empty( $GLOBALS['mero_wpml_enabled'] ) ? 'en' : null; }
     return $value;
 }
 function switch_to_locale( $locale ) {
@@ -60,5 +64,11 @@ assert_same( true, ! empty( $GLOBALS['mero_locale_restored'] ), 'document locale
 $GLOBALS['mero_wpml_enabled'] = false;
 assert_same( false, Mero_TC_Locale::register_custom_string( 'No WPML', 'Custom calculator label' ), 'registration is skipped when WPML is unavailable' );
 assert_same( 'No WPML', Mero_TC_Locale::translate_custom( 'No WPML', 'de' ), 'source labels remain usable without WPML' );
+
+$GLOBALS['mero_test_locale'] = 'de_DE';
+assert_same( 'Kundenanfragen', Mero_TC_Locale::filter_gettext( 'Customer requests', 'Customer requests', 'mero-transport-calculator' ), 'built-in German translations apply to plugin gettext strings without WPML' );
+$GLOBALS['mero_test_locale'] = 'fa_IR';
+assert_same( 'شماره پیگیری درخواست', Mero_TC_Locale::filter_gettext( 'Request reference', 'Request reference', 'mero-transport-calculator' ), 'built-in Persian translations apply to document strings without WPML' );
+assert_same( 'Other domain', Mero_TC_Locale::filter_gettext( 'Translated elsewhere', 'Other domain', 'another-domain' ), 'the translation filter leaves other text domains unchanged' );
 
 echo "All WPML string translation tests passed.\n";

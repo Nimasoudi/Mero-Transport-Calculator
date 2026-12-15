@@ -72,6 +72,7 @@ class Mero_TC_Date_Submission_Integration_Test extends WP_Ajax_UnitTestCase {
     public function test_submit_endpoint_rejects_non_iso_localized_date_without_saving() {
         global $wpdb;
         $_POST = $this->request_payload( '31.12.2027' );
+        $_POST['language'] = 'en';
 
         $response = $this->submit_ajax();
 

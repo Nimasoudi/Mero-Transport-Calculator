@@ -69,6 +69,6 @@ $GLOBALS['mero_test_locale'] = 'de_DE';
 assert_same( 'Kundenanfragen', Mero_TC_Locale::filter_gettext( 'Customer requests', 'Customer requests', 'mero-transport-calculator' ), 'built-in German translations apply to plugin gettext strings without WPML' );
 $GLOBALS['mero_test_locale'] = 'fa_IR';
 assert_same( 'شماره پیگیری درخواست', Mero_TC_Locale::filter_gettext( 'Request reference', 'Request reference', 'mero-transport-calculator' ), 'built-in Persian translations apply to document strings without WPML' );
-assert_same( 'Other domain', Mero_TC_Locale::filter_gettext( 'Translated elsewhere', 'Other domain', 'another-domain' ), 'the translation filter leaves other text domains unchanged' );
+assert_same( 'Other domain', Mero_TC_Locale::filter_gettext( 'Other domain', 'Translated elsewhere', 'another-domain' ), 'the translation filter leaves other text domains unchanged' );
 
 echo "All WPML string translation tests passed.\n";

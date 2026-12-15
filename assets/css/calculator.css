@@ -2,3 +2,27 @@
 .mero-tc__customer{margin-top:22px}.mero-tc__customer .mero-tc__two{margin-top:10px}.mero-tc__consent{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px!important;font-weight:400!important;line-height:1.5}.mero-tc__consent input{flex:0 0 auto;margin-top:3px;accent-color:var(--mero-tc-accent)}.mero-tc__request{margin-top:10px;background:transparent;color:var(--mero-tc-accent);border:1px solid var(--mero-tc-accent)}.mero-tc__submit:disabled{opacity:.6;cursor:wait}.mero-tc [data-mero-status]{margin-top:12px;font-size:13px;line-height:1.5}
 
 .mero-tc [hidden]{display:none!important}.mero-tc__distance-mode{display:flex;gap:18px;flex-wrap:wrap}.mero-tc__distance-mode .mero-tc__mode-option{display:flex;flex-direction:row;align-items:center;margin:0;font-weight:500}.mero-tc__distance-mode input{accent-color:var(--mero-tc-accent)}.mero-tc__map{height:320px;width:100%;border-radius:12px;background:#eef2f6;overflow:hidden}.mero-tc__map-panel{margin:0 0 18px}.mero-tc__route-button{margin-top:12px;padding:11px 18px;border:0;border-radius:9px;background:var(--mero-tc-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}.mero-tc__route-button:disabled{opacity:.55;cursor:wait}.mero-tc__map-help{font-size:12px;color:var(--mero-tc-muted)}.mero-tc__manual-distance{margin-bottom:8px}@media(max-width:767px){.mero-tc__map{height:260px}}
+
+/* Persian RTL layout and Jalali date picker. All rules are scoped to the calculator. */
+.mero-tc[dir=rtl] .mero-tc__form,
+.mero-tc[dir=rtl] .mero-tc__summary,
+.mero-tc[dir=rtl] .mero-tc__intro { text-align:right; }
+.mero-tc[dir=rtl] .mero-tc__form input,
+.mero-tc[dir=rtl] .mero-tc__form select,
+.mero-tc[dir=rtl] .mero-tc__form textarea { text-align:right; }
+.mero-tc[dir=rtl] .mero-tc__addon { direction:rtl; }
+.mero-tc[dir=rtl] .mero-tc__consent { direction:rtl; }
+.mero-tc__jalali-picker{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;direction:rtl}
+.mero-tc__jalali-picker>input{grid-column:1}
+.mero-tc__calendar-toggle{grid-column:2;grid-row:1;border:1px solid #d0d5dd;border-radius:9px;background:#fff;color:inherit;font-size:20px;cursor:pointer}
+.mero-tc__calendar{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:min(320px,90vw);padding:12px;border:1px solid #d0d5dd;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(16,24,40,.16);direction:rtl}
+.mero-tc__calendar[hidden]{display:none!important}
+.mero-tc__calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mero-tc__calendar-head button,.mero-tc__calendar-day{border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer;min-height:34px}
+.mero-tc__calendar-head button{padding:4px 10px;background:#f2f4f7}
+.mero-tc__calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.mero-tc__calendar-weekday{padding:5px 0;color:#667085;font-size:11px;font-weight:700}
+.mero-tc__calendar-day{font:inherit;font-size:13px}
+.mero-tc__calendar-day:hover,.mero-tc__calendar-day[aria-pressed=true]{background:var(--mero-tc-accent);color:#fff}
+.mero-tc__calendar-day:disabled{opacity:.3;cursor:not-allowed}
+.mero-tc__calendar-empty{min-height:34px}

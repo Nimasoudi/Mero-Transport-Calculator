@@ -1,8 +1,8 @@
 # Feature matrix / ماتریس وضعیت امکانات
 
-This document audits the current development branch, based on the 0.8.0 configurable-options development build. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
+This document audits the current development branch, based on the 0.9.0 WPML custom-string development build. It distinguishes visible form fields from features that are connected to the pricing engine or persist data.
 
-این سند کد واقعی نسخه **0.8.0** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
+این سند کد واقعی نسخه **0.9.0** را بررسی می‌کند و بین فیلدهای قابل‌مشاهده در فرم و قابلیت‌هایی که واقعاً در محاسبه قیمت یا ذخیره اطلاعات دخیل هستند تفاوت می‌گذارد.
 
 ## Implemented / پیاده‌سازی‌شده
 
@@ -19,7 +19,7 @@ This document audits the current development branch, based on the 0.8.0 configur
 | Customer requests | Required customer contact form and processing consent; server-side validation; persistent request number and quote snapshot in a plugin-owned database table | فرم اطلاعات تماس و رضایت پردازش؛ اعتبارسنجی سمت سرور؛ ذخیره درخواست با شماره اختصاصی و snapshot برآورد در جدول اختصاصی افزونه |
 | Request administration | Admin inbox with status filtering, move details, estimate amount and status updates | صندوق درخواست‌ها در پیشخوان با فیلتر وضعیت، جزئیات جابه‌جایی، مبلغ برآورد و امکان تغییر وضعیت |
 | Google Maps | Optional map with click-to-select origin/destination, Places autocomplete and server-verified Google Routes driving distance; manual km mode remains available | نقشه اختیاری با انتخاب نقطه مبدأ و مقصد، تکمیل خودکار آدرس و محاسبه و اعتبارسنجی مسافت جاده‌ای با Routes API در سرور؛ حالت دستی کیلومتر نیز در دسترس است |
-| Localization | Full calculator form UI in English, German and Persian; per-widget language override; global Auto/EN/DE/FA setting; WPML page-language detection with WordPress locale fallback; scoped RTL for Persian; Jalali date picker for Persian and Gregorian dates for EN/DE; strict Jalali input parsing and ISO conversion are covered by automated Node.js tests | رابط فرم ماشین‌حساب به انگلیسی، آلمانی و فارسی؛ انتخاب زبان مستقل برای هر ویجت؛ تنظیم عمومی خودکار/انگلیسی/آلمانی/فارسی؛ تشخیص زبان صفحه از WPML و fallback به locale وردپرس؛ RTL محدود به ماشین‌حساب فارسی؛ تقویم جلالی برای فارسی و تاریخ میلادی برای انگلیسی/آلمانی |
+| Localization | Full calculator form UI in English, German and Persian; per-widget language override; global Auto/EN/DE/FA setting; WPML page-language detection with WordPress locale fallback; optional WPML String Translation registration and lookup for administrator-authored move/space/add-on labels and company name/address; request-language snapshots used for PDF/email locale; scoped RTL for Persian; Jalali date picker for Persian and Gregorian dates for EN/DE | رابط فرم ماشین‌حساب به انگلیسی، آلمانی و فارسی؛ انتخاب زبان مستقل برای هر ویجت؛ تنظیم عمومی خودکار/انگلیسی/آلمانی/فارسی؛ تشخیص زبان صفحه از WPML و fallback به locale وردپرس؛ ثبت و دریافت اختیاری ترجمه برچسب‌های سفارشی نوع جابه‌جایی، اندازه محل، خدمات جانبی و مشخصات شرکت در WPML String Translation؛ ذخیره زبان درخواست برای تولید PDF و ایمیل؛ RTL محدود به ماشین‌حساب فارسی و تقویم جلالی/میلادی |
 | Repository | Bilingual documentation, PHP/JS syntax workflows, Jalali Node.js tests and PHP pricing-option behavior tests | مستندات دوزبانه، گردش‌کار بررسی نحوی PHP/JS، تست‌های Node.js تقویم جلالی و تست‌های PHP منطق گزینه‌های قیمت‌گذاری |
 
 ## Visible but not connected to pricing / نمایشی اما خارج از فرمول قیمت
@@ -31,13 +31,12 @@ This document audits the current development branch, based on the 0.8.0 configur
 
 ## Not implemented yet / هنوز پیاده‌سازی نشده
 
-- Full WPML String Translation coverage for administrator-authored move/space option labels, email templates and company/document templates; custom option labels use the existing optional translation integration where available.
 - Currency catalog, per-calculator currency selection, custom unit catalog or currency conversion.
 - Configurable GDPR data-retention and deletion controls, privacy-policy link/versioning, and third-party map privacy disclosure. The current required checkbox records processing consent only; marketing consent is not collected.
 - Sticky bottom mobile estimate panel; on mobile the summary is moved above the form and is not sticky.
 
 ## Release interpretation / تفسیر نسخه
 
-The plugin remains an early developer MVP, not the complete calculator specification. The implemented option editor is connected to server-side pricing; remaining privacy, translation and live WordPress/Elementor integration work must not be represented as delivered.
+The plugin remains an early developer MVP, not the complete calculator specification. The implemented option editor is connected to server-side pricing; remaining privacy and live WordPress/Elementor integration work must not be represented as delivered.
 
-افزونه همچنان یک MVP اولیه برای توسعه‌دهندگان است، نه نسخه کامل مشخصات ماشین‌حساب. گزینه‌های نوع جابه‌جایی و اندازه محل اکنون به موتور محاسبه سمت سرور متصل‌اند؛ موارد باقی‌مانده مربوط به حریم خصوصی، ترجمه و آزمون یکپارچه وردپرس/المنتور هستند.
+افزونه همچنان یک MVP اولیه برای توسعه‌دهندگان است، نه نسخه کامل مشخصات ماشین‌حساب. گزینه‌های نوع جابه‌جایی و اندازه محل اکنون به موتور محاسبه سمت سرور متصل‌اند؛ موارد باقی‌مانده مربوط به حریم خصوصی و آزمون یکپارچه وردپرس/المنتور هستند.

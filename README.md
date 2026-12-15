@@ -53,7 +53,7 @@ The global settings remain the **Default settings** profile for backward compati
       "stair_fee": 14,
       "mover_fee": 38,
       "tax_percent": 0,
-      "addons": "packing|Full packing|95\\nunpacking|Unpacking|55"
+      "addons": "packing|Full packing|95\nunpacking|Unpacking|55"
     }
   }
 ]

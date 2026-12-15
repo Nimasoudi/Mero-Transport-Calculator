@@ -34,7 +34,7 @@ final class Mero_TC_Maps {
                 'travelMode' => 'DRIVE',
                 'routingPreference' => 'TRAFFIC_UNAWARE',
                 'computeAlternativeRoutes' => false,
-                'languageCode' => determine_locale(),
+                'languageCode' => str_replace( '_', '-', determine_locale() ),
                 'units' => 'METRIC',
             ) ),
         ) );

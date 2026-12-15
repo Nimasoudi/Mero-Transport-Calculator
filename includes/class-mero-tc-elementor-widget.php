@@ -20,7 +20,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         ) );
         $this->add_control( 'profile_id', array(
             'label' => esc_html__( 'Pricing profile', 'mero-transport-calculator' ),
-            'type' => \\Elementor\\Controls_Manager::SELECT,
+            'type' => \Elementor\Controls_Manager::SELECT,
             'options' => Mero_TC_Core::instance()->profile_options(),
             'default' => 'default',
             'description' => esc_html__( 'Choose which saved pricing profile this calculator instance uses.', 'mero-transport-calculator' ),

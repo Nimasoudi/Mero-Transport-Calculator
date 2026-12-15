@@ -80,7 +80,7 @@ final class Mero_TC_Core {
         if ( ! empty( $settings['profiles'] ) && is_array( $settings['profiles'] ) ) {
             foreach ( $settings['profiles'] as $profile ) {
                 if ( ! empty( $profile['id'] ) && ! empty( $profile['name'] ) ) {
-                    $options[ $profile['id'] ] = $profile['name'];
+                    $options[ $profile['id'] ] = Mero_TC_Locale::translate_custom( $profile['name'], Mero_TC_Locale::resolve(), 'Pricing profile name' );
                 }
             }
         }
@@ -169,6 +169,7 @@ final class Mero_TC_Core {
             foreach ( $value['profiles'] as $profile ) {
                 if ( ! is_array( $profile ) ) { continue; }
                 $profile_id = isset( $profile['id'] ) ? sanitize_key( $profile['id'] ) : 'profile';
+                if ( ! empty( $profile['name'] ) ) { Mero_TC_Locale::register_custom_string( $profile['name'], 'Pricing profile name' ); }
                 $profile_settings = isset( $profile['settings'] ) && is_array( $profile['settings'] ) ? $profile['settings'] : $profile;
                 $this->register_wpml_strings_for_settings( $profile_settings, 'Pricing profile ' . $profile_id );
             }

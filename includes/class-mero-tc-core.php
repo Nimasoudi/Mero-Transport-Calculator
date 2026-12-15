@@ -13,6 +13,7 @@ final class Mero_TC_Core {
     private function __construct() {
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
+        add_action( 'admin_enqueue_scripts', array( $this, 'admin_assets' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
         add_action( 'wp_ajax_mero_tc_quote', array( $this, 'ajax_quote' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_quote', array( $this, 'ajax_quote' ) );
@@ -90,6 +91,16 @@ final class Mero_TC_Core {
         register_setting( 'mero_tc_group', self::OPTION, array( $this, 'sanitize_settings' ) );
     }
 
+    public function admin_assets( $hook ) {
+        if ( 'toplevel_page_mero-transport-calculator' !== $hook ) { return; }
+        wp_enqueue_style( 'mero-tc-admin', MERO_TC_URL . 'assets/css/admin-profiles.css', array(), MERO_TC_VERSION );
+        wp_enqueue_script( 'mero-tc-admin', MERO_TC_URL . 'assets/js/admin-profiles.js', array(), MERO_TC_VERSION, true );
+        wp_localize_script( 'mero-tc-admin', 'MeroTCAdmin', array(
+            'maxProfiles' => 30,
+            'confirmRemove' => __( 'Remove this pricing profile?', 'mero-transport-calculator' ),
+        ) );
+    }
+
     public function sanitize_settings( $input ) {
         $defaults = self::defaults();
         $out = array();
@@ -101,23 +112,22 @@ final class Mero_TC_Core {
         }
         $out['addons'] = isset( $input['addons'] ) ? sanitize_textarea_field( $input['addons'] ) : $defaults['addons'];
         $out['profiles'] = array();
-        if ( isset( $input['profiles_json'] ) && is_string( $input['profiles_json'] ) ) {
-            $decoded = json_decode( wp_unslash( $input['profiles_json'] ), true );
-            if ( is_array( $decoded ) ) {
-                $seen = array();
-                foreach ( $decoded as $profile ) {
-                    if ( ! is_array( $profile ) || empty( $profile['id'] ) || empty( $profile['name'] ) || ! isset( $profile['settings'] ) || ! is_array( $profile['settings'] ) ) { continue; }
-                    $id = sanitize_key( $profile['id'] );
-                    if ( '' === $id || 'default' === $id || isset( $seen[ $id ] ) ) { continue; }
-                    $seen[ $id ] = true;
-                    $out['profiles'][] = array(
-                        'id' => $id,
-                        'name' => sanitize_text_field( $profile['name'] ),
-                        'settings' => $this->sanitize_profile_settings( $profile['settings'] ),
-                    );
-                    if ( count( $out['profiles'] ) >= 30 ) { break; }
-                }
-            }
+        $profiles_input = isset( $input['profiles'] ) && is_array( $input['profiles'] ) ? $input['profiles'] : array();
+        // Keep accepting legacy JSON payloads during migration.
+        if ( empty( $profiles_input ) && isset( $input['profiles_json'] ) && is_string( $input['profiles_json'] ) ) {
+            $legacy = json_decode( wp_unslash( $input['profiles_json'] ), true );
+            if ( is_array( $legacy ) ) { $profiles_input = $legacy; }
+        }
+        $seen = array();
+        foreach ( $profiles_input as $profile ) {
+            if ( ! is_array( $profile ) ) { continue; }
+            $id = isset( $profile['id'] ) ? sanitize_key( $profile['id'] ) : '';
+            $name = isset( $profile['name'] ) ? sanitize_text_field( $profile['name'] ) : '';
+            $profile_settings = isset( $profile['settings'] ) && is_array( $profile['settings'] ) ? $profile['settings'] : $profile;
+            if ( '' === $id || 'default' === $id || '' === $name || isset( $seen[ $id ] ) ) { continue; }
+            $seen[ $id ] = true;
+            $out['profiles'][] = array( 'id' => $id, 'name' => $name, 'settings' => $this->sanitize_profile_settings( $profile_settings ) );
+            if ( count( $out['profiles'] ) >= 30 ) { break; }
         }
         return $out;
     }
@@ -125,26 +135,59 @@ final class Mero_TC_Core {
     public function settings_page() {
         if ( ! current_user_can( 'manage_options' ) ) { return; }
         $s = $this->settings();
+        $profiles = ! empty( $s['profiles'] ) && is_array( $s['profiles'] ) ? $s['profiles'] : array();
         ?>
-        <div class="wrap">
+        <div class="wrap mero-tc-admin">
             <h1><?php esc_html_e( 'Mero Transport Calculator', 'mero-transport-calculator' ); ?></h1>
-            <p><?php esc_html_e( 'Configure the default estimate rates. Each amount uses the selected calculator currency; no currency conversion is performed.', 'mero-transport-calculator' ); ?></p>
+            <p><?php esc_html_e( 'Configure default rates and create independent pricing profiles for calculator widgets.', 'mero-transport-calculator' ); ?></p>
             <form method="post" action="options.php">
                 <?php settings_fields( 'mero_tc_group' ); ?>
-                <table class="form-table" role="presentation">
-                    <tr><th><label for="mero-tc-currency"><?php esc_html_e( 'Currency symbol', 'mero-transport-calculator' ); ?></label></th><td><input id="mero-tc-currency" name="<?php echo esc_attr( self::OPTION ); ?>[currency_symbol]" value="<?php echo esc_attr( $s['currency_symbol'] ); ?>" class="regular-text"></td></tr>
-                    <tr><th><?php esc_html_e( 'Currency position', 'mero-transport-calculator' ); ?></th><td><select name="<?php echo esc_attr( self::OPTION ); ?>[currency_position]"><option value="right" <?php selected( $s['currency_position'], 'right' ); ?>><?php esc_html_e( 'After amount', 'mero-transport-calculator' ); ?></option><option value="left" <?php selected( $s['currency_position'], 'left' ); ?>><?php esc_html_e( 'Before amount', 'mero-transport-calculator' ); ?></option></select></td></tr>
-                    <?php
-                    $labels = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' );
-                    foreach ( $labels as $key => $label ) : ?>
-                    <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
-                    <?php endforeach; ?>
-                    <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="8" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea><p class="description">packing|Full packing|80</p></td></tr>
-                    <tr><th><label for="mero-tc-profiles"><?php esc_html_e( 'Additional calculator profiles (JSON)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-profiles" rows="14" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[profiles_json]"><?php echo esc_textarea( wp_json_encode( isset( $s['profiles'] ) ? $s['profiles'] : array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) ); ?></textarea><p class="description"><?php esc_html_e( 'Each profile has an id, name and settings object. Supported settings: currency_symbol, currency_position, base_fee, rate_per_km, stair_fee, mover_fee, tax_percent and addons. Existing global settings remain the default profile.', 'mero-transport-calculator' ); ?></p></td></tr>
-                </table>
+                <section class="mero-tc-admin__section">
+                    <h2><?php esc_html_e( 'Default pricing', 'mero-transport-calculator' ); ?></h2>
+                    <p class="description"><?php esc_html_e( 'Fallback rates for existing widgets and shortcodes without a selected profile.', 'mero-transport-calculator' ); ?></p>
+                    <table class="form-table" role="presentation">
+                        <tr><th><label for="mero-tc-currency"><?php esc_html_e( 'Currency symbol', 'mero-transport-calculator' ); ?></label></th><td><input id="mero-tc-currency" name="<?php echo esc_attr( self::OPTION ); ?>[currency_symbol]" value="<?php echo esc_attr( $s['currency_symbol'] ); ?>" class="regular-text"></td></tr>
+                        <tr><th><?php esc_html_e( 'Currency position', 'mero-transport-calculator' ); ?></th><td><select name="<?php echo esc_attr( self::OPTION ); ?>[currency_position]"><option value="right" <?php selected( $s['currency_position'], 'right' ); ?>><?php esc_html_e( 'After amount', 'mero-transport-calculator' ); ?></option><option value="left" <?php selected( $s['currency_position'], 'left' ); ?>><?php esc_html_e( 'Before amount', 'mero-transport-calculator' ); ?></option></select></td></tr>
+                        <?php $labels = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' ); foreach ( $labels as $key => $label ) : ?>
+                        <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
+                        <?php endforeach; ?>
+                        <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Default add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="5" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea></td></tr>
+                    </table>
+                </section>
+                <section class="mero-tc-admin__section">
+                    <div class="mero-tc-admin__section-head"><div><h2><?php esc_html_e( 'Pricing profiles', 'mero-transport-calculator' ); ?></h2><p class="description"><?php esc_html_e( 'Create up to 30 profiles. Assign each profile to an Elementor widget or shortcode.', 'mero-transport-calculator' ); ?></p></div><button type="button" class="button button-secondary" data-mero-add-profile><?php esc_html_e( 'Add profile', 'mero-transport-calculator' ); ?></button></div>
+                    <div class="mero-tc-profiles" data-mero-profiles>
+                        <?php foreach ( $profiles as $index => $profile ) : $ps = wp_parse_args( isset( $profile['settings'] ) ? $profile['settings'] : array(), self::defaults() ); $this->render_profile_card( $index, $profile, $ps ); endforeach; ?>
+                    </div>
+                    <p class="description"><?php esc_html_e( 'Profile IDs must be unique. Use lowercase letters, numbers, hyphens or underscores.', 'mero-transport-calculator' ); ?></p>
+                </section>
                 <?php submit_button(); ?>
             </form>
+            <script type="text/html" id="tmpl-mero-tc-profile"><?php $this->render_profile_card( '__INDEX__', array( 'id' => '', 'name' => '' ), self::defaults(), true ); ?></script>
         </div>
+        <?php
+    }
+
+    private function render_profile_card( $index, $profile, $settings, $template = false ) {
+        $base = self::OPTION . '[profiles][' . $index . ']';
+        $id = $template ? '' : ( isset( $profile['id'] ) ? $profile['id'] : '' );
+        $name = $template ? '' : ( isset( $profile['name'] ) ? $profile['name'] : '' );
+        ?>
+        <article class="mero-tc-profile" data-mero-profile>
+            <header class="mero-tc-profile__head"><strong><?php esc_html_e( 'Pricing profile', 'mero-transport-calculator' ); ?></strong><button type="button" class="button-link-delete" data-mero-remove-profile><?php esc_html_e( 'Remove', 'mero-transport-calculator' ); ?></button></header>
+            <div class="mero-tc-profile__identity">
+                <label><?php esc_html_e( 'Profile name', 'mero-transport-calculator' ); ?><input required type="text" name="<?php echo esc_attr( $base ); ?>[name]" value="<?php echo esc_attr( $name ); ?>" placeholder="Hamburg Standard"></label>
+                <label><?php esc_html_e( 'Profile ID', 'mero-transport-calculator' ); ?><input required pattern="[a-z0-9_-]+" type="text" name="<?php echo esc_attr( $base ); ?>[id]" value="<?php echo esc_attr( $id ); ?>" placeholder="hamburg-standard"><small><?php esc_html_e( 'Unique identifier used by Elementor and shortcode.', 'mero-transport-calculator' ); ?></small></label>
+            </div>
+            <div class="mero-tc-profile__grid">
+                <label><?php esc_html_e( 'Currency symbol', 'mero-transport-calculator' ); ?><input required type="text" name="<?php echo esc_attr( $base ); ?>[settings][currency_symbol]" value="<?php echo esc_attr( $settings['currency_symbol'] ); ?>"></label>
+                <label><?php esc_html_e( 'Currency position', 'mero-transport-calculator' ); ?><select name="<?php echo esc_attr( $base ); ?>[settings][currency_position]"><option value="right" <?php selected( $settings['currency_position'], 'right' ); ?>><?php esc_html_e( 'After amount', 'mero-transport-calculator' ); ?></option><option value="left" <?php selected( $settings['currency_position'], 'left' ); ?>><?php esc_html_e( 'Before amount', 'mero-transport-calculator' ); ?></option></select></label>
+                <?php $fields = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' ); foreach ( $fields as $key => $label ) : ?>
+                <label><?php echo esc_html( $label ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base ); ?>[settings][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[$key] ); ?>"></label>
+                <?php endforeach; ?>
+            </div>
+            <label class="mero-tc-profile__addons"><?php esc_html_e( 'Add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?><textarea rows="4" name="<?php echo esc_attr( $base ); ?>[settings][addons]"><?php echo esc_textarea( $settings['addons'] ); ?></textarea></label>
+        </article>
         <?php
     }
 

@@ -75,6 +75,13 @@
                 if (distance) distance.value = response.data.distance_km;
                 form.dataset.routeReady = '1';
                 if (status) status.textContent = response.data.distance_km + ' km · ' + response.data.duration_text;
+                if (response.data.encoded_polyline && root._meroMap && google.maps.geometry) {
+                    if (root._meroRouteLine) root._meroRouteLine.setMap(null);
+                    root._meroRouteLine = new google.maps.Polyline({ path: google.maps.geometry.encoding.decodePath(response.data.encoded_polyline), geodesic: true, strokeColor: '#2563eb', strokeOpacity: 0.9, strokeWeight: 5, map: root._meroMap });
+                    var bounds = new google.maps.LatLngBounds();
+                    root._meroRouteLine.getPath().forEach(function (point) { bounds.extend(point); });
+                    root._meroMap.fitBounds(bounds);
+                }
                 update(form);
             })
             .catch(function (error) { form.dataset.routeReady = ''; if (status) status.textContent = error.message; })
@@ -120,7 +127,7 @@
     function loadMaps() {
         if (!MeroTC.maps || !MeroTC.maps.enabled || !MeroTC.maps.browserKey || window.google) return;
         var script = document.createElement('script');
-        script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(MeroTC.maps.browserKey) + '&libraries=places&callback=meroTcMapsReady';
+        script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(MeroTC.maps.browserKey) + '&libraries=places,geometry&callback=meroTcMapsReady';
         script.async = true; script.defer = true; document.head.appendChild(script);
     }
     document.addEventListener('click', function (event) {

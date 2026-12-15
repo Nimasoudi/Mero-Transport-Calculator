@@ -405,6 +405,7 @@ final class Mero_TC_Core {
             'from_address' => isset( $input['from_address'] ) ? $this->limit_text( sanitize_text_field( $input['from_address'] ), 180 ) : '',
             'to_address' => isset( $input['to_address'] ) ? $this->limit_text( sanitize_text_field( $input['to_address'] ), 180 ) : '',
             'addons' => $selected_addons,
+            'addons_detail' => array_values( array_map( static function ( $addon ) { return array( 'key' => $addon['key'], 'label' => $addon['label'], 'price' => (float) $addon['price'] ); }, array_filter( $this->get_addons( $settings ), static function ( $addon ) use ( $selected_addons ) { return in_array( $addon['key'], $selected_addons, true ); } ) ) ),
             'message' => isset( $input['message'] ) ? $this->limit_text( sanitize_textarea_field( $input['message'] ), 500 ) : '',
         );
         $quote = array(

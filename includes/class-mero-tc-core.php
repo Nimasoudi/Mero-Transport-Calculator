@@ -142,6 +142,17 @@ final class Mero_TC_Core {
                 'price' => __( 'Price', 'mero-transport-calculator' ),
                 'remove' => __( 'Remove', 'mero-transport-calculator' ),
             ),
+            'optionLabels' => array(
+                'key' => __( 'Key', 'mero-transport-calculator' ),
+                'keySize' => __( 'Size key (numeric)', 'mero-transport-calculator' ),
+                'label' => __( 'Label', 'mero-transport-calculator' ),
+                'multiplier' => __( 'Multiplier', 'mero-transport-calculator' ),
+                'fixedFee' => __( 'Fixed fee', 'mero-transport-calculator' ),
+                'movers' => __( 'Recommended movers', 'mero-transport-calculator' ),
+                'order' => __( 'Order', 'mero-transport-calculator' ),
+                'enabled' => __( 'Enabled', 'mero-transport-calculator' ),
+                'remove' => __( 'Remove', 'mero-transport-calculator' ),
+            ),
         ) );
     }
 
@@ -261,8 +272,11 @@ final class Mero_TC_Core {
 
     private function render_pricing_rules_editor( $base, $settings ) {
         $rules = Mero_TC_Pricing_Engine::sanitize( isset( $settings['pricing_rules'] ) ? $settings['pricing_rules'] : null );
-        $move_types = Mero_TC_Pricing_Engine::ordered_options( $rules['move_types'] );
-        $space_sizes = Mero_TC_Pricing_Engine::ordered_options( $rules['space_sizes'] );
+        $move_types = $rules['move_types'];
+        $space_sizes = $rules['space_sizes'];
+        $sort_options = static function ( $a, $b ) { return (int) $a['order'] <=> (int) $b['order']; };
+        uasort( $move_types, $sort_options );
+        uasort( $space_sizes, $sort_options );
         ?>
         <div class="mero-tc-option-editor" data-mero-option-editor>
             <section class="mero-tc-option-group">

@@ -164,19 +164,19 @@ final class Mero_TC_Core {
 
     public function register_wpml_strings( $old_value, $value ) {
         if ( ! is_array( $value ) ) { return; }
-        $this->register_wpml_strings_for_settings( $value, 'Default pricing' );
+        $this->register_wpml_strings_for_settings( $value );
         if ( ! empty( $value['profiles'] ) && is_array( $value['profiles'] ) ) {
             foreach ( $value['profiles'] as $profile ) {
                 if ( ! is_array( $profile ) ) { continue; }
                 $profile_id = isset( $profile['id'] ) ? sanitize_key( $profile['id'] ) : 'profile';
                 if ( ! empty( $profile['name'] ) ) { Mero_TC_Locale::register_custom_string( $profile['name'], 'Pricing profile name' ); }
                 $profile_settings = isset( $profile['settings'] ) && is_array( $profile['settings'] ) ? $profile['settings'] : $profile;
-                $this->register_wpml_strings_for_settings( $profile_settings, 'Pricing profile ' . $profile_id );
+                $this->register_wpml_strings_for_settings( $profile_settings );
             }
         }
     }
 
-    private function register_wpml_strings_for_settings( $settings, $scope ) {
+    private function register_wpml_strings_for_settings( $settings ) {
         foreach ( array( 'company_name' => 'Company name', 'company_address' => 'Company address' ) as $key => $label ) {
             if ( isset( $settings[ $key ] ) ) {
                 Mero_TC_Locale::register_custom_string( $settings[ $key ], $label );

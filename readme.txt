@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,22 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Add localized, accessible increment/decrement controls for pickup and drop-off floors.
 * Show the current manual distance slider value and improve add-on card selected/focus states.
 
+= 1.2.4 =
+* Make choice-card arrow navigation follow the visual direction in RTL layouts.
+* Add Home/End keyboard shortcuts to move to and select the first or last choice.
+
 == Changelog ==
+
+= 1.2.4 =
+* Improve RTL keyboard navigation for move-type and space-size choice cards.
+* Support Home/End navigation while preserving selected-state and native select synchronization.
+
+= 1.2.3 =
+* Add localized, accessible increment/decrement controls for pickup and drop-off floors.
+* Show the current manual distance slider value and improve add-on card selected/focus states.
+
+= 1.2.2 =
+* Add an accessible, localized collapsible price breakdown to the sticky mobile estimate panel.
 
 = 1.2.1 =
 * Improve the live estimate panel with a live summary of distance, movers, stairs and selected additional services.
@@ -77,42 +92,9 @@ No. The displayed amount is an indicative, non-binding estimate.
 = 1.0.0 =
 * Add built-in Persian and German translations for plugin gettext strings.
 * Cover administration settings, Elementor controls, request inbox, PDF documents and customer/admin email notifications.
-* Apply translations using the active WordPress locale; leave other text domains unchanged.
-* Add automated translation fallback tests that run without WPML.
+* Apply built-in translations without requiring WPML.
 
-= 0.9.0 =
-* Register custom move-type, space-size, add-on and company labels with WPML String Translation when available.
-* Save the calculator language with each customer request and use it for PDF documents and notification emails.
-* Translate custom labels and company details in the request inbox, generated PDFs and emails.
-* Add automated WPML registration, lookup and locale-switching tests.
+== Upgrade Notice ==
 
-= 0.8.0 =
-* Add visual management of move types and space sizes per default settings and pricing profile.
-* Add custom options, labels, enabled state, ordering, multipliers, fixed fees and recommended mover counts.
-* Validate selected options and pricing values on the server; preserve legacy JSON pricing settings.
-* Add PHP pricing behavior tests and check the admin JavaScript in CI.
-
-= 0.7.1 =
-* Add automated Jalali/Gregorian conversion tests and stricter Jalali input validation.
-* Add per-widget Elementor content and design controls.
-* Add full English, German and Persian calculator UI with WPML language detection.
-
-= 0.7.0 =
-* Add per-widget Elementor content and design controls.
-
-= 0.6.0 =
-* Add English, German and Persian calculator UI.
-* Add automatic WPML/WordPress language detection and per-widget language override.
-* Add Jalali date picker for Persian and localized Gregorian dates for English/German.
-
-
-= 0.2.0 =
-* Added independent pricing profiles and configurable server-side pricing rules.
-* Added customer estimate requests, unique request numbers and admin status management.
-* Added required processing consent and request validation.
-
-= 0.1.0 =
-* Initial developer preview.
-* Elementor widget and shortcode.
-* Configurable rates, add-ons and currency display.
-* Server-side quote calculation.
+= 1.2.4 =
+Choice-card keyboard navigation now follows RTL direction and supports Home/End shortcuts.

@@ -280,6 +280,30 @@
             form.dataset.referenceUiReady = '1';
             var labels = translations[root.dataset.language || 'en'] || translations.en;
             renderMoveDetails(form);
+
+            var summary = root.querySelector('.mero-tc__summary');
+            var total = summary && summary.querySelector('[data-mero-total]');
+            if (summary && total && !summary.querySelector('[data-mero-summary-toggle]')) {
+                var language = root.dataset.language || 'en';
+                var toggleLabels = {
+                    en: ['Show price breakdown', 'Hide price breakdown'],
+                    de: ['Preisaufschlüsselung anzeigen', 'Preisaufschlüsselung ausblenden'],
+                    fa: ['نمایش جزئیات قیمت', 'بستن جزئیات قیمت']
+                };
+                var words = toggleLabels[language] || toggleLabels.en;
+                var toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'mero-tc__summary-toggle';
+                toggle.setAttribute('data-mero-summary-toggle', '');
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.textContent = words[0];
+                toggle.addEventListener('click', function () {
+                    var expanded = summary.classList.toggle('mero-tc__summary--expanded');
+                    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                    toggle.textContent = expanded ? words[1] : words[0];
+                });
+                total.insertAdjacentElement('afterend', toggle);
+            }
             var firstChoice = form.querySelector('select[name="move_type"]');
             if (firstChoice) {
                 var heading = document.createElement('div');

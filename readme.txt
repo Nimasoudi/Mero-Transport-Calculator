@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,9 @@ No. Configure one currency symbol and use that currency for all rates.
 
 = Is the estimate a binding offer? =
 No. The displayed amount is an indicative, non-binding estimate.
+
+= 1.2.2 =
+* Add an accessible, localized collapsible price breakdown to the sticky mobile estimate panel.
 
 == Changelog ==
 

@@ -18,6 +18,8 @@
 # Changelog
 
 ## Unreleased
+- Add WordPress integration coverage for server-side quote calculations, including distance tiers, configurable options, add-ons, discounts, tax and named pricing profiles.
+- Verify quote endpoints reject invalid profile tokens and unknown profiles, and ignore client-supplied price overrides.
 
 ## 1.0.1 — Translation coverage audit
 - Complete Persian and German translations for Google Maps validation messages and Elementor style-control labels.

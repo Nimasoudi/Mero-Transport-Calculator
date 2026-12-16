@@ -30,3 +30,24 @@ test('mobile layout keeps the estimate panel available and switches choice cards
     assert.match(css, /@media\(max-width:767px\)[\s\S]*?\.mero-tc__summary\{position:sticky/);
     assert.match(css, /\.mero-tc__choice-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
+
+test('live estimate exposes move distance, mover count, stairs and selected add-ons', () => {
+    assert.match(js, /function renderMoveDetails\(form\)/);
+    assert.match(js, /data-detail-value/);
+    assert.match(js, /stairsFrom \+ ' \+ ' \+ stairsTo/);
+    assert.match(js, /selectedServices/);
+});
+
+test('choice cards support arrow-key navigation and synchronize with the native select', () => {
+    assert.match(js, /function syncChoiceCards\(select, group\)/);
+    assert.match(js, /ArrowRight/);
+    assert.match(js, /ArrowLeft/);
+    assert.match(js, /card\.tabIndex = option\.selected \? 0 : -1/);
+});
+
+test('distance slider updates its accessible value and debounces quote requests', () => {
+    assert.match(js, /function scheduleUpdate\(form\)/);
+    assert.match(js, /setTimeout\(function \(\)[\s\S]*?220/);
+    assert.match(js, /aria-valuetext/);
+    assert.match(css, /\.mero-tc__range input\[type=range\]:focus-visible/);
+});

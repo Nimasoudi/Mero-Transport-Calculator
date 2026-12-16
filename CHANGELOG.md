@@ -1,3 +1,12 @@
+## 1.2.1 — Calculator interaction and estimate-summary polish
+
+- Add a live, localized move-details summary for distance, mover count, pickup/drop-off stairs and selected add-on count.
+- Add keyboard arrow navigation and synchronized selected state for move-type and space-size choice cards.
+- Debounce distance-slider quote recalculation to avoid sending a request for every pointer movement.
+- Expose the slider's current value through its accessible value text and improve focus/reduced-motion styling.
+- Correct the WordPress readme Stable tag metadata and update its feature description.
+- Bump the plugin version to 1.2.1.
+
 ## 1.2.0 — Reference calculator UI restoration
 
 - Restore the warm cream, white form and dark live-estimate visual system from the approved design reference.

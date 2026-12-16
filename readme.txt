@@ -3,7 +3,8 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.2.0nse: GPLv2 or later
+Stable tag: 1.2.1
+License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 A single-page transport estimate calculator with an Elementor widget, configurable rates, and editable move-type and space-size options.
@@ -16,7 +17,7 @@ Version 1.1.0 adds configurable customer-request retention, scheduled deletion o
 
 English is the source language. Built-in Persian and German catalogs cover the calculator interface and the plugin's WordPress administration, request inbox, PDF and email strings without requiring WPML. WPML String Translation remains optional for administrator-defined labels and company details.
 
-This is an early developer MVP. Google Maps routing, a Persian Jalali date picker, customer/admin email notifications, estimate and optional pro-forma PDF documents, multilingual English/German/Persian UI, WPML language detection, and per-widget Elementor design controls are included. WPML String Translation optionally registers custom move/space/add-on labels and company details; configurable data-retention controls remain planned.
+This is an early developer MVP. Google Maps routing, a Persian Jalali date picker, customer/admin email notifications, estimate and optional pro-forma PDF documents, multilingual English/German/Persian UI, WPML language detection, and per-widget Elementor design controls are included. WPML String Translation optionally registers custom move/space/add-on labels and company details. Configurable data retention, customer data export/erasure and request anonymization controls are included.
 
 == Installation ==
 
@@ -37,6 +38,18 @@ No. Configure one currency symbol and use that currency for all rates.
 No. The displayed amount is an indicative, non-binding estimate.
 
 == Changelog ==
+
+= 1.2.1 =
+* Improve the live estimate panel with a live summary of distance, movers, stairs and selected additional services.
+* Add keyboard arrow-key navigation and state synchronization for selectable move and space cards.
+* Debounce quote recalculation while adjusting the distance slider and expose its current value accessibly.
+* Improve reduced-motion support and distance-slider focus styling.
+* Correct the Stable tag metadata.
+
+= 1.2.0 =
+* Restore the approved reference calculator visual system with a warm canvas, white form, orange accent and dark estimate panel.
+* Add selectable move-type and space-size cards and localized three-stage headings.
+* Restyle additional services and improve responsive layout and form controls.
 
 = 1.1.0 =
 * Add configurable request retention with daily deletion or anonymization; automatic cleanup is disabled by default.

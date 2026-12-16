@@ -261,20 +261,23 @@ class Mero_TC_Pricing_Integration_Test extends WP_Ajax_UnitTestCase {
         $this->assertEquals( 340.0, $response['data']['total_raw'] );
     }
 
-    public function test_quote_endpoint_rejects_invalid_profile_tokens_and_unknown_profiles() {
+    public function test_quote_endpoint_rejects_invalid_profile_tokens() {
         $this->save_settings();
 
-        $invalid_token = $this->quote_payload( 'default', array( 'profile_token' => 'invalid-token' ) );
-        $invalid_response = $this->request_quote( $invalid_token );
+        $response = $this->request_quote( $this->quote_payload( 'default', array( 'profile_token' => 'invalid-token' ) ) );
 
-        $this->assertIsArray( $invalid_response );
-        $this->assertFalse( $invalid_response['success'] );
+        $this->assertIsArray( $response );
+        $this->assertFalse( $response['success'] );
+        $this->assertStringContainsString( 'token', strtolower( $response['data']['message'] ) );
+    }
 
-        $unknown_profile = $this->quote_payload( 'missing-profile' );
-        $unknown_response = $this->request_quote( $unknown_profile );
+    public function test_quote_endpoint_rejects_unknown_pricing_profiles() {
+        $this->save_settings();
 
-        $this->assertIsArray( $unknown_response );
-        $this->assertFalse( $unknown_response['success'] );
-        $this->assertStringContainsString( 'profile', strtolower( $unknown_response['data']['message'] ) );
+        $response = $this->request_quote( $this->quote_payload( 'missing-profile' ) );
+
+        $this->assertIsArray( $response );
+        $this->assertFalse( $response['success'] );
+        $this->assertStringContainsString( 'profile', strtolower( $response['data']['message'] ) );
     }
 }

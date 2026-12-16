@@ -1,3 +1,10 @@
+## 1.2.2 — Compact mobile estimate panel
+
+- Keep the live estimate total visible in the sticky mobile panel while allowing customers to expand or collapse the detailed price breakdown.
+- Localize the toggle labels for English, German and Persian and expose its state through `aria-expanded`.
+- Preserve the full price breakdown on desktop and leave quote calculations and submitted data unchanged.
+- Add regression coverage for the mobile disclosure behavior and bump the plugin version to 1.2.2.
+
 ## 1.2.1 — Calculator interaction and estimate-summary polish
 
 - Add a live, localized move-details summary for distance, mover count, pickup/drop-off stairs and selected add-on count.

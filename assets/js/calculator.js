@@ -10,6 +10,74 @@
         data.append('nonce', MeroTC.nonce);
         return data;
     }
+    var quoteTimers = new WeakMap();
+    function scheduleUpdate(form) {
+        if (quoteTimers.has(form)) window.clearTimeout(quoteTimers.get(form));
+        quoteTimers.set(form, window.setTimeout(function () {
+            quoteTimers.delete(form);
+            update(form);
+        }, 220));
+    }
+    function renderMoveDetails(form) {
+        var root = form.closest('.mero-tc');
+        var summary = root && root.querySelector('.mero-tc__summary');
+        if (!summary) return;
+        var language = root.dataset.language || 'en';
+        var words = {
+            en: ['Move details', 'Distance', 'Movers', 'Stairs', 'Services'],
+            de: ['Umzugsdetails', 'Entfernung', 'Helfer', 'Etagen', 'Leistungen'],
+            fa: ['جزئیات جابه‌جایی', 'مسافت', 'نیروها', 'طبقات', 'خدمات']
+        };
+        var labels = words[language] || words.en;
+        var getValue = function (name, fallback) {
+            var field = form.querySelector('[name="' + name + '"]');
+            return field && field.value !== '' ? field.value : fallback;
+        };
+        var distance = getValue('distance', '0');
+        var movers = getValue('movers', '0');
+        var stairsFrom = getValue('stairs_from', '0');
+        var stairsTo = getValue('stairs_to', '0');
+        var selectedServices = form.querySelectorAll('input[name="addons[]"]:checked').length;
+        var panel = summary.querySelector('.mero-tc__move-details');
+        if (!panel) {
+            panel = document.createElement('div');
+            panel.className = 'mero-tc__move-details';
+            panel.setAttribute('aria-label', labels[0]);
+            var title = document.createElement('strong');
+            title.className = 'mero-tc__move-details-title';
+            title.textContent = labels[0];
+            panel.appendChild(title);
+            var list = document.createElement('div');
+            list.className = 'mero-tc__move-details-grid';
+            ['distance', 'movers', 'stairs', 'services'].forEach(function (key) {
+                var item = document.createElement('div');
+                item.className = 'mero-tc__move-detail';
+                var label = document.createElement('span');
+                label.setAttribute('data-detail-label', key);
+                var value = document.createElement('b');
+                value.setAttribute('data-detail-value', key);
+                item.appendChild(label);
+                item.appendChild(value);
+                list.appendChild(item);
+            });
+            panel.appendChild(list);
+            var firstLine = summary.querySelector('.mero-tc__line');
+            summary.insertBefore(panel, firstLine || summary.querySelector('[data-mero-status]'));
+        }
+        panel.querySelector('.mero-tc__move-details-title').textContent = labels[0];
+        var keys = ['distance', 'movers', 'stairs', 'services'];
+        var values = [distance + ' km', movers, stairsFrom + ' + ' + stairsTo, String(selectedServices)];
+        keys.forEach(function (key, index) {
+            var label = panel.querySelector('[data-detail-label="' + key + '"]');
+            var value = panel.querySelector('[data-detail-value="' + key + '"]');
+            if (label) label.textContent = labels[index + 1];
+            if (value) value.textContent = values[index];
+        });
+        var range = form.querySelector('[data-distance-range]');
+        if (range) range.setAttribute('aria-valuetext', distance + ' km');
+        var output = form.querySelector('[data-distance-output]');
+        if (output) output.textContent = distance + ' km';
+    }
     function update(form) {
         var root = form.closest('.mero-tc');
         if (!root) return;
@@ -173,6 +241,7 @@
                     moversInput.value = selectedSize.getAttribute('data-recommended-movers');
                 }
             }
+            renderMoveDetails(form);
             update(form);
         }
     });
@@ -182,10 +251,21 @@
             var form = event.target.closest('form');
             var distance = form && form.querySelector('[name="distance"]');
             if (distance) distance.value = event.target.value;
-            if (form) update(form);
+            if (form) {
+                renderMoveDetails(form);
+                scheduleUpdate(form);
+            }
         }
     });
 
+    function syncChoiceCards(select, group) {
+        Array.prototype.forEach.call(group.querySelectorAll('[role="radio"]'), function (card, index) {
+            var option = select.options[index];
+            var selected = !!option && option.value === select.value;
+            card.setAttribute('aria-checked', selected ? 'true' : 'false');
+            card.tabIndex = selected ? 0 : -1;
+        });
+    }
     function enhanceReferenceUI() {
         var translations = {
             en: ['Tell us about your move', 'Add-ons (optional)', 'Where should we send your quote?'],
@@ -197,6 +277,7 @@
             if (!form || form.dataset.referenceUiReady === '1') return;
             form.dataset.referenceUiReady = '1';
             var labels = translations[root.dataset.language || 'en'] || translations.en;
+            renderMoveDetails(form);
             var firstChoice = form.querySelector('select[name="move_type"]');
             if (firstChoice) {
                 var heading = document.createElement('div');
@@ -225,13 +306,23 @@
                     card.className = 'mero-tc__choice-card';
                     card.setAttribute('role', 'radio');
                     card.setAttribute('aria-checked', option.selected ? 'true' : 'false');
+                    card.tabIndex = option.selected ? 0 : -1;
                     card.textContent = option.textContent;
                     card.addEventListener('click', function () {
                         select.value = option.value;
-                        Array.prototype.forEach.call(group.querySelectorAll('[role="radio"]'), function (item) {
-                            item.setAttribute('aria-checked', item === card ? 'true' : 'false');
-                        });
+                        syncChoiceCards(select, group);
                         select.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    card.addEventListener('keydown', function (event) {
+                        var keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
+                        if (keys.indexOf(event.key) === -1) return;
+                        event.preventDefault();
+                        var cards = Array.prototype.slice.call(group.querySelectorAll('[role="radio"]'));
+                        var current = cards.indexOf(card);
+                        var direction = (event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : -1;
+                        var next = cards[(current + direction + cards.length) % cards.length];
+                        next.focus();
+                        next.click();
                     });
                     group.appendChild(card);
                 });
@@ -239,6 +330,7 @@
                 select.tabIndex = -1;
                 select.setAttribute('aria-hidden', 'true');
                 label.appendChild(group);
+                select.addEventListener('change', function () { syncChoiceCards(select, group); });
                 select.dataset.cardsReady = '1';
             });
             var addonFieldset = Array.prototype.find.call(form.querySelectorAll('fieldset'), function (fieldset) {

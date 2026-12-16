@@ -21,6 +21,9 @@ The suite verifies:
 - Customer and administrator notification emails intercepted through WordPress `pre_wp_mail`, including PDF attachment verification, temporary-file cleanup and disabled-notification behavior.
 - Quote calculations through the real WordPress AJAX hook, including saved base fees, distance and long-distance rates, stairs, movers, configured add-ons, tax, move-type multipliers/fixed fees, space-size fees, early-booking discounts and named pricing profiles.
 - Rejection of invalid pricing-profile tokens and unknown profiles, and confirmation that client-supplied price fields cannot override saved server settings.
+- WordPress personal-data export pagination and inclusion of the recorded consent-notice version.
+- WordPress personal-data erasure by normalized email without deleting another customer's records.
+- Retention cleanup with the default-off setting, permanent deletion of expired records, and anonymization that removes direct identifiers and addresses while retaining non-personal quote details.
 - Loading the real Elementor plugin alongside the calculator.
 - Registration of the Mero calculator widget in Elementor's widget manager.
 - Availability of content, language, pricing-profile and visibility controls.

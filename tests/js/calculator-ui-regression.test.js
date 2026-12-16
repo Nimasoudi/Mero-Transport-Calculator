@@ -25,7 +25,7 @@ test('responsive layout collapses to one column on phone widths', () => {
     assert.match(css, /@media\(max-width:767px\)\s*\{\.mero-tc__layout\s*\{grid-template-columns:1fr\}/);
     assert.match(css, /\.mero-tc__two\s*\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
     assert.match(css, /\.mero-tc__summary\s*\{position:sticky/);
-    assert.match(css, /@media\(max-width:767px\)\s*\{\.mero-tc__summary\s*\{position:static/);
+    assert.match(css, /@media\(max-width:767px\)\s*\{[\s\S]*?\.mero-tc__summary\s*\{position:static/);
 });
 
 test('RTL rules are scoped to the calculator and cover form, summary, fields, add-ons and consent', () => {

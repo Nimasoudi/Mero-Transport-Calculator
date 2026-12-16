@@ -3,8 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.1.0
-License: GPLv2 or later
+Stable tag: 1.2.0nse: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 A single-page transport estimate calculator with an Elementor widget, configurable rates, and editable move-type and space-size options.

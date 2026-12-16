@@ -185,4 +185,85 @@
             if (form) update(form);
         }
     });
+
+    function enhanceReferenceUI() {
+        var translations = {
+            en: ['Tell us about your move', 'Add-ons (optional)', 'Where should we send your quote?'],
+            de: ['Erzählen Sie uns von Ihrem Umzug', 'Zusatzleistungen (optional)', 'Wohin dürfen wir Ihr Angebot senden?'],
+            fa: ['اطلاعات جابه‌جایی شما', 'خدمات جانبی (اختیاری)', 'اطلاعات تماس شما']
+        };
+        document.querySelectorAll('.mero-tc').forEach(function (root) {
+            var form = root.querySelector('.mero-tc__form');
+            if (!form || form.dataset.referenceUiReady === '1') return;
+            form.dataset.referenceUiReady = '1';
+            var labels = translations[root.dataset.language || 'en'] || translations.en;
+            var firstChoice = form.querySelector('select[name="move_type"]');
+            if (firstChoice) {
+                var heading = document.createElement('div');
+                heading.className = 'mero-tc__step-heading';
+                heading.setAttribute('data-mero-step', '1');
+                var number = document.createElement('span');
+                number.className = 'mero-tc__step-number';
+                number.textContent = '1';
+                var title = document.createElement('span');
+                title.textContent = labels[0];
+                heading.appendChild(number);
+                heading.appendChild(title);
+                form.insertBefore(heading, firstChoice.closest('label'));
+            }
+            ['move_type', 'space_size'].forEach(function (name) {
+                var select = form.querySelector('select[name="' + name + '"]');
+                if (!select || select.dataset.cardsReady === '1') return;
+                var label = select.closest('label');
+                var group = document.createElement('div');
+                group.className = 'mero-tc__choice-grid';
+                group.setAttribute('role', 'radiogroup');
+                group.setAttribute('aria-label', label ? label.firstChild.textContent.trim() : name);
+                Array.prototype.forEach.call(select.options, function (option) {
+                    var card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'mero-tc__choice-card';
+                    card.setAttribute('role', 'radio');
+                    card.setAttribute('aria-checked', option.selected ? 'true' : 'false');
+                    card.textContent = option.textContent;
+                    card.addEventListener('click', function () {
+                        select.value = option.value;
+                        Array.prototype.forEach.call(group.querySelectorAll('[role="radio"]'), function (item) {
+                            item.setAttribute('aria-checked', item === card ? 'true' : 'false');
+                        });
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    group.appendChild(card);
+                });
+                select.classList.add('mero-tc__choice-select');
+                select.tabIndex = -1;
+                select.setAttribute('aria-hidden', 'true');
+                label.appendChild(group);
+                select.dataset.cardsReady = '1';
+            });
+            var addonFieldset = Array.prototype.find.call(form.querySelectorAll('fieldset'), function (fieldset) {
+                return !fieldset.classList.contains('mero-tc__distance-mode') && !fieldset.classList.contains('mero-tc__customer');
+            });
+            var customerFieldset = form.querySelector('.mero-tc__customer');
+            [[addonFieldset, 2, labels[1]], [customerFieldset, 3, labels[2]]].forEach(function (item) {
+                if (!item[0]) return;
+                var heading = document.createElement('div');
+                heading.className = 'mero-tc__step-heading';
+                heading.setAttribute('data-mero-step', String(item[1]));
+                var number = document.createElement('span');
+                number.className = 'mero-tc__step-number';
+                number.textContent = String(item[1]);
+                var title = document.createElement('span');
+                title.textContent = item[2];
+                heading.appendChild(number);
+                heading.appendChild(title);
+                form.insertBefore(heading, item[0]);
+            });
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enhanceReferenceUI);
+    } else {
+        enhanceReferenceUI();
+    }
 }());

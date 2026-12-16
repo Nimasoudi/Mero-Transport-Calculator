@@ -1,3 +1,12 @@
+## 1.2.0 — Reference calculator UI restoration
+
+- Restore the warm cream, white form and dark live-estimate visual system from the approved design reference.
+- Present move-type and space-size choices as accessible selectable cards while retaining the original select fields as submitted values.
+- Add localized three-stage headings for English, German and Persian.
+- Restyle optional add-ons as selectable cards and improve form controls, live estimate hierarchy and responsive spacing.
+- Keep existing server-side quote calculation, route, request submission, privacy, document and notification behavior unchanged.
+- Add source-level UI regression tests; real browser visual checks remain part of staging verification.
+
 ## 1.1.0 — Privacy and data rights
 
 - Add configurable request retention (30/90/180/365/730 days) with daily permanent deletion or anonymization; automatic cleanup remains disabled by default.

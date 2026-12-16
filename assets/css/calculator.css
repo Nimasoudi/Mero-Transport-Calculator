@@ -40,3 +40,56 @@
 
 .mero-tc__privacy-note{margin:8px 0 0;color:var(--mero-tc-muted,#667085);font-size:12px;line-height:1.6}
 .mero-tc__privacy-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* Reference UI restoration — warm editorial canvas, selection cards and live estimate panel. */
+.mero-tc{--mero-tc-accent:#f47716;--mero-tc-text:#172033;--mero-tc-muted:#7b8492;--mero-tc-canvas:#f7f2e9;color:var(--mero-tc-text);background:var(--mero-tc-canvas);padding:clamp(18px,3vw,42px);border-radius:20px}
+.mero-tc__intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr);align-items:end;gap:24px;margin:0 auto 34px;max-width:1180px}
+.mero-tc__intro .mero-tc__eyebrow{grid-column:1/-1;margin-bottom:-18px;color:#d96b19;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.mero-tc__intro h2{margin:0;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.035em;line-height:1.08}
+.mero-tc__intro p{max-width:340px;margin:0 0 3px;line-height:1.65}
+.mero-tc__layout{max-width:1180px;margin:0 auto;grid-template-columns:minmax(0,1.75fr) minmax(270px,.85fr);gap:24px}
+.mero-tc__form{padding:0;border:1px solid rgba(23,32,51,.06);border-radius:16px;background:#fff;box-shadow:0 8px 28px rgba(31,26,18,.035);overflow:hidden}
+.mero-tc__form>label,.mero-tc__form>.mero-tc__two,.mero-tc__form>.mero-tc__range,.mero-tc__form>.mero-tc__map-panel,.mero-tc__form>.mero-tc__manual-distance,.mero-tc__form>.mero-tc__distance-mode,.mero-tc__form>fieldset,.mero-tc__form>.mero-tc__step-heading,.mero-tc__form>.mero-tc__consent,.mero-tc__form>.mero-tc__privacy-note,.mero-tc__form>.mero-tc__submit,.mero-tc__form>.mero-tc__disclaimer{margin-inline:22px}
+.mero-tc__form>label:first-of-type{margin-top:22px}
+.mero-tc__form label{font-size:11px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:#485365}
+.mero-tc__form input:not([type=checkbox]):not([type=range]),.mero-tc__form select,.mero-tc__form textarea{min-height:44px;border:1px solid #e6e8eb;border-radius:8px;background:#fcfbf8;font-size:13px;font-weight:450;letter-spacing:0;text-transform:none;transition:border-color .18s,box-shadow .18s,background .18s}
+.mero-tc__form input:focus,.mero-tc__form select:focus,.mero-tc__form textarea:focus{background:#fff;box-shadow:0 0 0 3px rgba(244,119,22,.12)}
+.mero-tc__two{gap:12px}
+.mero-tc__form fieldset{padding:16px 0;margin-top:22px;margin-bottom:22px;border:0;border-top:1px solid #f0f0ef;border-radius:0}
+.mero-tc__form legend{padding:0 8px 0 0;font-size:13px;font-weight:800;letter-spacing:-.01em}
+.mero-tc__distance-mode{display:flex;gap:16px;flex-wrap:wrap}
+.mero-tc__distance-mode .mero-tc__mode-option{font-size:12px;letter-spacing:0;text-transform:none}
+.mero-tc__choice-select{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.mero-tc__choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0 16px}
+.mero-tc__choice-card{display:flex;align-items:center;min-height:48px;padding:10px 12px;border:1px solid #e8eaed;border-radius:8px;background:#fff;color:#344054;font:inherit;font-size:12px;font-weight:600;text-align:start;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+.mero-tc__choice-card:hover{border-color:#f5b477;background:#fffaf4}
+.mero-tc__choice-card[aria-checked=true]{border-color:var(--mero-tc-accent);background:#fff8ef;color:#b9550b;box-shadow:inset 0 0 0 1px rgba(244,119,22,.12)}
+.mero-tc__choice-card:focus-visible{outline:2px solid var(--mero-tc-accent);outline-offset:2px}
+.mero-tc__step-heading{display:flex;align-items:center;gap:10px;margin-top:20px;margin-bottom:16px;padding-top:20px;border-top:1px solid #f1f1ef;font-size:14px;font-weight:800;letter-spacing:-.02em;color:#182235}
+.mero-tc__step-number{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#172033;color:#fff;font-size:11px}
+.mero-tc__form .mero-tc__addon{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:58px;margin:0 0 8px;padding:10px 12px;border:1px solid #eceef0;border-radius:8px;background:#fff;letter-spacing:0;text-transform:none;transition:border-color .18s,background .18s}
+.mero-tc__form .mero-tc__addon:has(input:checked){border-color:var(--mero-tc-accent);background:#fff8ef}
+.mero-tc__addon span{font-size:12px;font-weight:700;color:#202b3d;letter-spacing:0;text-transform:none}
+.mero-tc__addon small{font-size:11px;font-weight:700;color:#697586}
+.mero-tc__addon input{width:16px;height:16px;accent-color:var(--mero-tc-accent)}
+.mero-tc__range input{accent-color:var(--mero-tc-accent)}
+.mero-tc__summary{position:sticky;top:24px;align-self:start;padding:22px;border:0;border-radius:15px;background:#1c1812;color:#fff;box-shadow:0 12px 30px rgba(31,26,18,.12)}
+.mero-tc__summary>span{color:#f4a45f;font-size:10px;letter-spacing:.14em}
+.mero-tc__summary>strong{margin:8px 0 18px;color:#fff;font-size:clamp(32px,3vw,42px);font-weight:850;letter-spacing:-.04em}
+.mero-tc__summary .mero-tc__line{border-color:rgba(255,255,255,.1);color:#e6e0d8;font-size:12px}
+.mero-tc__summary .mero-tc__line b{color:#fff}
+.mero-tc__summary .mero-tc__grand{margin-top:4px;padding-top:15px;font-size:14px}
+.mero-tc__summary .mero-tc__grand b{font-size:17px}
+.mero-tc__summary [aria-live]{min-height:18px;color:#f4a45f}
+.mero-tc__submit{min-height:48px;margin-top:14px;border:0;border-radius:8px;background:var(--mero-tc-accent);color:#fff;font-size:13px;font-weight:800;box-shadow:none;transition:filter .18s,transform .18s}
+.mero-tc__submit:hover{filter:brightness(.96);transform:translateY(-1px)}
+.mero-tc__request{margin-top:8px;border:1px solid #e7e8eb;background:#f8f7f4;color:#202b3d}
+.mero-tc__disclaimer{padding-bottom:18px;font-size:11px;line-height:1.6}
+.mero-tc__customer{padding-top:18px!important}
+.mero-tc__consent{font-size:11px!important;letter-spacing:0!important;text-transform:none!important;font-weight:450!important;line-height:1.6}
+.mero-tc__calendar{border-color:#ece5dc;box-shadow:0 14px 36px rgba(31,26,18,.16)}
+.mero-tc--no-summary .mero-tc__layout{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.mero-tc__layout{grid-template-columns:minmax(0,1fr) minmax(240px,.78fr);gap:16px}.mero-tc__form>label,.mero-tc__form>.mero-tc__two,.mero-tc__form>.mero-tc__range,.mero-tc__form>.mero-tc__map-panel,.mero-tc__form>.mero-tc__manual-distance,.mero-tc__form>.mero-tc__distance-mode,.mero-tc__form>fieldset,.mero-tc__form>.mero-tc__step-heading,.mero-tc__form>.mero-tc__consent,.mero-tc__form>.mero-tc__privacy-note,.mero-tc__form>.mero-tc__submit,.mero-tc__form>.mero-tc__disclaimer{margin-inline:16px}}
+@media(max-width:767px){.mero-tc{padding:16px 12px;border-radius:12px}.mero-tc__intro{grid-template-columns:1fr;gap:8px;margin-bottom:20px}.mero-tc__intro .mero-tc__eyebrow{margin-bottom:0}.mero-tc__intro p{max-width:none}.mero-tc__layout{grid-template-columns:1fr}.mero-tc__summary{position:sticky;top:8px;z-index:5;order:-1;padding:15px 17px}.mero-tc__summary>strong{font-size:30px;margin:5px 0 10px}.mero-tc__summary .mero-tc__line{padding:7px 0}.mero-tc__form{padding:0}.mero-tc__choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mero-tc__choice-card{min-height:46px;padding:9px;font-size:11px}.mero-tc__two{gap:9px}.mero-tc__form>label,.mero-tc__form>.mero-tc__two,.mero-tc__form>.mero-tc__range,.mero-tc__form>.mero-tc__map-panel,.mero-tc__form>.mero-tc__manual-distance,.mero-tc__form>.mero-tc__distance-mode,.mero-tc__form>fieldset,.mero-tc__form>.mero-tc__step-heading,.mero-tc__form>.mero-tc__consent,.mero-tc__form>.mero-tc__privacy-note,.mero-tc__form>.mero-tc__submit,.mero-tc__form>.mero-tc__disclaimer{margin-inline:14px}}
+@media(max-width:420px){.mero-tc__two{grid-template-columns:1fr}.mero-tc__summary{top:4px}.mero-tc__choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mero-tc[dir=rtl] .mero-tc__choice-card,.mero-tc[dir=rtl] .mero-tc__intro{text-align:right}

@@ -51,3 +51,14 @@ test('distance slider updates its accessible value and debounces quote requests'
     assert.match(js, /aria-valuetext/);
     assert.match(css, /\.mero-tc__range input\[type=range\]:focus-visible/);
 });
+
+test('mobile estimate keeps the total visible and exposes a localized accessible breakdown toggle', () => {
+    assert.match(js, /data-mero-summary-toggle/);
+    assert.match(js, /Show price breakdown/);
+    assert.match(js, /Preisaufschlüsselung anzeigen/);
+    assert.match(js, /نمایش جزئیات قیمت/);
+    assert.match(js, /aria-expanded/);
+    assert.match(js, /mero-tc__summary--expanded/);
+    assert.match(css, /\.mero-tc__summary:not\(\.mero-tc__summary--expanded\) \.mero-tc__line:not\(\.mero-tc__grand\)/);
+    assert.match(css, /\.mero-tc__summary-toggle:focus-visible/);
+});

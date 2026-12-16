@@ -124,6 +124,7 @@
                 var range = form.querySelector('[data-distance-range]');
                 var distance = form.querySelector('[name="distance"]');
                 if (range && distance) range.value = distance.value;
+                renderMoveDetails(form);
             })
             .catch(function (error) {
                 if (status) status.textContent = error.message || getStrings(root).requestError;
@@ -154,6 +155,7 @@
                     root._meroRouteLine.getPath().forEach(function (point) { bounds.extend(point); });
                     root._meroMap.fitBounds(bounds);
                 }
+                renderMoveDetails(form);
                 update(form);
             })
             .catch(function (error) { form.dataset.routeReady = ''; if (status) status.textContent = error.message; })

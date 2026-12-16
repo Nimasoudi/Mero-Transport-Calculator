@@ -242,7 +242,7 @@
                 }
             }
             renderMoveDetails(form);
-            update(form);
+            if (event.target !== range) update(form);
         }
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMaps); else loadMaps();

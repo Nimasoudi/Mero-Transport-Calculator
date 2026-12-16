@@ -1,0 +1,9 @@
+{
+  "name": "mero-transport-cost-calculator-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Development-only DOM regression tests for the Mero Transport Cost Calculator WordPress plugin.",
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

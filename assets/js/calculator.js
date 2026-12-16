@@ -124,6 +124,9 @@
                 var range = form.querySelector('[data-distance-range]');
                 var distance = form.querySelector('[name="distance"]');
                 if (range && distance) range.value = distance.value;
+                Array.prototype.forEach.call(form.querySelectorAll('input[name="stairs_from"], input[name="stairs_to"]'), function (field) {
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                });
                 renderMoveDetails(form);
             })
             .catch(function (error) {

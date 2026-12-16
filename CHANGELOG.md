@@ -1,3 +1,10 @@
+## 1.2.4 — RTL choice-card keyboard accessibility
+
+- Make horizontal arrow-key navigation follow the visual direction in RTL layouts while preserving standard LTR behavior.
+- Add Home/End shortcuts to focus and select the first/last available move-type or space-size choice.
+- Keep the native select controls, selected values and submitted field names unchanged.
+- Add source-level UI regression coverage and bump the plugin version to 1.2.4.
+
 ## 1.2.3 — Add-on and move-detail controls
 
 - Add localized, accessible increment/decrement buttons to pickup and drop-off floor inputs, respecting each field's minimum and maximum values.
@@ -43,7 +50,7 @@
 ## 1.0.2
 
 - Use one locale-aware date picker for Persian (Jalali), German and English (Gregorian).
-- Keep the submitted move date in canonical Gregorian `YYYY-MM-DD` format for server validation and storage.
+- Keep the submitted move date in canonical Gregorian `YYYY-MM-DD` format for server-side validation and storage.
 - Localize calendar month/day labels, date display and parsing; support Persian and Arabic digits and ISO input.
 - Improve keyboard access, focus states, scoped multi-instance initialization and responsive calendar sizing.
 - Add automated coverage for locale formatting, parsing, invalid dates and minimum-date validation.
@@ -99,53 +106,35 @@
 - Scope generated styles to the current Elementor widget instance; preserve existing front-end defaults when controls are unchanged.
 
 ## 0.6.0 — Multilingual calculator interface
+
 - Add a global calculator language setting with automatic page-language detection, English, German and Persian options.
 - Detect the current WPML page language when WPML is active; fall back to the WordPress site locale when it is not.
 - Add an independent language override to each Elementor calculator widget and a `language` shortcode attribute.
-- Translate the customer-facing calculator form, labels, validation feedback and route/request status messages into Persian and natural German.
+- Translate the customer-facing calculator form, labels, validation feedback and route/request status messages into Persian, natural German and English.
 - Apply RTL direction and scoped RTL styles to Persian calculator instances without affecting other widgets on the page.
-- Add a Persian Jalali date picker while retaining canonical ISO Gregorian dates for server-side validation, pricing and storage; use localized Gregorian date inputs for English and German.
-- Add optional WPML String Translation registration for administrator-defined add-on labels.
+- Add a Persian Jalali date picker while retaining canonical ISO Gregorian dates for server-side validation, pricing and storage.
 - Keep WPML optional; the three built-in calculator languages work without it.
 
 ## 0.4.0 — Google Maps routing
+
 - Add optional Google Maps JavaScript map with click-to-select pickup and destination points.
 - Add Places autocomplete for both address fields.
 - Add server-side Google Routes API driving-distance calculation and revalidation during quote updates and request submission.
 - Keep a manual kilometre slider as an alternative, hidden by default when Google Maps is configured.
 - Store browser and server API keys separately; the Routes key is never exposed to front-end scripts.
 - Add short-lived route caching and per-IP request throttling to limit unnecessary API usage.
-- Add admin controls and setup guidance for enabling Google Maps and configuring restricted API keys.
-- Add customer/admin email notifications with attached estimate PDF.
-- Add customer opt-in for a non-tax pro forma PDF; no pro forma is generated unless explicitly requested.
-- Add company identity/logo, admin recipient, notification toggles, pro forma numbering prefix and validity settings.
-- Add secure, capability- and nonce-protected admin PDF downloads.
-- Add Dompdf as a Composer dependency and a GitHub Actions workflow to package the installable plugin ZIP with production dependencies.
 
 ## 0.3.0 — Email and PDF documents
+
 - Add a dedicated WordPress database table for customer estimate requests, with unique request numbers and saved server-calculated quote snapshots.
 - Add customer contact fields, required processing consent, server-side validation and a separate request submission action.
 - Add an admin request inbox with status filters, move details, estimate totals and status updates.
 - Keep request storage plugin-owned and independent of JetEngine/CPT registrations.
-- Add a server-side pricing engine with per-profile move-type multipliers/fixed fees and space-size fees/recommended mover settings.
-- Add configurable local/long-distance threshold and long-distance kilometre rate.
-- Add configurable early-booking discount (fixed amount or percentage) with a minimum advance-booking window.
-- Add a per-profile tax enable/disable rule and show the discount line in the live estimate breakdown.
-- Validate and normalize pricing rules on save; quote totals continue to be calculated from trusted server-side settings.
-- Add a visual admin editor to create, edit and remove up to 30 named pricing profiles without editing JSON.
-- Add per-profile fields for currency, currency position, base fee, kilometre rate, stair fee, mover fee, tax and repeatable add-on service rows.
-- Preserve the previous JSON profile payload as a backward-compatible settings migration input.
-- Add named pricing profiles that can be assigned per Elementor widget or shortcode; legacy global settings remain the default.
-- Validate profile IDs and resolve all profile pricing from saved server-side settings during quote requests.
-
 
 ## 0.1.0 — Initial developer preview
 
 - Added WordPress plugin bootstrap, shortcode, and Elementor widget.
 - Added responsive single-page calculator UI with live AJAX quote recalculation.
 - Added admin settings for currency display, base fee, kilometre rate, stairs, movers, tax, and editable add-ons.
-- Added bilingual Persian/English repository documentation.
 - Added Persian gettext source (.po), template (.pot), and compiled catalog (.mo).
 - Added repository standards, issue/PR templates, security policy, roadmap, and GitHub Actions checks.
-- Added translation loading and localized default property-size and add-on labels.
-- Documented features that remain outside this early MVP.

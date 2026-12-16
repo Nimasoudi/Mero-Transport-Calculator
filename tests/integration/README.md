@@ -17,6 +17,8 @@ The suite verifies:
 - Locale resolution and RTL direction.
 - The default-disabled retention setting.
 - Customer submission through the real WordPress AJAX hook, including valid ISO dates, malformed/localized dates, impossible and past dates, consent enforcement, request-number generation and database persistence.
+- Saved customer requests rendered through the Composer-installed Dompdf dependency, including estimate/pro forma output, missing/corrupt request data and pro forma authorization rules.
+- Customer and administrator notification emails intercepted through WordPress `pre_wp_mail`, including PDF attachment verification, temporary-file cleanup and disabled-notification behavior.
 - Quote calculations through the real WordPress AJAX hook, including saved base fees, distance and long-distance rates, stairs, movers, configured add-ons, tax, move-type multipliers/fixed fees, space-size fees, early-booking discounts and named pricing profiles.
 - Rejection of invalid pricing-profile tokens and unknown profiles, and confirmation that client-supplied price fields cannot override saved server settings.
 - Loading the real Elementor plugin alongside the calculator.

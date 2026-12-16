@@ -109,3 +109,15 @@
 .mero-tc__choice-card[aria-checked=true]{font-weight:800}
 @media(max-width:767px){.mero-tc__move-details{margin-bottom:10px;padding:10px 0 12px}.mero-tc__move-details-grid{gap:8px}.mero-tc__move-detail b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.mero-tc__choice-card,.mero-tc__submit,.mero-tc__form input,.mero-tc__form select,.mero-tc__form textarea{transition:none!important}}
+
+
+/* Mobile estimate panel: keep the total visible and reveal the breakdown on demand. */
+.mero-tc__summary-toggle{display:none;align-items:center;justify-content:center;gap:8px;min-height:36px;margin:0 0 10px;padding:7px 12px;border:1px solid rgba(255,255,255,.22);border-radius:7px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.mero-tc__summary-toggle:focus-visible{outline:2px solid #f4a45f;outline-offset:3px}
+@media(max-width:767px){
+ .mero-tc__summary-toggle{display:inline-flex}
+ .mero-tc__summary:not(.mero-tc__summary--expanded) .mero-tc__line:not(.mero-tc__grand),
+ .mero-tc__summary:not(.mero-tc__summary--expanded) .mero-tc__move-details{display:none}
+ .mero-tc__summary .mero-tc__grand{margin-top:0;padding-top:8px}
+ .mero-tc__summary--expanded .mero-tc__summary-toggle{margin-bottom:12px}
+}

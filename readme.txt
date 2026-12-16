@@ -32,8 +32,6 @@ This is an early developer MVP. Google Maps routing, a Persian Jalali date picke
 * Make choice-card arrow navigation follow the visual direction in RTL layouts.
 * Add Home/End keyboard shortcuts to move to and select the first or last choice.
 
-== Frequently Asked Questions ==
-
 = Does it require Elementor? =
 Elementor is required for the widget. The shortcode can be used without Elementor.
 
@@ -56,6 +54,11 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Improve RTL keyboard navigation for move-type and space-size choice cards.
 * Support Home/End navigation while preserving selected-state and native select synchronization.
 
+= 1.2.3 =
+* Add localized floor steppers, manual distance output and add-on card interaction states.
+
+= 1.2.2 =
+* Add the localized collapsible mobile price breakdown.
 
 = 1.2.1 =
 * Improve the live estimate panel with a live summary of distance, movers, stairs and selected additional services.

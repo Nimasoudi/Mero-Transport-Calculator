@@ -359,6 +359,73 @@
                 select.addEventListener('change', function () { syncChoiceCards(select, group); });
                 select.dataset.cardsReady = '1';
             });
+            var stairControlLabels = {
+                en: {
+                    stairs_from: ['Decrease pickup floors', 'Increase pickup floors'],
+                    stairs_to: ['Decrease drop-off floors', 'Increase drop-off floors']
+                },
+                de: {
+                    stairs_from: ['Etagen am Abholort verringern', 'Etagen am Abholort erhöhen'],
+                    stairs_to: ['Etagen am Zielort verringern', 'Etagen am Zielort erhöhen']
+                },
+                fa: {
+                    stairs_from: ['کاهش طبقات مبدأ', 'افزایش طبقات مبدأ'],
+                    stairs_to: ['کاهش طبقات مقصد', 'افزایش طبقات مقصد']
+                }
+            };
+            var stepperWords = stairControlLabels[root.dataset.language || 'en'] || stairControlLabels.en;
+            Array.prototype.forEach.call(form.querySelectorAll('input[name="stairs_from"], input[name="stairs_to"]'), function (field) {
+                if (field.dataset.stepperReady === '1') return;
+                var fieldName = field.name;
+                var words = stepperWords[fieldName];
+                var wrapper = document.createElement('div');
+                wrapper.className = 'mero-tc__number-stepper';
+                field.parentNode.insertBefore(wrapper, field);
+                var decrease = document.createElement('button');
+                decrease.type = 'button';
+                decrease.className = 'mero-tc__stepper-button';
+                decrease.textContent = '−';
+                decrease.setAttribute('aria-label', words[0]);
+                var increase = document.createElement('button');
+                increase.type = 'button';
+                increase.className = 'mero-tc__stepper-button';
+                increase.textContent = '+';
+                increase.setAttribute('aria-label', words[1]);
+                wrapper.appendChild(decrease);
+                wrapper.appendChild(field);
+                wrapper.appendChild(increase);
+                var syncButtons = function () {
+                    var value = Number(field.value || 0);
+                    var minimum = field.min === '' ? -Infinity : Number(field.min);
+                    var maximum = field.max === '' ? Infinity : Number(field.max);
+                    decrease.disabled = value <= minimum;
+                    increase.disabled = value >= maximum;
+                };
+                var adjust = function (amount) {
+                    var minimum = field.min === '' ? 0 : Number(field.min);
+                    var maximum = field.max === '' ? 100 : Number(field.max);
+                    var current = Number(field.value || 0);
+                    var next = Math.min(maximum, Math.max(minimum, current + amount));
+                    if (next === current) return;
+                    field.value = String(next);
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                };
+                decrease.addEventListener('click', function () { adjust(-1); });
+                increase.addEventListener('click', function () { adjust(1); });
+                field.addEventListener('input', syncButtons);
+                field.addEventListener('change', syncButtons);
+                field.dataset.stepperReady = '1';
+                syncButtons();
+            });
+            var distanceRange = form.querySelector('[data-distance-range]');
+            if (distanceRange && !form.querySelector('[data-distance-output]')) {
+                var distanceOutput = document.createElement('output');
+                distanceOutput.setAttribute('data-distance-output', '');
+                distanceOutput.setAttribute('aria-hidden', 'true');
+                distanceRange.insertAdjacentElement('afterend', distanceOutput);
+                distanceOutput.textContent = (form.querySelector('[name="distance"]') || distanceRange).value + ' km';
+            }
             var addonFieldset = Array.prototype.find.call(form.querySelectorAll('fieldset'), function (fieldset) {
                 return !fieldset.classList.contains('mero-tc__distance-mode') && !fieldset.classList.contains('mero-tc__customer');
             });

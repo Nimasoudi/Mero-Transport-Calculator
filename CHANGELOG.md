@@ -18,6 +18,7 @@
 # Changelog
 
 ## Unreleased
+- Add WordPress integration coverage for request persistence, Dompdf estimate/pro forma PDF rendering, customer/admin email notifications, PDF attachment lifecycle and disabled-notification behavior.
 - Add WordPress integration coverage for server-side quote calculations, including distance tiers, configurable options, add-ons, discounts, tax and named pricing profiles.
 - Verify quote endpoints reject invalid profile tokens and unknown profiles, and ignore client-supplied price overrides.
 

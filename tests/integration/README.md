@@ -29,4 +29,19 @@ The suite verifies:
 - Availability of content, language, pricing-profile and visibility controls.
 - Availability of responsive layout and visual-style controls.
 
-The standalone JavaScript date suite covers Jalali/Gregorian conversion, leap-year boundaries, localized Persian/German/English parsing and formatting, numeral normalization, invalid dates and minimum-date enforcement. The Elementor tests exercise PHP-side plugin integration and widget control registration. They do not simulate the Elementor editor in a browser, frontend rendering at multiple viewport sizes, or third-party services such as Google Maps, SMTP and PDF rendering. Those still require browser and staging verification.
+The standalone JavaScript suites cover Jalali/Gregorian conversion, leap-year boundaries, localized Persian/German/English parsing and formatting, numeral normalization, invalid dates and minimum-date enforcement, plus source-level UI regression contracts for locale direction, mobile breakpoints, RTL scoping, calendar bounds, accessible status/focus hooks and Elementor responsive controls. The Elementor tests exercise PHP-side plugin integration and widget control registration. They do not simulate the Elementor editor in a browser, frontend rendering at multiple viewport sizes, or third-party services such as Google Maps, SMTP and PDF rendering. Those still require browser and staging verification.
+
+
+## UI regression checks and visual staging checklist
+
+The Node.js UI regression suite runs automatically with `node --test tests/js/*.test.js`. It verifies source-level contracts only; it does not claim to render pages or measure pixels in a real browser.
+
+Before release on a staging WordPress site, manually verify the rendered shortcode and Elementor widget at these viewport widths:
+
+- Mobile: 360px, 390px and 430px.
+- Desktop: 1024px, 1366px and 1920px.
+- Languages: Persian (RTL), German (LTR) and English (LTR).
+
+For each combination, check that the calculator has no horizontal page overflow; the form and summary stack correctly on mobile; two-column fields remain readable; labels, values, date picker, add-ons and consent follow the correct text direction; the calendar remains inside the viewport; keyboard focus is visible; and estimate/request status messages are announced. Also verify the Elementor editor's responsive controls at tablet/mobile breakpoints.
+
+These visual checks require a browser and the target site's active theme, fonts, Elementor configuration and plugins. They are not executed by the current PHP/Node CI environment. Google Maps live rendering and real customer email delivery remain separate external-service checks.

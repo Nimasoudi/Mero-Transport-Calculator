@@ -23,6 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install DOM test dependency
+        run: npm install --no-save --no-audit --no-fund jsdom@24.1.3
       - name: JavaScript syntax check
         run: |
           node --check assets/js/calculator.js

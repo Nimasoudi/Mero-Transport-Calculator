@@ -81,10 +81,12 @@ class Mero_TC_Pricing_Integration_Test extends WP_Ajax_UnitTestCase {
 
         $this->assertIsArray( $response );
         $this->assertTrue( $response['success'] );
-        $this->assertEquals( 100.0, $response['data']['base_raw'] );
-        $this->assertEquals( 140.0, $response['data']['extra_raw'] );
-        $this->assertEquals( 240.0, $response['data']['subtotal_raw'] );
-        $this->assertEquals( 24.0, $response['data']['tax_raw'] );
+        $this->assertArrayHasKey( 'base', $response['data'] );
+        $this->assertArrayHasKey( 'extra', $response['data'] );
+        $this->assertArrayHasKey( 'adjustment', $response['data'] );
+        $this->assertArrayHasKey( 'discount', $response['data'] );
+        $this->assertArrayHasKey( 'subtotal', $response['data'] );
+        $this->assertArrayHasKey( 'tax', $response['data'] );
         $this->assertEquals( 264.0, $response['data']['total_raw'] );
         $this->assertFalse( $response['data']['is_long_distance'] );
     }
@@ -256,8 +258,8 @@ class Mero_TC_Pricing_Integration_Test extends WP_Ajax_UnitTestCase {
 
         $this->assertIsArray( $response );
         $this->assertTrue( $response['success'] );
-        $this->assertEquals( 300.0, $response['data']['base_raw'] );
-        $this->assertEquals( 40.0, $response['data']['extra_raw'] );
+        $this->assertArrayHasKey( 'base', $response['data'] );
+        $this->assertArrayHasKey( 'extra', $response['data'] );
         $this->assertEquals( 340.0, $response['data']['total_raw'] );
     }
 

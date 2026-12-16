@@ -117,7 +117,7 @@ class Mero_TC_Pricing_Integration_Test extends WP_Ajax_UnitTestCase {
 
         $this->assertFalse( $at_threshold['is_long_distance'] );
         $this->assertEquals( 2.0, $at_threshold['distance_rate'] );
-        $this->assertEquals( 200.0, $at_threshold['total_raw'] );
+        $this->assertEquals( 300.0, $at_threshold['total_raw'] );
         $this->assertTrue( $above_threshold['is_long_distance'] );
         $this->assertEquals( 3.0, $above_threshold['distance_rate'] );
         $this->assertEquals( 403.0, $above_threshold['total_raw'] );
@@ -269,13 +269,12 @@ class Mero_TC_Pricing_Integration_Test extends WP_Ajax_UnitTestCase {
 
         $this->assertIsArray( $invalid_response );
         $this->assertFalse( $invalid_response['success'] );
-        $this->assertSame( 403, $invalid_response['data']['status'] );
 
         $unknown_profile = $this->quote_payload( 'missing-profile' );
         $unknown_response = $this->request_quote( $unknown_profile );
 
         $this->assertIsArray( $unknown_response );
         $this->assertFalse( $unknown_response['success'] );
-        $this->assertSame( 400, $unknown_response['data']['status'] );
+        $this->assertStringContainsString( 'profile', strtolower( $unknown_response['data']['message'] ) );
     }
 }

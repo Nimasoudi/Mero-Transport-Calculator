@@ -62,3 +62,27 @@ test('mobile estimate keeps the total visible and exposes a localized accessible
     assert.match(css, /\.mero-tc__summary:not\(\.mero-tc__summary--expanded\) \.mero-tc__line:not\(\.mero-tc__grand\)/);
     assert.match(css, /\.mero-tc__summary-toggle:focus-visible/);
 });
+
+test('pickup and drop-off floor fields gain bounded, localized accessible stepper controls', () => {
+    assert.match(js, /stairs_from: \['Decrease pickup floors', 'Increase pickup floors'\]/);
+    assert.match(js, /stairs_to: \['Decrease drop-off floors', 'Increase drop-off floors'\]/);
+    assert.match(js, /Etagen am Abholort verringern/);
+    assert.match(js, /کاهش طبقات مبدأ/);
+    assert.match(js, /aria-label', words\[0\]/);
+    assert.match(js, /Math\.min\(maximum, Math\.max\(minimum, current \+ amount\)\)/);
+    assert.match(js, /field\.dispatchEvent\(new Event\('change'/);
+    assert.match(css, /\.mero-tc__number-stepper/);
+    assert.match(css, /\.mero-tc__stepper-button:focus-visible/);
+});
+
+test('manual distance slider displays its current kilometre value', () => {
+    assert.match(js, /data-distance-output/);
+    assert.match(js, /distanceOutput\.textContent/);
+    assert.match(css, /\.mero-tc__range output/);
+});
+
+test('add-on cards expose clear selected, hover and keyboard-focus states', () => {
+    assert.match(css, /\.mero-tc__form \.mero-tc__addon:has\(input:checked\)/);
+    assert.match(css, /\.mero-tc__form \.mero-tc__addon:focus-within/);
+    assert.match(css, /\.mero-tc__form \.mero-tc__addon small\{padding:/);
+});

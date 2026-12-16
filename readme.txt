@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,10 @@ No. The displayed amount is an indicative, non-binding estimate.
 
 = 1.2.2 =
 * Add an accessible, localized collapsible price breakdown to the sticky mobile estimate panel.
+
+= 1.2.3 =
+* Add localized, accessible increment/decrement controls for pickup and drop-off floors.
+* Show the current manual distance slider value and improve add-on card selected/focus states.
 
 == Changelog ==
 

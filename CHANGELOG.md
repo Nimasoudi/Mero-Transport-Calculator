@@ -1,3 +1,11 @@
+## 1.2.3 — Add-on and move-detail controls
+
+- Add localized, accessible increment/decrement buttons to pickup and drop-off floor inputs, respecting each field's minimum and maximum values.
+- Keep the existing numeric inputs and submitted field names unchanged; synchronize controls after manual edits and form reset.
+- Display the current manual distance slider value in kilometres.
+- Improve add-on card hover, selected, keyboard-focus and price-badge styling.
+- Add source-level UI regression tests and bump the plugin version to 1.2.3.
+
 ## 1.2.2 — Compact mobile estimate panel
 
 - Keep the live estimate total visible in the sticky mobile panel while allowing customers to expand or collapse the detailed price breakdown.

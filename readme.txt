@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,10 @@ This is an early developer MVP. Google Maps routing, a Persian Jalali date picke
 
 == Frequently Asked Questions ==
 
+= 1.2.4 =
+* Make choice-card arrow navigation follow the visual direction in RTL layouts.
+* Add Home/End keyboard shortcuts to move to and select the first or last choice.
+
 = Does it require Elementor? =
 Elementor is required for the widget. The shortcode can be used without Elementor.
 
@@ -45,6 +49,16 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Show the current manual distance slider value and improve add-on card selected/focus states.
 
 == Changelog ==
+
+= 1.2.4 =
+* Improve RTL keyboard navigation for move-type and space-size choice cards.
+* Support Home/End navigation while preserving selected-state and native select synchronization.
+
+= 1.2.3 =
+* Add localized floor steppers, manual distance output and add-on card interaction states.
+
+= 1.2.2 =
+* Add the localized collapsible mobile price breakdown.
 
 = 1.2.1 =
 * Improve the live estimate panel with a live summary of distance, movers, stairs and selected additional services.

@@ -271,6 +271,13 @@
             card.tabIndex = selected ? 0 : -1;
         });
     }
+    function getChoiceCardDirection(key, isRtl) {
+        if (key === 'ArrowDown') return 1;
+        if (key === 'ArrowUp') return -1;
+        if (key === 'ArrowRight') return isRtl ? -1 : 1;
+        if (key === 'ArrowLeft') return isRtl ? 1 : -1;
+        return 0;
+    }
     function enhanceReferenceUI() {
         var translations = {
             en: ['Tell us about your move', 'Add-ons (optional)', 'Where should we send your quote?'],
@@ -343,12 +350,19 @@
                         select.dispatchEvent(new Event('change', { bubbles: true }));
                     });
                     card.addEventListener('keydown', function (event) {
-                        var keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
-                        if (keys.indexOf(event.key) === -1) return;
-                        event.preventDefault();
                         var cards = Array.prototype.slice.call(group.querySelectorAll('[role="radio"]'));
+                        if (!cards.length) return;
+                        if (event.key === 'Home' || event.key === 'End') {
+                            event.preventDefault();
+                            var edgeCard = event.key === 'Home' ? cards[0] : cards[cards.length - 1];
+                            edgeCard.focus();
+                            edgeCard.click();
+                            return;
+                        }
+                        var direction = getChoiceCardDirection(event.key, root.getAttribute('dir') === 'rtl' || root.dataset.language === 'fa');
+                        if (!direction) return;
+                        event.preventDefault();
                         var current = cards.indexOf(card);
-                        var direction = (event.key === 'ArrowRight' || event.key === 'ArrowDown') ? 1 : -1;
                         var next = cards[(current + direction + cards.length) % cards.length];
                         next.focus();
                         next.click();

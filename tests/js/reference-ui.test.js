@@ -45,6 +45,15 @@ test('choice cards support arrow-key navigation and synchronize with the native 
     assert.match(js, /card\.tabIndex = option\.selected \? 0 : -1/);
 });
 
+test('choice-card horizontal keyboard navigation follows RTL direction and supports Home/End', () => {
+    assert.match(js, /function getChoiceCardDirection\(key, isRtl\)/);
+    assert.match(js, /key === 'ArrowRight'\) return isRtl \? -1 : 1/);
+    assert.match(js, /key === 'ArrowLeft'\) return isRtl \? 1 : -1/);
+    assert.match(js, /event\.key === 'Home' \|\| event\.key === 'End'/);
+    assert.match(js, /edgeCard\.focus\(\)/);
+    assert.match(js, /root\.getAttribute\('dir'\) === 'rtl'/);
+});
+
 test('distance slider updates its accessible value and debounces quote requests', () => {
     assert.match(js, /function scheduleUpdate\(form\)/);
     assert.match(js, /setTimeout\(function \(\)[\s\S]*?220/);

@@ -1,3 +1,10 @@
+## 1.2.4 — RTL choice-card keyboard accessibility
+
+- Make horizontal arrow-key navigation follow the visual direction in RTL layouts while preserving standard LTR behavior.
+- Add Home/End shortcuts to focus and select the first/last available move-type or space-size choice.
+- Keep the native select controls, selected values and submitted field names unchanged.
+- Add source-level UI regression coverage and bump the plugin version to 1.2.4.
+
 ## 1.2.3 — Add-on and move-detail controls
 
 - Add localized, accessible increment/decrement buttons to pickup and drop-off floor inputs, respecting each field's minimum and maximum values.

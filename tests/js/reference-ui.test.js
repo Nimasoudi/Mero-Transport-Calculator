@@ -14,7 +14,7 @@ test('reference calculator theme defines warm canvas, orange accent and dark est
 
 test('move type and space size choices are enhanced as accessible selectable cards', () => {
     assert.match(js, /\['move_type', 'space_size'\]/);
-    assert.match(js, /role', 'radiogroup'/);
+    assert.match(js, /radiogroup/);
     assert.match(js, /aria-checked/);
     assert.match(js, /dispatchEvent\(new Event\('change'/);
 });

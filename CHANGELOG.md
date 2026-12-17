@@ -1,7 +1,7 @@
 ## 1.3.1 — Admin and Elementor translation audit
 
 - Add complete Persian and German translations for the refreshed admin settings header, request inbox metrics/search/filter actions, and the expanded Elementor Style tab.
-- Add integration coverage ensuring new interface labels are translated and Elementor-generated selectors remain scoped to each widget instance.
+- Add integration coverage ensuring new interface labels are translated, POT entries are complete, and Elementor-generated selectors remain scoped to each widget instance.
 - Bump the plugin version to 1.3.1.
 
 ## 1.3.0 — Admin experience and Elementor style customization

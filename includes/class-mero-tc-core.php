@@ -62,6 +62,9 @@ final class Mero_TC_Core {
             'google_maps_browser_key' => '',
             'google_routes_server_key' => '',
             'google_maps_enabled' => 0,
+            'leaflet_maps_enabled' => 0,
+            'heigit_api_key' => '',
+            'map_tile_url' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             'data_retention_days' => 0,
             'data_retention_action' => 'delete',
             'privacy_policy_version' => '1.0',
@@ -255,9 +258,16 @@ final class Mero_TC_Core {
         $out['company_logo_id'] = isset( $input['company_logo_id'] ) ? absint( $input['company_logo_id'] ) : 0;
         $out['proforma_prefix'] = isset( $input['proforma_prefix'] ) ? sanitize_text_field( $input['proforma_prefix'] ) : 'PRO';
         $out['proforma_validity_days'] = isset( $input['proforma_validity_days'] ) ? min( 365, max( 1, absint( $input['proforma_validity_days'] ) ) ) : 14;
-        $out['google_maps_enabled'] = ! empty( $input['google_maps_enabled'] ) ? 1 : 0;
-        $out['google_maps_browser_key'] = isset( $input['google_maps_browser_key'] ) ? sanitize_text_field( $input['google_maps_browser_key'] ) : '';
-        $out['google_routes_server_key'] = isset( $input['google_routes_server_key'] ) ? sanitize_text_field( $input['google_routes_server_key'] ) : '';
+        $out['google_maps_enabled'] = 0;
+        $out['google_maps_browser_key'] = '';
+        $out['google_routes_server_key'] = '';
+        $out['leaflet_maps_enabled'] = ! empty( $input['leaflet_maps_enabled'] ) ? 1 : 0;
+        $out['heigit_api_key'] = isset( $input['heigit_api_key'] ) ? sanitize_text_field( $input['heigit_api_key'] ) : '';
+        $tile_url = isset( $input['map_tile_url'] ) ? trim( (string) $input['map_tile_url'] ) : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+        $tile_url = str_replace( array( '{z}', '{x}', '{y}' ), array( '__MERO_Z__', '__MERO_X__', '__MERO_Y__' ), $tile_url );
+        $tile_url = esc_url_raw( $tile_url );
+        $tile_url = str_replace( array( '__MERO_Z__', '__MERO_X__', '__MERO_Y__' ), array( '{z}', '{x}', '{y}' ), $tile_url );
+        $out['map_tile_url'] = ( false !== strpos( $tile_url, '{z}' ) && false !== strpos( $tile_url, '{x}' ) && false !== strpos( $tile_url, '{y}' ) ) ? $tile_url : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
         $allowed_retention = array( 0, 30, 90, 180, 365, 730 );
         $retention_days = isset( $input['data_retention_days'] ) ? absint( $input['data_retention_days'] ) : 0;
         $out['data_retention_days'] = in_array( $retention_days, $allowed_retention, true ) ? $retention_days : 0;
@@ -335,13 +345,14 @@ final class Mero_TC_Core {
                 </section>
 
                 <section class="mero-tc-admin__section">
-                    <h2><?php esc_html_e( 'Google Maps and route distance', 'mero-transport-calculator' ); ?></h2>
+                    <h2><?php esc_html_e( 'OpenStreetMap and road routing', 'mero-transport-calculator' ); ?></h2>
+                    <p class="description"><?php esc_html_e( 'Google Maps is not required. The map uses Leaflet; driving routes are calculated server-side through HeiGIT.', 'mero-transport-calculator' ); ?></p>
                     <table class="form-table" role="presentation">
-                        <tr><th><?php esc_html_e( 'Enable Google Maps', 'mero-transport-calculator' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[google_maps_enabled]" value="1" <?php checked( ! empty( $s['google_maps_enabled'] ) ); ?>> <?php esc_html_e( 'Use map selection and Google road routes in the calculator', 'mero-transport-calculator' ); ?></label></td></tr>
-                        <tr><th><label for="mero-tc-maps-browser-key"><?php esc_html_e( 'Maps JavaScript / Places browser key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-maps-browser-key" name="<?php echo esc_attr( self::OPTION ); ?>[google_maps_browser_key]" value="<?php echo esc_attr( $s['google_maps_browser_key'] ); ?>"><p class="description"><?php esc_html_e( 'Restrict this key by HTTP referrer to your website. Enable Maps JavaScript API and Places API.', 'mero-transport-calculator' ); ?></p></td></tr>
-                        <tr><th><label for="mero-tc-routes-server-key"><?php esc_html_e( 'Routes API server key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-routes-server-key" name="<?php echo esc_attr( self::OPTION ); ?>[google_routes_server_key]" value="<?php echo esc_attr( $s['google_routes_server_key'] ); ?>"><p class="description"><?php esc_html_e( 'Keep this key server-side. Restrict it by server IP where possible and enable Routes API only.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><?php esc_html_e( 'Enable map selection', 'mero-transport-calculator' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[leaflet_maps_enabled]" value="1" <?php checked( ! empty( $s['leaflet_maps_enabled'] ) ); ?>> <?php esc_html_e( 'Allow customers to select pickup and destination points on the map', 'mero-transport-calculator' ); ?></label></td></tr>
+                        <tr><th><label for="mero-tc-heigit-key"><?php esc_html_e( 'HeiGIT routing API key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-heigit-key" name="<?php echo esc_attr( self::OPTION ); ?>[heigit_api_key]" value="<?php echo esc_attr( $s['heigit_api_key'] ); ?>"><p class="description"><?php esc_html_e( 'Stored on the server and never exposed to visitors. Required for driving-route calculation.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><label for="mero-tc-map-tile-url"><?php esc_html_e( 'Map tile URL template', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text code" id="mero-tc-map-tile-url" name="<?php echo esc_attr( self::OPTION ); ?>[map_tile_url]" value="<?php echo esc_attr( $s['map_tile_url'] ); ?>"><p class="description"><?php esc_html_e( 'Must contain {z}, {x} and {y}. The community OSM tile server is best-effort, not a commercial tile-hosting service; choose a suitable tile provider for production traffic.', 'mero-transport-calculator' ); ?></p></td></tr>
                     </table>
-                    <p class="description"><?php esc_html_e( 'Google Maps Platform billing must be enabled. Route distance is requested and verified on the server; manual distance remains available.', 'mero-transport-calculator' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'Manual distance remains available if routing is unavailable or no API key is configured.', 'mero-transport-calculator' ); ?></p>
                 </section>
                 <section class="mero-tc-admin__section">
                     <h2><?php esc_html_e( 'Privacy and data retention', 'mero-transport-calculator' ); ?></h2>
@@ -487,13 +498,15 @@ final class Mero_TC_Core {
     }
 
     public function register_assets() {
-        wp_register_style( 'mero-tc-front', MERO_TC_URL . 'assets/css/calculator.css', array(), MERO_TC_VERSION );
-        wp_register_script( 'mero-tc-front', MERO_TC_URL . 'assets/js/calculator.js', array(), MERO_TC_VERSION, true );
+        wp_register_style( 'mero-tc-leaflet', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', array(), '1.9.4' );
+        wp_register_style( 'mero-tc-front', MERO_TC_URL . 'assets/css/calculator.css', array( 'mero-tc-leaflet' ), MERO_TC_VERSION );
+        wp_register_script( 'mero-tc-leaflet', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', array(), '1.9.4', true );
+        wp_register_script( 'mero-tc-front', MERO_TC_URL . 'assets/js/calculator.js', array( 'mero-tc-leaflet' ), MERO_TC_VERSION, true );
         wp_register_script( 'mero-tc-jalali-date', MERO_TC_URL . 'assets/js/jalali-date.js', array(), MERO_TC_VERSION, true );
         wp_localize_script( 'mero-tc-front', 'MeroTC', array(
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce' => wp_create_nonce( 'mero_tc_quote' ),
-            'maps' => array( 'enabled' => ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ) && ! empty( $this->settings()['google_routes_server_key'] ), 'browserKey' => $this->settings()['google_maps_browser_key'] ),
+            'maps' => array( 'enabled' => ! empty( $this->settings()['leaflet_maps_enabled'] ), 'tileUrl' => $this->settings()['map_tile_url'] ),
             'currency' => $this->settings()['currency_symbol'],
             'position' => $this->settings()['currency_position'],
             'strings' => Mero_TC_Locale::js_strings( Mero_TC_Locale::resolve() ),
@@ -520,17 +533,17 @@ final class Mero_TC_Core {
         $pricing_rules = Mero_TC_Pricing_Engine::sanitize( $s['pricing_rules'] );
         $move_options = Mero_TC_Pricing_Engine::ordered_options( $pricing_rules['move_types'] );
         $size_options = Mero_TC_Pricing_Engine::ordered_options( $pricing_rules['space_sizes'] );
-        $maps_enabled = ! empty( $this->settings()['google_maps_enabled'] ) && ! empty( $this->settings()['google_maps_browser_key'] ) && ! empty( $this->settings()['google_routes_server_key'] );
+        $maps_enabled = ! empty( $this->settings()['leaflet_maps_enabled'] );
         ob_start(); ?>
         <?php $root_classes = array( 'mero-tc' ); if ( '1' !== (string) $atts['show_summary'] ) { $root_classes[] = 'mero-tc--no-summary'; } ?>
         <div class="<?php echo esc_attr( implode( ' ', $root_classes ) ); ?>" dir="<?php echo esc_attr( $direction ); ?>" lang="<?php echo esc_attr( $html_locale ); ?>" data-language="<?php echo esc_attr( $language ); ?>">
             <?php if ( '1' === (string) $atts['show_intro'] ) : ?><div class="mero-tc__intro"><span class="mero-tc__eyebrow"><?php echo esc_html( Mero_TC_Locale::translate( 'LIVE ESTIMATE', $language ) ); ?></span><h2><?php echo esc_html( 'Calculate your transport cost' === $atts['heading'] ? Mero_TC_Locale::translate( $atts['heading'], $language ) : $atts['heading'] ); ?></h2><p><?php echo esc_html( Mero_TC_Locale::translate( 'Adjust your move details to see an indicative estimate.', $language ) ); ?></p></div><?php endif; ?>
             <div class="mero-tc__layout">
-                <form class="mero-tc__form"><input type="hidden" name="language" value="<?php echo esc_attr( $language ); ?>"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>">
+                <form class="mero-tc__form"><input type="hidden" name="language" value="<?php echo esc_attr( $language ); ?>"><input type="hidden" name="profile_id" value="<?php echo esc_attr( $profile_id ); ?>"><input type="hidden" name="profile_token" value="<?php echo esc_attr( $this->profile_token( $profile_id ) ); ?>"><input type="hidden" name="from_lat" value=""><input type="hidden" name="from_lng" value=""><input type="hidden" name="to_lat" value=""><input type="hidden" name="to_lng" value="">
                     <label><?php echo esc_html( Mero_TC_Locale::translate( 'Move type', $language ) ); ?><select name="move_type"><?php foreach ( $move_options as $move_key => $move_option ) : ?><option value="<?php echo esc_attr( $move_key ); ?>"><?php echo esc_html( Mero_TC_Locale::translate_custom( $move_option['label'], $language, 'Move type option' ) ); ?></option><?php endforeach; ?></select></label>
                     <label><?php echo esc_html( Mero_TC_Locale::translate( 'Home / space size', $language ) ); ?><select name="space_size"><?php foreach ( $size_options as $size_key => $size_option ) : ?><option value="<?php echo esc_attr( $size_key ); ?>" data-recommended-movers="<?php echo esc_attr( $size_option['recommended_movers'] ); ?>"><?php echo esc_html( Mero_TC_Locale::translate_custom( $size_option['label'], $language, 'Space size option' ) ); ?></option><?php endforeach; ?></select></label>
                     <fieldset class="mero-tc__distance-mode"><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Distance input', $language ) ); ?></legend><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="map" <?php checked( $maps_enabled ); ?>> <?php echo esc_html( Mero_TC_Locale::translate( 'Choose route on map', $language ) ); ?></label><label class="mero-tc__mode-option"><input type="radio" name="distance_mode" value="manual" <?php checked( ! $maps_enabled ); ?>> <?php echo esc_html( Mero_TC_Locale::translate( 'Enter distance manually', $language ) ); ?></label></fieldset>
-                    <div class="mero-tc__map-panel" data-mero-map-panel <?php echo $maps_enabled ? "" : "hidden"; ?>><div class="mero-tc__map" data-mero-map role="region" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Select moving route on Google Map', $language ) ); ?>"></div><button type="button" class="mero-tc__route-button" data-mero-route><?php echo esc_html( Mero_TC_Locale::translate( 'Calculate road distance', $language ) ); ?></button><p class="mero-tc__map-help" data-mero-map-status aria-live="polite"><?php echo esc_html( Mero_TC_Locale::translate( 'Enter both addresses, select suggestions, then calculate the route.', $language ) ); ?></p></div>
+                    <div class="mero-tc__map-panel" data-mero-map-panel <?php echo $maps_enabled ? "" : "hidden"; ?>><div class="mero-tc__map" data-mero-map role="region" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Select moving route on the map', $language ) ); ?>"></div><button type="button" class="mero-tc__route-button" data-mero-route><?php echo esc_html( Mero_TC_Locale::translate( 'Calculate road distance', $language ) ); ?></button><p class="mero-tc__map-help" data-mero-map-status aria-live="polite"><?php echo esc_html( Mero_TC_Locale::translate( 'Enter both addresses, select suggestions, then calculate the route.', $language ) ); ?></p></div>
                     <label class="mero-tc__manual-distance" data-mero-manual-distance <?php echo $maps_enabled ? "hidden" : ""; ?>><?php echo esc_html( Mero_TC_Locale::translate( 'Distance (km)', $language ) ); ?><input type="number" name="distance" min="0" max="5000" value="25" step="1"></label>
                     <div class="mero-tc__range" data-mero-manual-range <?php echo $maps_enabled ? "hidden" : ""; ?>><input type="range" min="1" max="500" value="25" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Distance in kilometres', $language ) ); ?>" data-distance-range></div>
                     <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Flights at pickup', $language ) ); ?><input type="number" name="stairs_from" min="0" max="100" value="0"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Flights at drop-off', $language ) ); ?><input type="number" name="stairs_to" min="0" max="100" value="0"></label></div>
@@ -543,7 +556,7 @@ final class Mero_TC_Core {
                         <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Email address', $language ) ); ?><input required type="email" name="customer_email" maxlength="190" autocomplete="email"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Phone number', $language ) ); ?><input required type="tel" name="customer_phone" maxlength="60" autocomplete="tel"></label></div>
                     </fieldset>
                     <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', $language ) ); ?> <?php if ( function_exists( 'get_privacy_policy_url' ) && get_privacy_policy_url() ) : ?><a href="<?php echo esc_url( get_privacy_policy_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( Mero_TC_Locale::translate( 'Read our privacy policy', $language ) ); ?></a><?php endif; ?></span></label>
-                    <?php if ( ! empty( $s['google_maps_enabled'] ) ) : ?><p class="mero-tc__privacy-note"><?php echo esc_html( Mero_TC_Locale::translate( 'When map features are used, pickup and destination addresses may be processed by Google Maps. See Google’s privacy policy.', $language ) ); ?> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener"><?php echo esc_html( Mero_TC_Locale::translate( 'Google privacy policy', $language ) ); ?></a></p><?php endif; ?>
+                    <?php if ( ! empty( $s['leaflet_maps_enabled'] ) ) : ?><p class="mero-tc__privacy-note"><?php echo esc_html( Mero_TC_Locale::translate( 'Selected coordinates are sent to OpenStreetMap Nominatim for reverse address lookup and to the configured routing provider to calculate the driving route.', $language ) ); ?></p><?php endif; ?>
                     <?php if ( '1' === (string) $atts['show_proforma'] ) : ?><label class="mero-tc__consent"><input type="checkbox" name="proforma_requested" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I would also like to receive a non-tax pro forma estimate.', $language ) ); ?></span></label><?php endif; ?>
                     <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php echo esc_html( Mero_TC_Locale::translate( 'Send estimate request', $language ) ); ?></button>
                     <p class="mero-tc__disclaimer"><?php echo esc_html( Mero_TC_Locale::translate( 'This is a non-binding estimate and not a final offer.', $language ) ); ?></p>
@@ -631,7 +644,7 @@ final class Mero_TC_Core {
 
         $input = wp_unslash( $_POST );
         if ( isset( $input['distance_mode'] ) && 'map' === $input['distance_mode'] ) {
-            $route = Mero_TC_Maps::get_route( $input['from_address'] ?? '', $input['to_address'] ?? '', $this->settings() );
+            $route = Mero_TC_Maps::get_route( $input['from_lat'] ?? '', $input['from_lng'] ?? '', $input['to_lat'] ?? '', $input['to_lng'] ?? '', $this->settings() );
             if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Unable to calculate route. Please check both addresses and try again.', $language ) ), 422 ); }
             $input['distance'] = $route['distance_km'];
         }
@@ -705,8 +718,10 @@ final class Mero_TC_Core {
             wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Invalid calculator profile token.', $language ) ), 403 );
         }
         $route = Mero_TC_Maps::get_route(
-            isset( $_POST['from_address'] ) ? sanitize_text_field( wp_unslash( $_POST['from_address'] ) ) : '',
-            isset( $_POST['to_address'] ) ? sanitize_text_field( wp_unslash( $_POST['to_address'] ) ) : '',
+            isset( $_POST['from_lat'] ) ? wp_unslash( $_POST['from_lat'] ) : '',
+            isset( $_POST['from_lng'] ) ? wp_unslash( $_POST['from_lng'] ) : '',
+            isset( $_POST['to_lat'] ) ? wp_unslash( $_POST['to_lat'] ) : '',
+            isset( $_POST['to_lng'] ) ? wp_unslash( $_POST['to_lng'] ) : '',
             $this->settings()
         );
         if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Unable to calculate route. Please check both addresses and try again.', $language ) ), 422 ); }
@@ -725,7 +740,7 @@ final class Mero_TC_Core {
         if ( null === $s ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Invalid calculator profile.', $language ) ), 400 ); }
         $input = wp_unslash( $_POST );
         if ( isset( $input['distance_mode'] ) && 'map' === $input['distance_mode'] ) {
-            $route = Mero_TC_Maps::get_route( $input['from_address'] ?? '', $input['to_address'] ?? '', $this->settings() );
+            $route = Mero_TC_Maps::get_route( $input['from_lat'] ?? '', $input['from_lng'] ?? '', $input['to_lat'] ?? '', $input['to_lng'] ?? '', $this->settings() );
             if ( is_wp_error( $route ) ) { wp_send_json_error( array( 'message' => Mero_TC_Locale::translate( 'Unable to calculate route. Please check both addresses and try again.', $language ) ), 422 ); }
             $input['distance'] = $route['distance_km'];
         }

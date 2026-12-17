@@ -1,19 +1,28 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-/** Secure server-side adapter for Google Routes API. */
+/**
+ * Server-side adapter for the HeiGIT openrouteservice Directions API.
+ * Coordinates are accepted from the browser; the API key remains server-side.
+ */
 final class Mero_TC_Maps {
-    public static function get_route( $origin, $destination, $settings ) {
-        $origin = sanitize_text_field( $origin );
-        $destination = sanitize_text_field( $destination );
-        if ( '' === $origin || '' === $destination ) {
-            return new WP_Error( 'mero_tc_route_addresses_required', __( 'Please enter both pickup and destination addresses.', 'mero-transport-calculator' ) );
+    public static function get_route( $origin_lat, $origin_lng, $destination_lat, $destination_lng, $settings ) {
+        $origin_lat = self::coordinate( $origin_lat, -90, 90 );
+        $origin_lng = self::coordinate( $origin_lng, -180, 180 );
+        $destination_lat = self::coordinate( $destination_lat, -90, 90 );
+        $destination_lng = self::coordinate( $destination_lng, -180, 180 );
+
+        if ( false === $origin_lat || false === $origin_lng || false === $destination_lat || false === $destination_lng ) {
+            return new WP_Error( 'mero_tc_route_points_required', __( 'Select both pickup and destination points on the map, or enter distance manually.', 'mero-transport-calculator' ) );
         }
-        if ( empty( $settings['google_maps_enabled'] ) || empty( $settings['google_routes_server_key'] ) ) {
-            return new WP_Error( 'mero_tc_routes_not_configured', __( 'Google route calculation is not configured. Please use manual distance or contact the site administrator.', 'mero-transport-calculator' ) );
+        if ( empty( $settings['leaflet_maps_enabled'] ) || empty( $settings['heigit_api_key'] ) ) {
+            return new WP_Error( 'mero_tc_routes_not_configured', __( 'Map routing is not configured. Please use manual distance or contact the site administrator.', 'mero-transport-calculator' ) );
         }
-        $cache_key = 'mero_tc_route_' . md5( strtolower( $origin . '|' . $destination ) );
+
+        $coordinates = array( array( $origin_lng, $origin_lat ), array( $destination_lng, $destination_lat ) );
+        $cache_key = 'mero_tc_heigit_route_' . md5( wp_json_encode( $coordinates ) );
         $cached = get_transient( $cache_key );
         if ( is_array( $cached ) ) { return $cached; }
+
         $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
         $rate_key = 'mero_tc_route_rate_' . md5( $ip );
         $requests = (int) get_transient( $rate_key );
@@ -21,40 +30,47 @@ final class Mero_TC_Maps {
             return new WP_Error( 'mero_tc_route_rate_limited', __( 'Too many route requests. Please wait a while or use manual distance.', 'mero-transport-calculator' ) );
         }
         set_transient( $rate_key, $requests + 1, HOUR_IN_SECONDS );
-        $response = wp_remote_post( 'https://routes.googleapis.com/directions/v2:computeRoutes', array(
-            'timeout' => 15,
+
+        $response = wp_remote_post( 'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson', array(
+            'timeout' => 18,
             'headers' => array(
                 'Content-Type' => 'application/json',
-                'X-Goog-Api-Key' => $settings['google_routes_server_key'],
-                'X-Goog-FieldMask' => 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline',
+                'Authorization' => $settings['heigit_api_key'],
             ),
-            'body' => wp_json_encode( array(
-                'origin' => array( 'address' => $origin ),
-                'destination' => array( 'address' => $destination ),
-                'travelMode' => 'DRIVE',
-                'routingPreference' => 'TRAFFIC_UNAWARE',
-                'computeAlternativeRoutes' => false,
-                'languageCode' => str_replace( '_', '-', determine_locale() ),
-                'units' => 'METRIC',
-            ) ),
+            'body' => wp_json_encode( array( 'coordinates' => $coordinates ) ),
         ) );
+
         if ( is_wp_error( $response ) ) {
-            return new WP_Error( 'mero_tc_routes_request_failed', __( 'Google Maps could not be reached. Please try again or enter distance manually.', 'mero-transport-calculator' ) );
+            return new WP_Error( 'mero_tc_routes_request_failed', __( 'The routing service could not be reached. Please try again or enter distance manually.', 'mero-transport-calculator' ) );
         }
+
         $status = wp_remote_retrieve_response_code( $response );
         $data = json_decode( wp_remote_retrieve_body( $response ), true );
-        if ( 200 !== $status || empty( $data['routes'][0]['distanceMeters'] ) ) {
-            return new WP_Error( 'mero_tc_routes_no_result', __( 'No driving route was found for these addresses. Check the addresses or enter distance manually.', 'mero-transport-calculator' ) );
+        if ( 200 !== $status || empty( $data['features'][0]['properties']['summary']['distance'] ) || empty( $data['features'][0]['geometry']['coordinates'] ) ) {
+            return new WP_Error( 'mero_tc_routes_no_result', __( 'No driving route was found for these points. Select points on connected roads or enter distance manually.', 'mero-transport-calculator' ) );
         }
-        $meters = absint( $data['routes'][0]['distanceMeters'] );
-        $duration = isset( $data['routes'][0]['duration'] ) ? absint( rtrim( $data['routes'][0]['duration'], 's' ) ) : 0;
+
+        $summary = $data['features'][0]['properties']['summary'];
+        $geometry = $data['features'][0]['geometry']['coordinates'];
+        $distance_meters = (float) $summary['distance'];
+        $duration = isset( $summary['duration'] ) ? (int) $summary['duration'] : 0;
+        $geometry = array_slice( array_map( static function ( $point ) {
+            return array( (float) $point[0], (float) $point[1] );
+        }, $geometry ), 0, 3000 );
+
         $result = array(
-            'distance_km' => round( $meters / 1000, 1 ),
+            'distance_km' => round( $distance_meters / 1000, 1 ),
             'duration_seconds' => $duration,
             'duration_text' => $duration ? human_time_diff( time(), time() + $duration ) : '',
-            'encoded_polyline' => isset( $data['routes'][0]['polyline']['encodedPolyline'] ) ? sanitize_text_field( $data['routes'][0]['polyline']['encodedPolyline'] ) : '',
+            'geometry' => $geometry,
         );
         set_transient( $cache_key, $result, 10 * MINUTE_IN_SECONDS );
         return $result;
+    }
+
+    private static function coordinate( $value, $minimum, $maximum ) {
+        if ( ! is_numeric( $value ) ) { return false; }
+        $value = (float) $value;
+        return ( $value < $minimum || $value > $maximum ) ? false : round( $value, 6 );
     }
 }

@@ -194,12 +194,11 @@
                 if (distance) distance.value = response.data.distance_km;
                 form.dataset.routeReady = '1';
                 if (status) status.textContent = response.data.distance_km + ' km · ' + response.data.duration_text;
-                if (response.data.encoded_polyline && root._meroMap && google.maps.geometry) {
-                    if (root._meroRouteLine) root._meroRouteLine.setMap(null);
-                    root._meroRouteLine = new google.maps.Polyline({ path: google.maps.geometry.encoding.decodePath(response.data.encoded_polyline), geodesic: true, strokeColor: '#2563eb', strokeOpacity: 0.9, strokeWeight: 5, map: root._meroMap });
-                    var bounds = new google.maps.LatLngBounds();
-                    root._meroRouteLine.getPath().forEach(function (point) { bounds.extend(point); });
-                    root._meroMap.fitBounds(bounds);
+                if (response.data.geometry && root._meroMap && window.L) {
+                    if (root._meroRouteLine) root._meroMap.removeLayer(root._meroRouteLine);
+                    var latLngs = response.data.geometry.map(function (point) { return [point[1], point[0]]; });
+                    root._meroRouteLine = L.polyline(latLngs, { color: '#2563eb', weight: 5, opacity: 0.9 }).addTo(root._meroMap);
+                    root._meroMap.fitBounds(root._meroRouteLine.getBounds(), { padding: [24, 24] });
                 }
                 renderMoveDetails(form);
                 update(form);
@@ -207,48 +206,68 @@
             .catch(function (error) { form.dataset.routeReady = ''; if (status) status.textContent = error.message; })
             .finally(function () { button.disabled = false; });
     }
+    var meroReverseGeocodeQueue = Promise.resolve();
+    var meroReverseGeocodeLastRun = 0;
+    function reverseGeocode(lat, lng, addressField, status, expectedValue) {
+        meroReverseGeocodeQueue = meroReverseGeocodeQueue.then(function () {
+            var wait = Math.max(0, 1100 - (Date.now() - meroReverseGeocodeLastRun));
+            return new Promise(function (resolve) { window.setTimeout(resolve, wait); });
+        }).then(function () {
+            meroReverseGeocodeLastRun = Date.now();
+            var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+            return fetch(url, { headers: { 'Accept': 'application/json' } });
+        }).then(function (response) {
+            if (!response.ok) throw new Error('Address lookup unavailable');
+            return response.json();
+        }).then(function (data) {
+            if (addressField && addressField.value === expectedValue && data && data.display_name) {
+                addressField.value = data.display_name;
+            }
+        }).catch(function () {
+            if (status) status.textContent = 'Point selected. Address lookup is unavailable; route calculation can still continue.';
+        });
+    }
     function initMap(root) {
-        if (!window.google || !google.maps || root.dataset.mapReady === '1') return;
+        if (!window.L || root.dataset.mapReady === '1') return;
         var mapEl = root.querySelector('[data-mero-map]');
         if (!mapEl) return;
         root.dataset.mapReady = '1';
-        var map = new google.maps.Map(mapEl, { center: { lat: 51.1657, lng: 10.4515 }, zoom: 6, mapTypeControl: false, streetViewControl: false });
-        var geocoder = new google.maps.Geocoder();
+        var map = L.map(mapEl, { scrollWheelZoom: false }).setView([51.1657, 10.4515], 6);
+        L.tileLayer((MeroTC.maps && MeroTC.maps.tileUrl) || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+        }).addTo(map);
         var markers = [];
-        var clickCount = 0;
-        map.addListener('click', function (event) {
-            geocoder.geocode({ location: event.latLng }, function (results, status) {
-                if (status !== 'OK' || !results || !results[0]) return;
-                var form = root.querySelector('form');
-                var fields = [form.querySelector('[name="from_address"]'), form.querySelector('[name="to_address"]')];
-                var index = clickCount % 2;
-                clickCount += 1;
-                if (markers[index]) markers[index].setMap(null);
-                markers[index] = new google.maps.Marker({ map: map, position: event.latLng, label: index === 0 ? 'A' : 'B' });
-                fields[index].value = results[0].formatted_address;
-                form.dataset.routeReady = '';
-                if (index === 0) markers[1] && markers[1].setMap(null);
-            });
-        });
-        ['from_address', 'to_address'].forEach(function (name) {
-            var field = root.querySelector('[name="' + name + '"]');
-            if (!field) return;
-            var autocomplete = new google.maps.places.Autocomplete(field, { fields: ['formatted_address', 'place_id', 'geometry'] });
-            autocomplete.addListener('place_changed', function () {
-                var place = autocomplete.getPlace();
-                if (place && place.formatted_address) field.value = place.formatted_address;
-                if (place && place.geometry) { map.setCenter(place.geometry.location); map.setZoom(13); }
-                var form = root.querySelector('form'); if (form) form.dataset.routeReady = '';
-            });
+        var count = 0;
+        map.on('click', function (event) {
+            var form = root.querySelector('form');
+            var index = count % 2;
+            count += 1;
+            var lat = event.latlng.lat.toFixed(6);
+            var lng = event.latlng.lng.toFixed(6);
+            var prefix = index === 0 ? 'from' : 'to';
+            var latField = form.querySelector('[name="' + prefix + '_lat"]');
+            var lngField = form.querySelector('[name="' + prefix + '_lng"]');
+            var addressField = form.querySelector('[name="' + prefix + '_address"]');
+            if (latField) latField.value = lat;
+            if (lngField) lngField.value = lng;
+            var coordinateLabel = (index === 0 ? 'Pickup' : 'Destination') + ' (' + lat + ', ' + lng + ')';
+            if (addressField) addressField.value = coordinateLabel;
+            if (markers[index]) map.removeLayer(markers[index]);
+            markers[index] = L.marker(event.latlng).addTo(map).bindPopup(index === 0 ? 'A · Pickup' : 'B · Destination');
+            markers[index].openPopup();
+            if (index === 0 && markers[1]) { map.removeLayer(markers[1]); markers[1] = null; }
+            form.dataset.routeReady = '';
+            var status = root.querySelector('[data-mero-map-status]');
+            if (status) status.textContent = markers[0] && markers[1] ? 'Both points selected. Calculate the driving route.' : (index === 0 ? 'Pickup selected. Now select the destination.' : 'Destination selected. Calculate the driving route.');
+            if (addressField) reverseGeocode(lat, lng, addressField, status, coordinateLabel);
         });
         root._meroMap = map;
+        window.setTimeout(function () { map.invalidateSize(); }, 150);
     }
-    window.meroTcMapsReady = function () { document.querySelectorAll('.mero-tc').forEach(initMap); };
     function loadMaps() {
-        if (!MeroTC.maps || !MeroTC.maps.enabled || !MeroTC.maps.browserKey || window.google) return;
-        var script = document.createElement('script');
-        script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(MeroTC.maps.browserKey) + '&libraries=places,geometry&callback=meroTcMapsReady';
-        script.async = true; script.defer = true; document.head.appendChild(script);
+        if (!MeroTC.maps || !MeroTC.maps.enabled || !window.L) return;
+        document.querySelectorAll('.mero-tc').forEach(initMap);
     }
     document.addEventListener('click', function (event) {
         var routeButton = event.target.closest('[data-mero-route]');
@@ -294,6 +313,12 @@
         }
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMaps); else loadMaps();
+    document.addEventListener('change', function (event) {
+        if (event.target.matches('.mero-tc__distance-mode input[name="distance_mode"]') && event.target.value === 'map') {
+            var root = event.target.closest('.mero-tc');
+            if (root && root._meroMap) window.setTimeout(function () { root._meroMap.invalidateSize(); }, 120);
+        }
+    });
     document.addEventListener('input', function (event) {
         if (event.target.matches('[data-distance-range]')) {
             var form = event.target.closest('form');

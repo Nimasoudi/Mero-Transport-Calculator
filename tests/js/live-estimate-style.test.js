@@ -12,15 +12,20 @@ test('estimate panel renders an accessible green live status indicator', () => {
     assert.match(core, /class="mero-tc__live-status"/);
     assert.match(core, /class="mero-tc__live-dot" aria-hidden="true"/);
     assert.match(core, /<span>LIVE<\/span>/);
-    assert.match(css, /\.mero-tc__live-status[\s\S]*?background:rgba\(34,197,94/);
+    assert.match(css, /\.mero-tc \.mero-tc__summary > \.mero-tc__live-status[\s\S]*?background:#244b2c/);
     assert.match(css, /@keyframes mero-tc-live-pulse/);
 });
 
-test('sticky estimate offset stays clear of the site header across breakpoints', () => {
-    assert.match(css, /\.mero-tc__summary\{top:112px\}/);
-    assert.match(css, /@media\(max-width:900px\)\{\.mero-tc__summary\{top:104px\}\}/);
-    assert.match(css, /@media\(max-width:767px\)\{\.mero-tc__summary\{top:92px\}\}/);
-    assert.match(css, /@media\(max-width:420px\)\{\.mero-tc__summary\{top:88px\}\}/);
+test('sticky estimate offset accounts for the WordPress admin bar and site header', () => {
+    assert.match(css, /\.mero-tc \.mero-tc__summary\{top:calc\(var\(--wp-admin--admin-bar--height, 0px\) \+ 96px\)\}/);
+    assert.match(css, /@media\(max-width:767px\)[\s\S]*?top:calc\(var\(--wp-admin--admin-bar--height, 0px\) \+ 80px\)/);
+    assert.match(css, /@media\(max-width:420px\)[\s\S]*?top:calc\(var\(--wp-admin--admin-bar--height, 0px\) \+ 72px\)/);
+});
+
+test('plugin asset version is bumped to invalidate cached frontend CSS and JS', () => {
+    const plugin = fs.readFileSync(path.join(__dirname, '../../mero-transport-cost-calculator.php'), 'utf8');
+    assert.match(plugin, /Version: 1\.3\.2/);
+    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.3\.2' \)/);
 });
 
 test('live pulse respects reduced-motion preferences', () => {

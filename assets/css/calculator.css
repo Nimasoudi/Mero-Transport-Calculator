@@ -168,3 +168,31 @@
 @media(max-width:767px){.mero-tc__summary{top:92px}}
 @media(max-width:420px){.mero-tc__summary{top:88px}}
 @media(prefers-reduced-motion:reduce){.mero-tc__live-dot{animation:none;box-shadow:0 0 0 3px rgba(34,197,94,.16)}}
+
+
+/* v1.3.2: cache-safe live badge styling and WordPress-aware sticky header clearance. */
+.mero-tc .mero-tc__summary > .mero-tc__live-status{
+ display:inline-flex!important;align-items:center!important;align-self:flex-start;gap:6px;
+ width:fit-content;min-height:24px;margin:0 0 10px;padding:5px 9px;
+ border:1px solid rgba(97,206,112,.42);border-radius:999px;
+ background:#244b2c;color:#b8f5c2;
+ font-size:10px;font-weight:850;letter-spacing:.1em;line-height:1;text-transform:uppercase;
+}
+.mero-tc .mero-tc__summary > .mero-tc__live-status > span{
+ display:inline-flex;align-items:center;color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;
+}
+.mero-tc .mero-tc__summary .mero-tc__live-dot{
+ position:relative;display:inline-block;flex:0 0 8px;width:8px;height:8px;min-width:8px;
+ border-radius:50%;background:#61ce70;box-shadow:0 0 0 0 rgba(97,206,112,.65);
+ animation:mero-tc-live-pulse 1.6s ease-out infinite;
+}
+.mero-tc .mero-tc__summary{top:calc(var(--wp-admin--admin-bar--height, 0px) + 96px)}
+@media(max-width:767px){
+ .mero-tc .mero-tc__summary{top:calc(var(--wp-admin--admin-bar--height, 0px) + 80px)}
+}
+@media(max-width:420px){
+ .mero-tc .mero-tc__summary{top:calc(var(--wp-admin--admin-bar--height, 0px) + 72px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .mero-tc .mero-tc__summary .mero-tc__live-dot{animation:none;box-shadow:0 0 0 3px rgba(97,206,112,.2)}
+}

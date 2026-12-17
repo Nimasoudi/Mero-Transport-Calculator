@@ -140,3 +140,7 @@
 .mero-tc[dir=rtl] .mero-tc__number-stepper{direction:rtl}
 @media(max-width:767px){.mero-tc__number-stepper{grid-template-columns:40px minmax(0,1fr) 40px;gap:5px}.mero-tc__stepper-button{min-width:40px;min-height:46px}.mero-tc__form .mero-tc__addon{min-height:60px;padding:10px}}
 @media(prefers-reduced-motion:reduce){.mero-tc__stepper-button,.mero-tc__form .mero-tc__addon{transition:none!important}}
+
+
+/* Live estimate eyebrow: the green status pill from the approved visual direction. */
+.mero-tc__intro .mero-tc__eyebrow{display:inline-flex;align-items:center;width:fit-content;padding:6px 11px;border-radius:999px;background:#61ce70;color:#163b22;font-size:10px;font-weight:850;letter-spacing:.12em;line-height:1.3;text-transform:uppercase}

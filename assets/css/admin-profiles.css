@@ -1,47 +1,88 @@
-.mero-tc-admin { max-width: 1120px; }
-.mero-tc-admin__section { margin: 24px 0; padding: 22px 24px; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; }
-.mero-tc-admin__section h2 { margin: 0 0 8px; }
-.mero-tc-admin__section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.mero-tc-admin__section-head .button { margin-top: 4px; }
-.mero-tc-profiles { display: grid; gap: 16px; margin-top: 18px; }
-.mero-tc-profile { padding: 18px; border: 1px solid #dcdcde; border-radius: 8px; background: #f9f9f9; }
-.mero-tc-profile__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.mero-tc-profile__identity, .mero-tc-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-bottom: 16px; }
-.mero-tc-profile label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-.mero-tc-profile input, .mero-tc-profile select, .mero-tc-profile textarea { width: 100%; max-width: 100%; }
-.mero-tc-profile small { color: #646970; font-weight: 400; }
-.mero-tc-profile__addons { margin-top: 18px; }
-.mero-tc-profile__addons-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.mero-tc-addon-list { display: grid; gap: 10px; }
-.mero-tc-addon-row { display: grid; grid-template-columns: 1fr 2fr 1fr auto; align-items: end; gap: 12px; padding: 12px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
-.mero-tc-addon-row label { font-size: 12px; }
-.mero-tc-addon-row .button-link-delete { margin-bottom: 7px; }
-.mero-tc-admin [data-mero-add-profile]:disabled { opacity: .5; cursor: not-allowed; }
-@media (max-width: 782px) {
-    .mero-tc-admin__section { padding: 16px; }
-    .mero-tc-admin__section-head { flex-direction: column; }
-    .mero-tc-profile__identity, .mero-tc-profile__grid, .mero-tc-addon-row { grid-template-columns: 1fr; }
-    .mero-tc-addon-row .button-link-delete { justify-self: start; margin: 0; }
-}
-
-.mero-tc-option-editor { display: grid; gap: 18px; margin: 18px 0; }
-.mero-tc-option-group { padding: 16px; border: 1px solid #dcdcde; border-radius: 8px; background: #fbfbfc; }
-.mero-tc-option-group__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.mero-tc-option-group__head h3, .mero-tc-option-group--advanced h3 { margin: 0; }
-.mero-tc-option-list { display: grid; gap: 10px; }
-.mero-tc-option-row { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)) auto; align-items: end; gap: 10px; padding: 12px; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
-.mero-tc-option-row label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; }
-.mero-tc-option-row input, .mero-tc-option-row select { width: 100%; max-width: 100%; }
-.mero-tc-option-row .button-link-delete { margin-bottom: 7px; }
-.mero-tc-option-row__enabled { flex-direction: row !important; align-items: center; min-height: 30px; white-space: nowrap; }
-.mero-tc-option-row__enabled input { width: auto; }
-.mero-tc-option-row--advanced { grid-template-columns: repeat(3, minmax(150px, 1fr)); margin-top: 14px; }
-.mero-tc-option-group--advanced { background: #fff; }
-@media (max-width: 1100px) {
-    .mero-tc-option-row { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
-}
-@media (max-width: 782px) {
-    .mero-tc-option-group__head { align-items: flex-start; flex-direction: column; }
-    .mero-tc-option-row, .mero-tc-option-row--advanced { grid-template-columns: 1fr; }
-    .mero-tc-option-row .button-link-delete { justify-self: start; margin: 0; }
+.mero-tc-admin{max-width:1320px;color:#1f2937}
+.mero-tc-admin__hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:22px 0 26px;padding:28px 32px;border:1px solid #e8e2d9;border-radius:18px;background:linear-gradient(125deg,#fff 0%,#fbf5eb 100%);box-shadow:0 8px 26px rgba(34,30,23,.045)}
+.mero-tc-admin__hero-copy{min-width:0}
+.mero-tc-admin__eyebrow{display:inline-flex;align-items:center;margin-bottom:8px;padding:5px 10px;border-radius:999px;background:#e8f7ec;color:#24743b;font-size:10px;font-weight:800;letter-spacing:.12em}
+.mero-tc-admin__hero h1{margin:0;color:#1b2638;font-size:25px;font-weight:800;letter-spacing:-.025em}
+.mero-tc-admin__hero p{margin:7px 0 0;color:#697386;font-size:13px}
+.mero-tc-admin__version{flex:0 0 auto;padding:7px 12px;border:1px solid #e8e2d9;border-radius:999px;background:#fff;color:#5b6472;font-size:12px;font-weight:700}
+.mero-tc-admin__section{margin:18px 0;padding:24px 26px;border:1px solid #e7e9ed;border-radius:14px;background:#fff;box-shadow:0 5px 20px rgba(25,34,48,.035)}
+.mero-tc-admin__section h2{margin:0 0 8px;color:#202b3d;font-size:17px;font-weight:750}
+.mero-tc-admin__section>.description{margin:0 0 16px;color:#737d8c}
+.mero-tc-admin__section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.mero-tc-admin__section-head .button{margin-top:4px}
+.mero-tc-admin .form-table{margin-top:12px}
+.mero-tc-admin .form-table th{width:245px;padding:16px 18px 16px 0;color:#354052;font-weight:650}
+.mero-tc-admin .form-table td{padding:12px 10px}
+.mero-tc-admin input[type=text],.mero-tc-admin input[type=email],.mero-tc-admin input[type=url],.mero-tc-admin input[type=password],.mero-tc-admin input[type=number],.mero-tc-admin select,.mero-tc-admin textarea{max-width:100%;min-height:38px;border-color:#d8dde5;border-radius:7px;box-shadow:none}
+.mero-tc-admin input:focus,.mero-tc-admin select:focus,.mero-tc-admin textarea:focus{border-color:#e87927;box-shadow:0 0 0 1px #e87927}
+.mero-tc-admin .description{color:#7b8492}
+.mero-tc-admin .button-primary{border-color:#df6c1d;background:#e87927;box-shadow:none}
+.mero-tc-admin .button-primary:hover,.mero-tc-admin .button-primary:focus{border-color:#c85c14;background:#cf641b}
+.mero-tc-profiles{display:grid;gap:16px;margin-top:18px}
+.mero-tc-profile{padding:18px;border:1px solid #e4e7ec;border-radius:12px;background:#fafbfc}
+.mero-tc-profile__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mero-tc-profile__identity,.mero-tc-profile__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-bottom:16px}
+.mero-tc-profile label{display:flex;flex-direction:column;gap:6px;color:#344054;font-weight:650}
+.mero-tc-profile input,.mero-tc-profile select,.mero-tc-profile textarea{width:100%;max-width:100%}
+.mero-tc-profile small{color:#737d8c;font-weight:400}
+.mero-tc-profile__addons{margin-top:18px}
+.mero-tc-profile__addons-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.mero-tc-addon-list{display:grid;gap:10px}
+.mero-tc-addon-row{display:grid;grid-template-columns:1fr 2fr 1fr auto;align-items:end;gap:12px;padding:12px;border:1px solid #e3e7ed;border-radius:9px;background:#fff}
+.mero-tc-addon-row label{font-size:12px}
+.mero-tc-addon-row .button-link-delete{margin-bottom:7px}
+.mero-tc-admin [data-mero-add-profile]:disabled{opacity:.5;cursor:not-allowed}
+.mero-tc-option-editor{display:grid;gap:18px;margin:18px 0}
+.mero-tc-option-group{padding:17px;border:1px solid #e4e7ec;border-radius:11px;background:#fafbfc}
+.mero-tc-option-group__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mero-tc-option-group__head h3,.mero-tc-option-group--advanced h3{margin:0;color:#273449;font-size:14px}
+.mero-tc-option-list{display:grid;gap:10px}
+.mero-tc-option-row{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr)) auto;align-items:end;gap:10px;padding:12px;border:1px solid #e4e7ec;border-radius:9px;background:#fff}
+.mero-tc-option-row label{display:flex;flex-direction:column;gap:5px;color:#536071;font-size:12px;font-weight:650}
+.mero-tc-option-row input,.mero-tc-option-row select{width:100%;max-width:100%}
+.mero-tc-option-row .button-link-delete{margin-bottom:7px}
+.mero-tc-option-row__enabled{flex-direction:row!important;align-items:center;min-height:30px;white-space:nowrap}
+.mero-tc-option-row__enabled input{width:auto}
+.mero-tc-option-row--advanced{grid-template-columns:repeat(3,minmax(150px,1fr));margin-top:14px}
+.mero-tc-option-group--advanced{background:#fff}
+.mero-tc-request-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.mero-tc-request-stat{display:flex;flex-direction:column;gap:8px;padding:17px 19px;border:1px solid #e6e9ee;border-radius:12px;background:#fff;box-shadow:0 5px 18px rgba(25,34,48,.035)}
+.mero-tc-request-stat span{color:#758092;font-size:12px;font-weight:650}
+.mero-tc-request-stat strong{color:#202b3d;font-size:25px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.mero-tc-request-stat--new{border-top:3px solid #e9a23b}
+.mero-tc-request-stat--accepted{border-top:3px solid #3185d8}
+.mero-tc-request-stat--completed{border-top:3px solid #42a36a}
+.mero-tc-request-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0;padding:14px;border:1px solid #e6e9ee;border-radius:11px;background:#fff}
+.mero-tc-request-filters input[type=search]{flex:1 1 280px;min-height:38px;border:1px solid #d8dde5;border-radius:7px;padding:0 12px}
+.mero-tc-request-filters select{min-width:150px;min-height:38px;border:1px solid #d8dde5;border-radius:7px}
+.mero-tc-request-filters .button{margin:0;min-height:38px}
+.mero-tc-requests-table-wrap{overflow-x:auto;border:1px solid #e5e8ed;border-radius:12px;background:#fff}
+.mero-tc-requests-table{border:0;min-width:1050px}
+.mero-tc-requests-table thead th{padding:13px 12px;background:#f7f8fa;color:#475467;font-size:12px;font-weight:750}
+.mero-tc-requests-table tbody td{padding:13px 12px;vertical-align:top}
+.mero-tc-requests-table tbody tr:hover{background:#fffaf5}
+.mero-tc-requests-table details{margin-top:9px}
+.mero-tc-requests-table details summary{color:#a65319;font-weight:650;cursor:pointer}
+.mero-tc-request-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#f0f2f5;color:#536071;font-size:11px;font-weight:750;white-space:nowrap}
+.mero-tc-request-status--new{background:#fff3d9;color:#8a5a08}
+.mero-tc-request-status--contacted{background:#e8f2ff;color:#245b91}
+.mero-tc-request-status--accepted{background:#e7f6ec;color:#24683b}
+.mero-tc-request-status--rejected{background:#fff0ee;color:#a33d32}
+.mero-tc-request-status--completed{background:#e9f6f1;color:#216b56}
+.mero-tc-requests form[action*=admin-post]{margin:4px 0}
+@media(max-width:1100px){.mero-tc-option-row{grid-template-columns:repeat(3,minmax(120px,1fr))}}
+@media(max-width:782px){
+ .mero-tc-admin__hero{align-items:flex-start;margin:14px 0 18px;padding:20px;flex-direction:column}
+ .mero-tc-admin__hero h1{font-size:21px}
+ .mero-tc-admin__section{padding:17px}
+ .mero-tc-admin__section-head{flex-direction:column}
+ .mero-tc-profile__identity,.mero-tc-profile__grid,.mero-tc-addon-row,.mero-tc-option-row,.mero-tc-option-row--advanced{grid-template-columns:1fr}
+ .mero-tc-addon-row .button-link-delete,.mero-tc-option-row .button-link-delete{justify-self:start;margin:0}
+ .mero-tc-option-group__head{align-items:flex-start;flex-direction:column}
+ .mero-tc-request-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .mero-tc-request-stat{padding:13px}
+ .mero-tc-request-stat strong{font-size:22px}
+ .mero-tc-request-filters{align-items:stretch}
+ .mero-tc-request-filters input[type=search],.mero-tc-request-filters select,.mero-tc-request-filters .button{width:100%;flex-basis:100%}
+ .mero-tc-admin .form-table th,.mero-tc-admin .form-table td{padding:9px 0}
 }

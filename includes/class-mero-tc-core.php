@@ -100,6 +100,9 @@ final class Mero_TC_Core {
         $out['currency_symbol'] = isset( $input['currency_symbol'] ) ? sanitize_text_field( $input['currency_symbol'] ) : $defaults['currency_symbol'];
         $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
         $out['deposit_percent'] = isset( $input['deposit_percent'] ) ? min( 100, max( 0, (float) $input['deposit_percent'] ) ) : $defaults['deposit_percent'];
+        $out['estimate_insurance_text'] = isset( $input['estimate_insurance_text'] ) ? sanitize_text_field( $input['estimate_insurance_text'] ) : '';
+        $out['estimate_flat_rate_text'] = isset( $input['estimate_flat_rate_text'] ) ? sanitize_text_field( $input['estimate_flat_rate_text'] ) : '';
+        $out['estimate_on_time_text'] = isset( $input['estimate_on_time_text'] ) ? sanitize_text_field( $input['estimate_on_time_text'] ) : '';
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
@@ -715,15 +718,19 @@ final class Mero_TC_Core {
         $deposit_percent = isset( $s['deposit_percent'] ) ? min( 100, max( 0, (float) $s['deposit_percent'] ) ) : 15;
         $selected_addons = isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array();
         $addon_rows = array();
+        $addon_total_raw = 0;
         foreach ( $this->get_addons( $s ) as $addon ) {
             if ( in_array( $addon['key'], $selected_addons, true ) ) {
                 $addon_rows[] = array( 'label' => Mero_TC_Locale::translate_custom( $addon['label'], $language, 'Add-on service' ), 'caption' => Mero_TC_Locale::translate_custom( $addon['caption'], $language, 'Add-on description' ), 'price' => $this->money( $addon['price'], $s ) );
+                $addon_total_raw += (float) $addon['price'];
             }
         }
         $tax_percent = ! empty( $rules['tax_enabled'] ) ? (float) $s['tax_percent'] : 0;
         wp_send_json_success( array(
             'base' => $this->money( $calculation['base_raw'], $s ),
             'extra' => $this->money( $calculation['extra_raw'], $s ),
+            'extra_raw' => $calculation['extra_raw'],
+            'non_addon_extra' => $this->money( max( 0, $calculation['extra_raw'] - $addon_total_raw ), $s ),
             'adjustment' => $this->money( $calculation['adjustment_raw'], $s ),
             'discount' => $this->money( $calculation['discount_raw'], $s ),
             'subtotal' => $this->money( $calculation['subtotal_raw'], $s ),

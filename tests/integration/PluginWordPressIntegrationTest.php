@@ -18,10 +18,51 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
     }
 
     public function test_plugin_bootstraps_core_shortcodes_and_privacy_hooks() {
-        $this->assertSame( '1.2.4', MERO_TC_VERSION );
+        $this->assertSame( '1.3.0', MERO_TC_VERSION );
         $this->assertTrue( shortcode_exists( 'mero_transport_calculator' ) );
         $this->assertNotFalse( has_filter( 'wp_privacy_personal_data_exporters', array( 'Mero_TC_Privacy', 'register_exporter' ) ) );
         $this->assertNotFalse( has_filter( 'wp_privacy_personal_data_erasers', array( 'Mero_TC_Privacy', 'register_eraser' ) ) );
+    }
+
+    public function test_admin_settings_page_uses_the_new_managed_layout() {
+        $admin_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+        wp_set_current_user( $admin_id );
+
+        ob_start();
+        Mero_TC_Core::instance()->settings_page();
+        $html = ob_get_clean();
+
+        $this->assertStringContainsString( 'mero-tc-admin__hero', $html );
+        $this->assertStringContainsString( 'mero-tc-admin__section', $html );
+        $this->assertStringContainsString( 'Pricing profiles', $html );
+    }
+
+    public function test_request_inbox_renders_search_metrics_and_status_badges() {
+        $admin_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+        wp_set_current_user( $admin_id );
+        $created = Mero_TC_Requests::create(
+            array(
+                'first_name' => 'Admin',
+                'last_name' => 'Preview',
+                'email' => 'admin-preview@example.test',
+                'phone' => '+491234567',
+                'move_date' => '2027-04-15',
+            ),
+            array( 'language' => 'en', 'distance_km' => 15 ),
+            array( 'total_display' => '€ 250' ),
+            'default',
+            '1.3.0'
+        );
+        $this->assertIsArray( $created );
+
+        ob_start();
+        ( new Mero_TC_Requests() )->render_admin_page();
+        $html = ob_get_clean();
+
+        $this->assertStringContainsString( 'mero-tc-request-stats', $html );
+        $this->assertStringContainsString( 'mero-tc-request-search', $html );
+        $this->assertStringContainsString( 'mero-tc-request-status--new', $html );
+        $this->assertStringContainsString( $created['request_number'], $html );
     }
 
     public function test_legacy_request_table_migration_adds_consent_version_without_losing_rows() {

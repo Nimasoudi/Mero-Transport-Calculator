@@ -313,3 +313,22 @@
 .mero-tc .mero-tc__choice-grid--space-size .mero-tc__choice-card[aria-checked=true] .mero-tc__choice-caption{
  color:#9a5a2a;
 }
+
+
+/* Place the animated LIVE indicator at the top-right of the estimate header. */
+.mero-tc .mero-tc__summary{
+ position:relative;
+}
+.mero-tc .mero-tc__summary > .mero-tc__live-status{
+ position:absolute;
+ top:16px;
+ right:16px;
+ z-index:1;
+ margin:0;
+}
+@media(max-width:767px){
+ .mero-tc .mero-tc__summary > .mero-tc__live-status{
+  top:12px;
+  right:14px;
+ }
+}

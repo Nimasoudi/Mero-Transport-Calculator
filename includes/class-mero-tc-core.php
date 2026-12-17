@@ -506,7 +506,7 @@ final class Mero_TC_Core {
         wp_localize_script( 'mero-tc-front', 'MeroTC', array(
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce' => wp_create_nonce( 'mero_tc_quote' ),
-            'maps' => array( 'enabled' => ! empty( $this->settings()['leaflet_maps_enabled'] ) && ! empty( $this->settings()['heigit_api_key'] ), 'tileUrl' => $this->settings()['map_tile_url'] ),
+            'maps' => array( 'enabled' => ! empty( $this->settings()['leaflet_maps_enabled'] ), 'tileUrl' => $this->settings()['map_tile_url'] ),
             'currency' => $this->settings()['currency_symbol'],
             'position' => $this->settings()['currency_position'],
             'strings' => Mero_TC_Locale::js_strings( Mero_TC_Locale::resolve() ),
@@ -533,7 +533,7 @@ final class Mero_TC_Core {
         $pricing_rules = Mero_TC_Pricing_Engine::sanitize( $s['pricing_rules'] );
         $move_options = Mero_TC_Pricing_Engine::ordered_options( $pricing_rules['move_types'] );
         $size_options = Mero_TC_Pricing_Engine::ordered_options( $pricing_rules['space_sizes'] );
-        $maps_enabled = ! empty( $this->settings()['leaflet_maps_enabled'] ) && ! empty( $this->settings()['heigit_api_key'] );
+        $maps_enabled = ! empty( $this->settings()['leaflet_maps_enabled'] );
         ob_start(); ?>
         <?php $root_classes = array( 'mero-tc' ); if ( '1' !== (string) $atts['show_summary'] ) { $root_classes[] = 'mero-tc--no-summary'; } ?>
         <div class="<?php echo esc_attr( implode( ' ', $root_classes ) ); ?>" dir="<?php echo esc_attr( $direction ); ?>" lang="<?php echo esc_attr( $html_locale ); ?>" data-language="<?php echo esc_attr( $language ); ?>">

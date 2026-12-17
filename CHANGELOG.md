@@ -1,3 +1,11 @@
+## 1.3.3 — Add-on details and live quote UX
+
+- Add optional captions/descriptions to add-on services in the frontend and profile editor, preserving legacy three-part add-on records.
+- Display add-on cards in two columns and compact native radio controls.
+- Add a circular accent-filled white checkmark to selected Home / Space option cards.
+- Recalculate the black live estimate panel through AJAX as selections and field values change, without a page refresh; ignore stale quote responses.
+- Bump asset version to 1.3.3.
+
 ## 1.3.2 — Live estimate visibility and sticky header offset
 
 - Invalidate stale frontend CSS/JavaScript caches by bumping the plugin asset version.

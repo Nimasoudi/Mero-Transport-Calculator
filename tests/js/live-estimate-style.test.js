@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const css = fs.readFileSync(path.join(__dirname, '../../assets/css/calculator.css'), 'utf8');
 const core = fs.readFileSync(path.join(__dirname, '../../includes/class-mero-tc-core.php'), 'utf8');
+const script = fs.readFileSync(path.join(__dirname, '../../assets/js/calculator.js'), 'utf8');
 
 test('estimate panel renders an accessible green live status indicator', () => {
     assert.match(core, /class="mero-tc__live-status"/);
@@ -42,4 +43,12 @@ test('reference selection cards show a compact circular checkmark and add-ons us
 test('add-on captions are rendered from backwards-compatible stored values', () => {
     assert.match(core, /'caption' => isset\( \$parts\[3\] \) \? sanitize_text_field\( \$parts\[3\] \) : ''/);
     assert.match(core, /mero-tc__addon-caption/);
+});
+
+test('live estimate recalculates through AJAX on field changes without requiring a manual refresh button', () => {
+    assert.match(script, /fetch\(MeroTC\.ajaxUrl/);
+    assert.match(script, /var liveForm = event\.target\.closest\('\.mero-tc__form'\)/);
+    assert.match(script, /scheduleUpdate\(liveForm\)/);
+    assert.match(core, /data-mero-status aria-live="polite"/);
+    assert.doesNotMatch(core, /data-mero-submit/);
 });

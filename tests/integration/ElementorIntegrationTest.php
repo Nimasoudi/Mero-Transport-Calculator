@@ -69,14 +69,35 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
         foreach ( array(
             'layout_gap',
             'panel_padding',
+            'form_padding',
+            'summary_padding',
             'field_spacing',
             'field_column_gap',
             'heading_typography_typography',
+            'intro_text_typography_typography',
+            'eyebrow_typography_typography',
+            'choice_card_typography_typography',
+            'addon_typography_typography',
+            'button_typography_typography',
             'field_label_typography_typography',
             'accent_color',
+            'canvas_background',
+            'eyebrow_background',
+            'eyebrow_text_color',
+            'choice_card_background',
+            'choice_card_selected_background',
+            'addon_background',
+            'addon_selected_background',
             'form_background',
             'button_background',
             'panel_border_border',
+            'panel_shadow_box_shadow',
+            'choice_card_shadow_box_shadow',
+            'choice_card_radius',
+            'addon_card_radius',
+            'choice_card_gap',
+            'canvas_radius',
+            'summary_radius',
             'panel_radius',
             'field_radius',
             'button_radius',
@@ -86,7 +107,7 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
             $this->assertArrayHasKey( $control_id, $controls, 'Missing Elementor style control: ' . $control_id . '. Registered controls: ' . implode( ', ', array_keys( $controls ) ) );
         }
 
-        foreach ( array( 'layout_gap', 'panel_padding', 'field_spacing', 'field_column_gap', 'panel_radius', 'field_radius', 'button_radius' ) as $control_id ) {
+        foreach ( array( 'layout_gap', 'panel_padding', 'form_padding', 'summary_padding', 'field_spacing', 'field_column_gap', 'choice_card_radius', 'addon_card_radius', 'choice_card_gap', 'canvas_radius', 'summary_radius', 'panel_radius', 'field_radius', 'button_radius' ) as $control_id ) {
             $control = $controls[ $control_id ];
             $is_responsive = ! empty( $control['responsive'] ) || ! empty( $control['is_responsive'] );
             $this->assertTrue( $is_responsive, $control_id . ' should be registered as a responsive control.' );

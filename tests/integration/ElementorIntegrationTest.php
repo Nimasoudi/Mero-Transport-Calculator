@@ -113,4 +113,58 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
             $this->assertTrue( $is_responsive, $control_id . ' should be registered as a responsive control.' );
         }
     }
+
+    public function test_new_admin_and_style_labels_are_translated_in_persian_and_german() {
+        $sources = array(
+            'TRANSPORT MANAGEMENT',
+            'Manage pricing, customer experience and integrations from one place.',
+            'CUSTOMER WORKFLOW',
+            'Review incoming estimates, follow up with customers and track each request.',
+            'Request overview',
+            'All requests',
+            'Search customer requests',
+            'Search by request number, customer, email or phone',
+            'Filter by status',
+            'Apply filters',
+            'Clear',
+            'Form panel padding',
+            'Estimate panel padding',
+            'Calculator canvas background',
+            'LIVE badge background',
+            'Choice cards and add-ons',
+            'Choice card background',
+            'Selected choice background',
+            'Add-on card background',
+            'Canvas and section styling',
+            'Choice card spacing',
+        );
+
+        foreach ( $sources as $source ) {
+            $persian = Mero_TC_Locale::translate( $source, 'fa' );
+            $german  = Mero_TC_Locale::translate( $source, 'de' );
+            $this->assertNotSame( $source, $persian, 'Missing Persian translation for: ' . $source );
+            $this->assertNotSame( $source, $german, 'Missing German translation for: ' . $source );
+            $this->assertNotSame( '', trim( $persian ) );
+            $this->assertNotSame( '', trim( $german ) );
+        }
+    }
+
+    public function test_elementor_style_selectors_are_scoped_to_the_widget_wrapper() {
+        $widget = $this->widgets_manager->get_widget_types( 'mero_transport_calculator' );
+        $stack = $widget->get_stack( false );
+        $controls = array_merge(
+            isset( $stack['controls'] ) ? $stack['controls'] : array(),
+            isset( $stack['style_controls'] ) ? $stack['style_controls'] : array()
+        );
+
+        foreach ( $controls as $control_id => $control ) {
+            if ( empty( $control['selectors'] ) || ! is_array( $control['selectors'] ) ) {
+                continue;
+            }
+            foreach ( array_keys( $control['selectors'] ) as $selector ) {
+                $this->assertStringContainsString( '{{WRAPPER}}', $selector, 'Unscoped selector in Elementor control: ' . $control_id );
+            }
+        }
+    }
+
 }

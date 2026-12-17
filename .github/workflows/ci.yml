@@ -40,6 +40,7 @@ jobs:
 
   browser-ui:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: Set up Node
@@ -51,7 +52,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Chromium browser regression tests
-        run: node --test tests/browser/*.test.js
+        run: timeout 90s node --test tests/browser/*.test.js
 
   wordpress-integration:
     runs-on: ubuntu-latest

@@ -376,7 +376,7 @@
 .mero-tc .mero-tc__summary [data-mero-status]:empty{display:none}
 .mero-tc .mero-tc__summary [data-mero-status]:not(:empty){margin:10px 0 0;color:#bdb5aa;font-size:11px}
 @media(max-width:767px){
- .mero-tc .mero-tc__estimate-column{position:static!important;top:auto!important}
+ .mero-tc .mero-tc__estimate-column{position:static!important;top:auto!important;order:-1}
  .mero-tc .mero-tc__summary{position:static!important;top:auto!important;padding:19px;border-radius:14px}
  .mero-tc .mero-tc__summary>.mero-tc__estimate-total{font-size:42px}
  .mero-tc .mero-tc__estimate-stats{margin-inline:-19px;padding:12px 5px}

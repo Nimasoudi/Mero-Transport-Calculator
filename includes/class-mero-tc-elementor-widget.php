@@ -63,6 +63,18 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
             'size_units' => array( 'px', 'rem', '%' ),
             'selectors' => array( '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
         ) );
+        $this->add_responsive_control( 'form_padding', array(
+            'label' => esc_html__( 'Form panel padding', 'mero-transport-calculator' ),
+            'type' => \Elementor\Controls_Manager::DIMENSIONS,
+            'size_units' => array( 'px', 'rem', '%' ),
+            'selectors' => array( '{{WRAPPER}} .mero-tc__form' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
+        ) );
+        $this->add_responsive_control( 'summary_padding', array(
+            'label' => esc_html__( 'Estimate panel padding', 'mero-transport-calculator' ),
+            'type' => \Elementor\Controls_Manager::DIMENSIONS,
+            'size_units' => array( 'px', 'rem', '%' ),
+            'selectors' => array( '{{WRAPPER}} .mero-tc__summary' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
+        ) );
         $this->add_responsive_control( 'field_spacing', array(
             'label' => esc_html__( 'Spacing between fields', 'mero-transport-calculator' ),
             'type' => \Elementor\Controls_Manager::SLIDER,
@@ -120,6 +132,8 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
 
         $this->start_controls_section( 'borders_section', array( 'label' => esc_html__( 'Borders and corners', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         $this->add_group_control( \Elementor\Group_Control_Border::get_type(), array( 'name' => 'panel_border', 'selector' => '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary' ) );
+        $this->add_group_control( \Elementor\Group_Control_Box_Shadow::get_type(), array( 'name' => 'panel_shadow', 'selector' => '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary' ) );
+        $this->add_group_control( \Elementor\Group_Control_Box_Shadow::get_type(), array( 'name' => 'choice_card_shadow', 'selector' => '{{WRAPPER}} .mero-tc__choice-card' ) );
         foreach ( array(
             'panel_radius' => array( 'Panel corner radius', '{{WRAPPER}} .mero-tc__form, {{WRAPPER}} .mero-tc__summary', 48 ),
             'field_radius' => array( 'Input corner radius', '{{WRAPPER}} .mero-tc__form input:not([type=checkbox]):not([type=range]), {{WRAPPER}} .mero-tc__form select, {{WRAPPER}} .mero-tc__form textarea', 32 ),

@@ -1,16 +1,15 @@
 <?php
 /**
- * Integration tests for the Google Routes API adapter.
+ * Integration tests for Leaflet map selection and the HeiGIT routing adapter.
  *
- * External Google requests are intercepted with WordPress' HTTP API filter;
- * no live Google credentials or network access are required.
+ * External requests are intercepted with WordPress' HTTP API filter.
  */
 class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
 
     private $http_filter;
     private $http_calls = array();
-    private $origin = 'Hamburg, Germany';
-    private $destination = 'Berlin, Germany';
+    private $origin = array( 53.5511, 9.9937 );
+    private $destination = array( 52.5200, 13.4050 );
     private $original_remote_addr;
     private $original_settings;
 
@@ -45,53 +44,64 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
     private function settings( $overrides = array() ) {
         return array_merge(
             array(
-                'google_maps_enabled' => 1,
-                'google_routes_server_key' => 'server-test-key-not-for-browser',
+                'leaflet_maps_enabled' => 1,
+                'heigit_api_key' => 'server-test-key-not-for-browser',
             ),
             $overrides
         );
     }
 
+    private function route_coordinates() {
+        return array(
+            array( $this->origin[1], $this->origin[0] ),
+            array( $this->destination[1], $this->destination[0] ),
+        );
+    }
+
+    private function clear_route_transients() {
+        delete_transient( 'mero_tc_heigit_route_' . md5( wp_json_encode( $this->route_coordinates() ) ) );
+    }
+
     private function mock_http_response( $response ) {
         $this->http_filter = function ( $preempt, $args, $url ) use ( $response ) {
-            $this->http_calls[] = array(
-                'url' => $url,
-                'args' => $args,
-            );
+            $this->http_calls[] = array( 'url' => $url, 'args' => $args );
             return $response;
         };
         add_filter( 'pre_http_request', $this->http_filter, 10, 3 );
     }
 
-    private function google_response( $code, $body ) {
+    private function heigit_response( $code, $body ) {
         return array(
             'headers' => array(),
             'body' => wp_json_encode( $body ),
-            'response' => array(
-                'code' => $code,
-                'message' => 200 === $code ? 'OK' : 'Google API error',
-            ),
+            'response' => array( 'code' => $code, 'message' => 200 === $code ? 'OK' : 'Routing API error' ),
             'cookies' => array(),
             'filename' => null,
         );
     }
 
-    private function clear_route_transients() {
-        delete_transient( 'mero_tc_route_' . md5( strtolower( $this->origin . '|' . $this->destination ) ) );
-        delete_transient( 'mero_tc_route_' . md5( strtolower( 'Hamburg|Berlin' ) ) );
+    private function success_payload() {
+        return array(
+            'features' => array(
+                array(
+                    'properties' => array( 'summary' => array( 'distance' => 12345, 'duration' => 1800 ) ),
+                    'geometry' => array( 'coordinates' => array( array( 9.9937, 53.5511 ), array( 11.0, 53.8 ), array( 13.405, 52.52 ) ) ),
+                ),
+            ),
+        );
     }
 
-    public function test_empty_addresses_are_rejected_without_calling_google() {
-        $route = Mero_TC_Maps::get_route( '', $this->destination, $this->settings() );
+    public function test_invalid_coordinates_are_rejected_without_external_request() {
+        $route = Mero_TC_Maps::get_route( '', '9.99', '52.52', '13.40', $this->settings() );
 
         $this->assertWPError( $route );
-        $this->assertSame( 'mero_tc_route_addresses_required', $route->get_error_code() );
+        $this->assertSame( 'mero_tc_route_points_required', $route->get_error_code() );
         $this->assertCount( 0, $this->http_calls );
     }
 
-    public function test_route_service_requires_enabled_maps_and_server_key() {
-        $disabled = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings( array( 'google_maps_enabled' => 0 ) ) );
-        $missing_key = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings( array( 'google_routes_server_key' => '' ) ) );
+    public function test_route_service_requires_enabled_map_and_server_key() {
+        $disabled = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings( array( 'leaflet_maps_enabled' => 0 ) ) );
+        $missing_key = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings( array( 'heigit_api_key' => '' ) ) );
 
         $this->assertWPError( $disabled );
         $this->assertSame( 'mero_tc_routes_not_configured', $disabled->get_error_code() );
@@ -100,57 +110,43 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $this->assertCount( 0, $this->http_calls );
     }
 
-    public function test_successful_google_response_is_normalized_and_cached() {
-        $this->mock_http_response( $this->google_response( 200, array(
-            'routes' => array(
-                array(
-                    'distanceMeters' => 12345,
-                    'duration' => '1800s',
-                    'polyline' => array( 'encodedPolyline' => 'encoded-test-polyline' ),
-                ),
-            ),
-        ) ) );
+    public function test_successful_heigit_response_is_normalized_and_cached() {
+        $this->mock_http_response( $this->heigit_response( 200, $this->success_payload() ) );
 
-        $route = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings() );
+        $route = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertIsArray( $route );
         $this->assertSame( 12.3, $route['distance_km'] );
         $this->assertSame( 1800, $route['duration_seconds'] );
         $this->assertNotEmpty( $route['duration_text'] );
-        $this->assertSame( 'encoded-test-polyline', $route['encoded_polyline'] );
+        $this->assertCount( 3, $route['geometry'] );
         $this->assertCount( 1, $this->http_calls );
 
         $call = $this->http_calls[0];
-        $this->assertSame( 'https://routes.googleapis.com/directions/v2:computeRoutes', $call['url'] );
-        $this->assertSame( 'POST', $call['args']['method'] ?? 'POST' );
-        $this->assertSame( 'server-test-key-not-for-browser', $call['args']['headers']['X-Goog-Api-Key'] );
-        $this->assertSame( 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline', $call['args']['headers']['X-Goog-FieldMask'] );
-
+        $this->assertSame( 'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson', $call['url'] );
+        $this->assertSame( 'application/json', $call['args']['headers']['Content-Type'] );
+        $this->assertSame( 'server-test-key-not-for-browser', $call['args']['headers']['Authorization'] );
         $request_body = json_decode( $call['args']['body'], true );
-        $this->assertSame( $this->origin, $request_body['origin']['address'] );
-        $this->assertSame( $this->destination, $request_body['destination']['address'] );
-        $this->assertSame( 'DRIVE', $request_body['travelMode'] );
-        $this->assertSame( 'METRIC', $request_body['units'] );
-        $this->assertFalse( $request_body['computeAlternativeRoutes'] );
+        $this->assertSame( $this->route_coordinates(), $request_body['coordinates'] );
 
-        $cached = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings() );
+        $cached = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
         $this->assertSame( $route, $cached );
-        $this->assertCount( 1, $this->http_calls, 'A repeated address pair should use the transient cache.' );
+        $this->assertCount( 1, $this->http_calls, 'A repeated coordinate pair should use the transient cache.' );
     }
 
     public function test_remote_transport_failure_returns_a_wordpress_error() {
         $this->mock_http_response( new WP_Error( 'http_request_failed', 'Connection refused' ) );
 
-        $route = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings() );
+        $route = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertWPError( $route );
         $this->assertSame( 'mero_tc_routes_request_failed', $route->get_error_code() );
         $this->assertCount( 1, $this->http_calls );
     }
 
-    public function test_google_error_and_empty_route_payload_are_rejected() {
-        $this->mock_http_response( $this->google_response( 403, array( 'error' => array( 'message' => 'API key rejected' ) ) ) );
-        $api_error = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings() );
+    public function test_heigit_error_and_empty_route_payload_are_rejected() {
+        $this->mock_http_response( $this->heigit_response( 403, array( 'error' => array( 'message' => 'API key rejected' ) ) ) );
+        $api_error = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertWPError( $api_error );
         $this->assertSame( 'mero_tc_routes_no_result', $api_error->get_error_code() );
@@ -160,8 +156,8 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $this->clear_route_transients();
         $this->http_calls = array();
 
-        $this->mock_http_response( $this->google_response( 200, array( 'routes' => array() ) ) );
-        $empty_route = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings() );
+        $this->mock_http_response( $this->heigit_response( 200, array( 'features' => array() ) ) );
+        $empty_route = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertWPError( $empty_route );
         $this->assertSame( 'mero_tc_routes_no_result', $empty_route->get_error_code() );
@@ -171,9 +167,9 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $_SERVER['REMOTE_ADDR'] = '192.0.2.77';
         $rate_key = 'mero_tc_route_rate_' . md5( '192.0.2.77' );
         set_transient( $rate_key, 30, HOUR_IN_SECONDS );
-        $this->mock_http_response( $this->google_response( 200, array() ) );
+        $this->mock_http_response( $this->heigit_response( 200, array() ) );
 
-        $route = Mero_TC_Maps::get_route( $this->origin, $this->destination, $this->settings() );
+        $route = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertWPError( $route );
         $this->assertSame( 'mero_tc_route_rate_limited', $route->get_error_code() );
@@ -181,32 +177,10 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         delete_transient( $rate_key );
     }
 
-    public function test_address_input_is_sanitized_before_google_request() {
-        $this->mock_http_response( $this->google_response( 200, array(
-            'routes' => array(
-                array(
-                    'distanceMeters' => 1000,
-                    'duration' => '60s',
-                ),
-            ),
-        ) ) );
-
-        $route = Mero_TC_Maps::get_route( '<b>Hamburg</b>', '<i>Berlin</i>', $this->settings() );
-
-        $this->assertIsArray( $route );
-        $request_body = json_decode( $this->http_calls[0]['args']['body'], true );
-        $this->assertSame( 'Hamburg', $request_body['origin']['address'] );
-        $this->assertSame( 'Berlin', $request_body['destination']['address'] );
-    }
-
-    public function test_frontend_localization_exposes_browser_key_but_never_server_key() {
+    public function test_frontend_localization_never_exposes_server_routing_key() {
         $settings = array_merge(
             Mero_TC_Core::defaults(),
-            array(
-                'google_maps_enabled' => 1,
-                'google_maps_browser_key' => 'browser-restricted-test-key',
-                'google_routes_server_key' => 'server-secret-test-key',
-            )
+            array( 'leaflet_maps_enabled' => 1, 'heigit_api_key' => 'server-secret-test-key' )
         );
         update_option( Mero_TC_Core::OPTION, $settings );
 
@@ -214,18 +188,15 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $localized = wp_scripts()->get_data( 'mero-tc-front', 'data' );
 
         $this->assertIsString( $localized );
-        $this->assertStringContainsString( 'browser-restricted-test-key', $localized );
+        $this->assertStringContainsString( '"enabled":true', $localized );
+        $this->assertStringContainsString( 'tile.openstreetmap.org', $localized );
         $this->assertStringNotContainsString( 'server-secret-test-key', $localized );
     }
 
-    public function test_shortcode_renders_map_mode_only_when_both_keys_are_configured() {
+    public function test_shortcode_renders_map_mode_when_leaflet_is_enabled_without_a_routing_key() {
         $settings = array_merge(
             Mero_TC_Core::defaults(),
-            array(
-                'google_maps_enabled' => 1,
-                'google_maps_browser_key' => 'browser-restricted-test-key',
-                'google_routes_server_key' => 'server-secret-test-key',
-            )
+            array( 'leaflet_maps_enabled' => 1, 'heigit_api_key' => '' )
         );
         update_option( Mero_TC_Core::OPTION, $settings );
 
@@ -238,5 +209,4 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $this->assertStringContainsString( 'name="distance" min="0" max="5000" value="25" step="1"', $html );
         $this->assertStringNotContainsString( 'server-secret-test-key', $html );
     }
-
 }

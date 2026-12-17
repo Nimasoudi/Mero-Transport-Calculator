@@ -111,9 +111,6 @@ final class Mero_TC_Core {
         foreach ( array( 'estimate_base_hours', 'estimate_hours_per_600_sqft', 'estimate_km_per_hour', 'estimate_truck_small_max', 'estimate_truck_medium_max' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 1, (float) $input[ $key ] ) : $defaults[ $key ];
         }
-        foreach ( array( 'estimate_base_hours', 'estimate_hours_per_600_sqft', 'estimate_km_per_hour', 'estimate_truck_small_max', 'estimate_truck_medium_max' ) as $key ) {
-            $out[ $key ] = isset( $input[ $key ] ) ? max( 1, (float) $input[ $key ] ) : $defaults[ $key ];
-        }
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
@@ -238,6 +235,9 @@ final class Mero_TC_Core {
         $out['estimate_insurance_text'] = isset( $input['estimate_insurance_text'] ) ? sanitize_text_field( $input['estimate_insurance_text'] ) : '';
         $out['estimate_flat_rate_text'] = isset( $input['estimate_flat_rate_text'] ) ? sanitize_text_field( $input['estimate_flat_rate_text'] ) : '';
         $out['estimate_on_time_text'] = isset( $input['estimate_on_time_text'] ) ? sanitize_text_field( $input['estimate_on_time_text'] ) : '';
+        foreach ( array( 'estimate_base_hours', 'estimate_hours_per_600_sqft', 'estimate_km_per_hour', 'estimate_truck_small_max', 'estimate_truck_medium_max' ) as $key ) {
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 1, (float) $input[ $key ] ) : $defaults[ $key ];
+        }
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }

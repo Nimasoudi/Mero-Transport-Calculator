@@ -127,19 +127,43 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
             'Filter by status',
             'Apply filters',
             'Clear',
+            'Request permanently deleted.',
+            'Permanently delete this customer request?',
             'Form panel padding',
             'Estimate panel padding',
             'Calculator canvas background',
+            'Heading color',
+            'Introduction text color',
             'LIVE badge background',
+            'LIVE badge text',
+            'Estimate panel label color',
+            'Estimate breakdown text',
+            'Input border color',
             'Choice cards and add-ons',
             'Choice card background',
+            'Choice card text',
+            'Choice card border',
             'Selected choice background',
+            'Selected choice text',
+            'Selected choice border',
             'Add-on card background',
-            'Canvas and section styling',
+            'Selected add-on background',
+            'Add-on card border',
+            'Choice card corner radius',
+            'Add-on card corner radius',
             'Choice card spacing',
+            'Canvas and section styling',
+            'Calculator canvas corner radius',
+            'Estimate panel corner radius',
+            'Panel shadow',
+            'Choice card shadow',
         );
 
+        $pot = file_get_contents( MERO_TC_PATH . 'languages/mero-transport-calculator.pot' );
+        $this->assertNotFalse( $pot );
+
         foreach ( $sources as $source ) {
+            $this->assertStringContainsString( 'msgid "' . $source . '"', $pot, 'Missing POT entry for: ' . $source );
             $persian = Mero_TC_Locale::translate( $source, 'fa' );
             $german  = Mero_TC_Locale::translate( $source, 'de' );
             $this->assertNotSame( $source, $persian, 'Missing Persian translation for: ' . $source );

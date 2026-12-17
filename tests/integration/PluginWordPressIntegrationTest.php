@@ -18,7 +18,7 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
     }
 
     public function test_plugin_bootstraps_core_shortcodes_and_privacy_hooks() {
-        $this->assertSame( '1.3.0', MERO_TC_VERSION );
+        $this->assertSame( '1.3.1', MERO_TC_VERSION );
         $this->assertTrue( shortcode_exists( 'mero_transport_calculator' ) );
         $this->assertNotFalse( has_filter( 'wp_privacy_personal_data_exporters', array( 'Mero_TC_Privacy', 'register_exporter' ) ) );
         $this->assertNotFalse( has_filter( 'wp_privacy_personal_data_erasers', array( 'Mero_TC_Privacy', 'register_eraser' ) ) );
@@ -51,7 +51,7 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
             array( 'language' => 'en', 'distance_km' => 15 ),
             array( 'total_display' => '€ 250' ),
             'default',
-            '1.3.0'
+            '1.3.1'
         );
         $this->assertIsArray( $created );
 

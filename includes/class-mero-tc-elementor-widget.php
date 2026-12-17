@@ -144,7 +144,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         }
         $this->end_controls_section();
 
-        $this->start_controls_section( 'choice_cards_section', array( 'label' => esc_html__( 'Choice cards and add-ons', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $this->start_controls_section( 'choice_cards_section', array( 'label' => esc_html__( 'Choice cards and add-ons', 'mero-transport-calculator' ), 'tab' => \Elementor\\Controls_Manager::TAB_STYLE ) );
         $choice_colors = array(
             'choice_card_background' => array( 'Choice card background', '{{WRAPPER}} .mero-tc__choice-card', 'background-color: {{VALUE}};' ),
             'choice_card_text_color' => array( 'Choice card text', '{{WRAPPER}} .mero-tc__choice-card', 'color: {{VALUE}};' ),
@@ -159,7 +159,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         foreach ( $choice_colors as $control_id => $config ) {
             $this->add_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::COLOR,
+                'type' => \Elementor\\Controls_Manager::COLOR,
                 'selectors' => array( $config[1] => $config[2] ),
             ) );
         }
@@ -169,7 +169,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         ) as $control_id => $config ) {
             $this->add_responsive_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::SLIDER,
+                'type' => \Elementor\\Controls_Manager::SLIDER,
                 'size_units' => array( 'px', 'rem' ),
                 'range' => array( 'px' => array( 'min' => 0, 'max' => $config[2] ), 'rem' => array( 'min' => 0, 'max' => 2 ) ),
                 'selectors' => array( $config[1] => 'border-radius: {{SIZE}}{{UNIT}};' ),
@@ -177,14 +177,14 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         }
         $this->add_responsive_control( 'choice_card_gap', array(
             'label' => esc_html__( 'Choice card spacing', 'mero-transport-calculator' ),
-            'type' => \\Elementor\\Controls_Manager::SLIDER,
+            'type' => \Elementor\\Controls_Manager::SLIDER,
             'size_units' => array( 'px', 'rem' ),
             'range' => array( 'px' => array( 'min' => 0, 'max' => 32 ), 'rem' => array( 'min' => 0, 'max' => 2 ) ),
             'selectors' => array( '{{WRAPPER}} .mero-tc__choice-grid' => 'gap: {{SIZE}}{{UNIT}};' ),
         ) );
         $this->end_controls_section();
 
-        $this->start_controls_section( 'canvas_section', array( 'label' => esc_html__( 'Canvas and section styling', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $this->start_controls_section( 'canvas_section', array( 'label' => esc_html__( 'Canvas and section styling', 'mero-transport-calculator' ), 'tab' => \Elementor\\Controls_Manager::TAB_STYLE ) );
         $canvas_colors = array(
             'canvas_background' => array( 'Calculator canvas background', '{{WRAPPER}} .mero-tc', 'background-color: {{VALUE}};' ),
             'heading_color' => array( 'Heading color', '{{WRAPPER}} .mero-tc__intro h2', 'color: {{VALUE}};' ),
@@ -198,7 +198,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         foreach ( $canvas_colors as $control_id => $config ) {
             $this->add_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::COLOR,
+                'type' => \Elementor\\Controls_Manager::COLOR,
                 'selectors' => array( $config[1] => $config[2] ),
             ) );
         }
@@ -208,7 +208,7 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         ) as $control_id => $config ) {
             $this->add_responsive_control( $control_id, array(
                 'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
-                'type' => \\Elementor\\Controls_Manager::SLIDER,
+                'type' => \Elementor\\Controls_Manager::SLIDER,
                 'size_units' => array( 'px', 'rem' ),
                 'range' => array( 'px' => array( 'min' => 0, 'max' => $config[2] ), 'rem' => array( 'min' => 0, 'max' => 3 ) ),
                 'selectors' => array( $config[1] => 'border-radius: {{SIZE}}{{UNIT}};' ),

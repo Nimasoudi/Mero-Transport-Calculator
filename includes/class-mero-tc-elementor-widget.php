@@ -82,8 +82,13 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
         $this->start_controls_section( 'typography_section', array( 'label' => esc_html__( 'Typography', 'mero-transport-calculator' ), 'tab' => \Elementor\Controls_Manager::TAB_STYLE ) );
         $typography_controls = array(
             'heading_typography' => '{{WRAPPER}} .mero-tc__intro h2',
+            'intro_text_typography' => '{{WRAPPER}} .mero-tc__intro p',
+            'eyebrow_typography' => '{{WRAPPER}} .mero-tc__intro .mero-tc__eyebrow',
             'field_label_typography' => '{{WRAPPER}} .mero-tc__form label, {{WRAPPER}} .mero-tc__form legend',
             'input_typography' => '{{WRAPPER}} .mero-tc__form input:not([type=checkbox]):not([type=range]), {{WRAPPER}} .mero-tc__form select, {{WRAPPER}} .mero-tc__form textarea',
+            'choice_card_typography' => '{{WRAPPER}} .mero-tc__choice-card',
+            'addon_typography' => '{{WRAPPER}} .mero-tc__form .mero-tc__addon',
+            'button_typography' => '{{WRAPPER}} .mero-tc__submit, {{WRAPPER}} .mero-tc__route-button',
             'summary_total_typography' => '{{WRAPPER}} .mero-tc__summary > strong',
             'summary_line_typography' => '{{WRAPPER}} .mero-tc__line',
         );

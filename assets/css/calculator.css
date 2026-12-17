@@ -315,10 +315,7 @@
 }
 
 
-/* Place the animated LIVE indicator at the top-right of the estimate header. */
-.mero-tc .mero-tc__summary{
- position:relative;
-}
+/* Place the animated LIVE indicator at the top-right without overriding sticky positioning. */
 .mero-tc .mero-tc__summary > .mero-tc__live-status{
  position:absolute;
  top:16px;

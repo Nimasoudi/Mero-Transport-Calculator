@@ -543,7 +543,9 @@ final class Mero_TC_Core {
                 <div class="mero-tc__estimate-promises" data-mero-promises>
                     <?php foreach ( array( 'estimate_insurance_text' => 'shield-check', 'estimate_flat_rate_text' => 'tag', 'estimate_on_time_text' => 'clock' ) as $claim_key => $claim_icon ) : if ( ! empty( $s[ $claim_key ] ) ) : ?><div class="mero-tc__estimate-promise"><span aria-hidden="true"><?php echo 'shield-check' === $claim_icon ? '♧' : ( 'tag' === $claim_icon ? '◇' : '◷' ); ?></span><?php echo esc_html( $s[ $claim_key ] ); ?></div><?php endif; endforeach; ?>
                 </div>
-                <?php endif; ?>            </div>
+                </div>
+                <?php endif; ?>
+            </div>
         </div>
         <?php return ob_get_clean();
     }

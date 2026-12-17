@@ -25,8 +25,8 @@ test('sticky estimate offset accounts for the WordPress admin bar and site heade
 
 test('plugin asset version is bumped to invalidate cached frontend CSS and JS', () => {
     const plugin = fs.readFileSync(path.join(__dirname, '../../mero-transport-cost-calculator.php'), 'utf8');
-    assert.match(plugin, /Version: 1\.3\.3/);
-    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.3\.3' \)/);
+    assert.match(plugin, /Version: 1\.4\.0/);
+    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.4\.0' \)/);
 });
 
 test('live pulse respects reduced-motion preferences', () => {

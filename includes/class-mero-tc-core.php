@@ -39,6 +39,15 @@ final class Mero_TC_Core {
             'stair_fee' => 12,
             'mover_fee' => 35,
             'tax_percent' => 0,
+            'deposit_percent' => 15,
+            'estimate_base_hours' => 1.5,
+            'estimate_hours_per_600_sqft' => 1.25,
+            'estimate_km_per_hour' => 80,
+            'estimate_truck_small_max' => 600,
+            'estimate_truck_medium_max' => 1200,
+            'estimate_insurance_text' => '',
+            'estimate_flat_rate_text' => '',
+            'estimate_on_time_text' => '',
             'admin_email' => get_option( 'admin_email' ),
             'email_customer_enabled' => 1,
             'email_admin_enabled' => 1,
@@ -95,6 +104,13 @@ final class Mero_TC_Core {
         $out = array();
         $out['currency_symbol'] = isset( $input['currency_symbol'] ) ? sanitize_text_field( $input['currency_symbol'] ) : $defaults['currency_symbol'];
         $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
+        $out['deposit_percent'] = isset( $input['deposit_percent'] ) ? min( 100, max( 0, (float) $input['deposit_percent'] ) ) : $defaults['deposit_percent'];
+        $out['estimate_insurance_text'] = isset( $input['estimate_insurance_text'] ) ? sanitize_text_field( $input['estimate_insurance_text'] ) : '';
+        $out['estimate_flat_rate_text'] = isset( $input['estimate_flat_rate_text'] ) ? sanitize_text_field( $input['estimate_flat_rate_text'] ) : '';
+        $out['estimate_on_time_text'] = isset( $input['estimate_on_time_text'] ) ? sanitize_text_field( $input['estimate_on_time_text'] ) : '';
+        foreach ( array( 'estimate_base_hours', 'estimate_hours_per_600_sqft', 'estimate_km_per_hour', 'estimate_truck_small_max', 'estimate_truck_medium_max' ) as $key ) {
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 1, (float) $input[ $key ] ) : $defaults[ $key ];
+        }
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
@@ -215,6 +231,13 @@ final class Mero_TC_Core {
         $out['default_language'] = isset( $input['default_language'] ) && in_array( $input['default_language'], array( 'auto', 'en', 'de', 'fa' ), true ) ? $input['default_language'] : 'auto';
         $out['currency_symbol'] = isset( $input['currency_symbol'] ) ? sanitize_text_field( $input['currency_symbol'] ) : $defaults['currency_symbol'];
         $out['currency_position'] = ( isset( $input['currency_position'] ) && 'left' === $input['currency_position'] ) ? 'left' : 'right';
+        $out['deposit_percent'] = isset( $input['deposit_percent'] ) ? min( 100, max( 0, (float) $input['deposit_percent'] ) ) : $defaults['deposit_percent'];
+        $out['estimate_insurance_text'] = isset( $input['estimate_insurance_text'] ) ? sanitize_text_field( $input['estimate_insurance_text'] ) : '';
+        $out['estimate_flat_rate_text'] = isset( $input['estimate_flat_rate_text'] ) ? sanitize_text_field( $input['estimate_flat_rate_text'] ) : '';
+        $out['estimate_on_time_text'] = isset( $input['estimate_on_time_text'] ) ? sanitize_text_field( $input['estimate_on_time_text'] ) : '';
+        foreach ( array( 'estimate_base_hours', 'estimate_hours_per_600_sqft', 'estimate_km_per_hour', 'estimate_truck_small_max', 'estimate_truck_medium_max' ) as $key ) {
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 1, (float) $input[ $key ] ) : $defaults[ $key ];
+        }
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
@@ -290,6 +313,15 @@ final class Mero_TC_Core {
                         <?php $labels = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' ); foreach ( $labels as $key => $label ) : ?>
                         <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( Mero_TC_Locale::translate( $label, Mero_TC_Locale::resolve() ) ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
                         <?php endforeach; ?>
+                        <tr><th><label for="mero-tc-deposit-percent"><?php esc_html_e( 'Estimate deposit (%)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="0" max="100" step="0.5" id="mero-tc-deposit-percent" name="<?php echo esc_attr( self::OPTION ); ?>[deposit_percent]" value="<?php echo esc_attr( $s['deposit_percent'] ); ?>"><p class="description"><?php esc_html_e( 'Calculated from the live total. Set to 0 to hide the deposit.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><label for="mero-tc-base-hours"><?php esc_html_e( 'Estimate base hours', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="0.5" id="mero-tc-base-hours" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_base_hours]" value="<?php echo esc_attr( $s['estimate_base_hours'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-hours-volume"><?php esc_html_e( 'Additional hours per 600 cu ft', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="0.25" id="mero-tc-hours-volume" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_hours_per_600_sqft]" value="<?php echo esc_attr( $s['estimate_hours_per_600_sqft'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-km-hour"><?php esc_html_e( 'Additional hours per distance (km)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="1" id="mero-tc-km-hour" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_km_per_hour]" value="<?php echo esc_attr( $s['estimate_km_per_hour'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-truck-small"><?php esc_html_e( 'Small truck maximum space size (cu ft)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="50" id="mero-tc-truck-small" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_truck_small_max]" value="<?php echo esc_attr( $s['estimate_truck_small_max'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-truck-medium"><?php esc_html_e( 'Medium truck maximum space size (cu ft)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="50" id="mero-tc-truck-medium" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_truck_medium_max]" value="<?php echo esc_attr( $s['estimate_truck_medium_max'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-insurance-text"><?php esc_html_e( 'Insurance statement', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text" id="mero-tc-insurance-text" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_insurance_text]" value="<?php echo esc_attr( $s['estimate_insurance_text'] ); ?>" placeholder="Full-replacement-value insurance included"></td></tr>
+                        <tr><th><label for="mero-tc-flat-text"><?php esc_html_e( 'Flat-rate statement', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text" id="mero-tc-flat-text" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_flat_rate_text]" value="<?php echo esc_attr( $s['estimate_flat_rate_text'] ); ?>" placeholder="Flat-rate — this number won’t change on move day"></td></tr>
+                        <tr><th><label for="mero-tc-ontime-text"><?php esc_html_e( 'On-time guarantee statement', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text" id="mero-tc-ontime-text" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_on_time_text]" value="<?php echo esc_attr( $s['estimate_on_time_text'] ); ?>" placeholder="On-time guarantee: first hour free if we’re over 30 min late"></td></tr>
                         <tr><td colspan="2"><?php $this->render_pricing_rules_editor( self::OPTION, $s ); ?></td></tr>
                         <tr><th><label for="mero-tc-addons"><?php esc_html_e( 'Default add-ons (one per line: key|label|price)', 'mero-transport-calculator' ); ?></label></th><td><textarea id="mero-tc-addons" rows="5" class="large-text code" name="<?php echo esc_attr( self::OPTION ); ?>[addons]"><?php echo esc_textarea( $s['addons'] ); ?></textarea><p class="description"><?php esc_html_e( 'With WPML String Translation active, add-on and pricing option labels are registered automatically when you save these settings.', 'mero-transport-calculator' ); ?></p></td></tr>
                     </table>
@@ -424,6 +456,15 @@ final class Mero_TC_Core {
                 <?php $fields = array( 'base_fee' => 'Base fee', 'rate_per_km' => 'Rate per km', 'stair_fee' => 'Fee per flight of stairs', 'mover_fee' => 'Fee per mover', 'tax_percent' => 'Tax (%)' ); foreach ( $fields as $key => $label ) : ?>
                 <label><?php echo esc_html( Mero_TC_Locale::translate( $label, Mero_TC_Locale::resolve() ) ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base ); ?>[settings][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[$key] ); ?>"></label>
                 <?php endforeach; ?>
+                <label><?php esc_html_e( 'Deposit (%)', 'mero-transport-calculator' ); ?><input type="number" min="0" max="100" step="0.5" name="<?php echo esc_attr( $base ); ?>[settings][deposit_percent]" value="<?php echo esc_attr( $settings['deposit_percent'] ); ?>"></label>
+                <label><?php esc_html_e( 'Estimate base hours', 'mero-transport-calculator' ); ?><input type="number" min="1" step="0.5" name="<?php echo esc_attr( $base ); ?>[settings][estimate_base_hours]" value="<?php echo esc_attr( $settings['estimate_base_hours'] ); ?>"></label>
+                <label><?php esc_html_e( 'Hours per 600 cu ft', 'mero-transport-calculator' ); ?><input type="number" min="1" step="0.25" name="<?php echo esc_attr( $base ); ?>[settings][estimate_hours_per_600_sqft]" value="<?php echo esc_attr( $settings['estimate_hours_per_600_sqft'] ); ?>"></label>
+                <label><?php esc_html_e( 'Km per additional hour', 'mero-transport-calculator' ); ?><input type="number" min="1" step="1" name="<?php echo esc_attr( $base ); ?>[settings][estimate_km_per_hour]" value="<?php echo esc_attr( $settings['estimate_km_per_hour'] ); ?>"></label>
+                <label><?php esc_html_e( 'Small truck max cu ft', 'mero-transport-calculator' ); ?><input type="number" min="1" step="50" name="<?php echo esc_attr( $base ); ?>[settings][estimate_truck_small_max]" value="<?php echo esc_attr( $settings['estimate_truck_small_max'] ); ?>"></label>
+                <label><?php esc_html_e( 'Medium truck max cu ft', 'mero-transport-calculator' ); ?><input type="number" min="1" step="50" name="<?php echo esc_attr( $base ); ?>[settings][estimate_truck_medium_max]" value="<?php echo esc_attr( $settings['estimate_truck_medium_max'] ); ?>"></label>
+                <label><?php esc_html_e( 'Insurance statement', 'mero-transport-calculator' ); ?><input type="text" name="<?php echo esc_attr( $base ); ?>[settings][estimate_insurance_text]" value="<?php echo esc_attr( $settings['estimate_insurance_text'] ); ?>"></label>
+                <label><?php esc_html_e( 'Flat-rate statement', 'mero-transport-calculator' ); ?><input type="text" name="<?php echo esc_attr( $base ); ?>[settings][estimate_flat_rate_text]" value="<?php echo esc_attr( $settings['estimate_flat_rate_text'] ); ?>"></label>
+                <label><?php esc_html_e( 'On-time guarantee', 'mero-transport-calculator' ); ?><input type="text" name="<?php echo esc_attr( $base ); ?>[settings][estimate_on_time_text]" value="<?php echo esc_attr( $settings['estimate_on_time_text'] ); ?>"></label>
             </div>
             <div class="mero-tc-profile__rules"><?php $this->render_pricing_rules_editor( $base . '[settings]', $settings ); ?><p class="description"><?php esc_html_e( 'These options and pricing rules apply only to this profile.', 'mero-transport-calculator' ); ?></p></div>
             <div class="mero-tc-profile__addons">
@@ -507,9 +548,28 @@ final class Mero_TC_Core {
                     <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php echo esc_html( Mero_TC_Locale::translate( 'Send estimate request', $language ) ); ?></button>
                     <p class="mero-tc__disclaimer"><?php echo esc_html( Mero_TC_Locale::translate( 'This is a non-binding estimate and not a final offer.', $language ) ); ?></p>
                 </form>
-                <?php if ( '1' === (string) $atts['show_summary'] ) : ?><aside class="mero-tc__summary"><span><?php echo esc_html( Mero_TC_Locale::translate( 'YOUR LIVE ESTIMATE', $language ) ); ?></span><span class="mero-tc__live-status"><span class="mero-tc__live-dot" aria-hidden="true"></span><span>LIVE</span></span><strong data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Base fee', $language ) ); ?></span><b data-mero-base>—</b></div><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Distance & services', $language ) ); ?></span><b data-mero-extra>—</b></div>
-                    <div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Service adjustment', $language ) ); ?></span><b data-mero-adjustment>—</b></div><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Discount', $language ) ); ?></span><b data-mero-discount>—</b></div>
-                    <div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Tax', $language ) ); ?></span><b data-mero-tax>—</b></div><div class="mero-tc__line mero-tc__grand"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Estimated total', $language ) ); ?></span><b data-mero-total-line>—</b></div><p data-mero-status aria-live="polite"></p></aside><?php endif; ?>
+                <?php if ( '1' === (string) $atts['show_summary'] ) : ?><div class="mero-tc__estimate-column">
+                <aside class="mero-tc__summary" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Your live estimate', $language ) ); ?>">
+                    <header class="mero-tc__estimate-head"><span class="mero-tc__estimate-kicker"><?php echo esc_html( Mero_TC_Locale::translate( 'YOUR LIVE ESTIMATE', $language ) ); ?></span><span class="mero-tc__live-status"><span class="mero-tc__live-dot" aria-hidden="true"></span><span>LIVE</span></span></header>
+                    <strong class="mero-tc__estimate-total" data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong>
+                    <p class="mero-tc__estimate-subtitle"><?php echo esc_html( Mero_TC_Locale::translate( 'Live estimate · Includes selected services and applicable fees', $language ) ); ?></p>
+                    <div class="mero-tc__estimate-stats">
+                        <div><b data-mero-movers>2</b><span><?php echo esc_html( Mero_TC_Locale::translate( 'MOVERS', $language ) ); ?></span></div>
+                        <div><b data-mero-duration>—</b><span><?php echo esc_html( Mero_TC_Locale::translate( 'EST. TIME', $language ) ); ?></span></div>
+                        <div><b data-mero-truck>—</b><span><?php echo esc_html( Mero_TC_Locale::translate( 'TRUCK', $language ) ); ?></span></div>
+                    </div>
+                    <section class="mero-tc__estimate-breakdown"><h3><?php echo esc_html( Mero_TC_Locale::translate( 'COST BREAKDOWN', $language ) ); ?></h3><div data-mero-breakdown-items><div class="mero-tc__estimate-item"><span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Moving service', $language ) ); ?></b><small><?php echo esc_html( Mero_TC_Locale::translate( 'Base moving service', $language ) ); ?></small></span><strong data-mero-base>—</strong></div><div class="mero-tc__estimate-item"><span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Additional services', $language ) ); ?></b><small><?php echo esc_html( Mero_TC_Locale::translate( 'Selected services and distance', $language ) ); ?></small></span><strong data-mero-extra>—</strong></div></div>
+                        <div class="mero-tc__estimate-totals"><div><span><?php echo esc_html( Mero_TC_Locale::translate( 'Subtotal', $language ) ); ?></span><b data-mero-subtotal>—</b></div><div><span><?php echo esc_html( Mero_TC_Locale::translate( 'Tax', $language ) ); ?> <small data-mero-tax-rate></small></span><b data-mero-tax>—</b></div><div class="mero-tc__estimate-grand"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Total', $language ) ); ?></span><b data-mero-total-line>—</b></div></div>
+                    </section>
+                    <section class="mero-tc__estimate-deposit" data-mero-deposit-section><div><span class="mero-tc__deposit-icon" aria-hidden="true">▣</span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Deposit to lock date', $language ) ); ?></b><strong data-mero-deposit>—</strong></div><p><?php echo esc_html( Mero_TC_Locale::translate( 'Deposit calculated from the current estimate total.', $language ) ); ?></p></section>
+                    <div class="mero-tc__estimate-legacy" hidden><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Service adjustment', $language ) ); ?></span><b data-mero-adjustment>—</b></div><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Discount', $language ) ); ?></span><b data-mero-discount>—</b></div></div>
+                    <p data-mero-status aria-live="polite"></p>
+                </aside>
+                <div class="mero-tc__estimate-promises" data-mero-promises>
+                    <?php foreach ( array( 'estimate_insurance_text' => 'shield-check', 'estimate_flat_rate_text' => 'tag', 'estimate_on_time_text' => 'clock' ) as $claim_key => $claim_icon ) : if ( ! empty( $s[ $claim_key ] ) ) : ?><div class="mero-tc__estimate-promise"><span aria-hidden="true"><?php echo 'shield-check' === $claim_icon ? '♧' : ( 'tag' === $claim_icon ? '◇' : '◷' ); ?></span><?php echo esc_html( $s[ $claim_key ] ); ?></div><?php endif; endforeach; ?>
+                </div>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
         <?php return ob_get_clean();
@@ -670,15 +730,57 @@ final class Mero_TC_Core {
             $input['distance'] = $route['distance_km'];
         }
         $calculation = Mero_TC_Pricing_Engine::calculate( $s, $input );
+        $rules = Mero_TC_Pricing_Engine::sanitize( $s['pricing_rules'] );
+        $move_key = isset( $input['move_type'] ) ? sanitize_key( $input['move_type'] ) : '';
+        $size_key = isset( $input['space_size'] ) ? (string) absint( $input['space_size'] ) : '';
+        $move_types = Mero_TC_Pricing_Engine::ordered_options( $rules['move_types'] );
+        $space_sizes = Mero_TC_Pricing_Engine::ordered_options( $rules['space_sizes'] );
+        $move_label = isset( $move_types[ $move_key ]['label'] ) ? Mero_TC_Locale::translate_custom( $move_types[ $move_key ]['label'], $language, 'Move type option' ) : '';
+        $size_label = isset( $space_sizes[ $size_key ]['label'] ) ? Mero_TC_Locale::translate_custom( $space_sizes[ $size_key ]['label'], $language, 'Space size option' ) : '';
+        $movers = isset( $input['movers'] ) ? min( 20, max( 1, absint( $input['movers'] ) ) ) : 2;
+        $volume = max( 1, absint( $size_key ) );
+        $distance = isset( $input['distance'] ) ? max( 0, (float) $input['distance'] ) : 0;
+        $base_hours = isset( $s['estimate_base_hours'] ) ? max( 1, (float) $s['estimate_base_hours'] ) : 1.5;
+        $hours_per_volume = isset( $s['estimate_hours_per_600_sqft'] ) ? max( 1, (float) $s['estimate_hours_per_600_sqft'] ) : 1.25;
+        $km_per_hour = isset( $s['estimate_km_per_hour'] ) ? max( 1, (float) $s['estimate_km_per_hour'] ) : 80;
+        $hours = min( 24, max( 1, ceil( ( $base_hours + ( $volume / 600 ) * $hours_per_volume + ( $distance / $km_per_hour ) ) * 2 ) / 2 ) );
+        $small_truck_max = isset( $s['estimate_truck_small_max'] ) ? max( 1, (float) $s['estimate_truck_small_max'] ) : 600;
+        $medium_truck_max = isset( $s['estimate_truck_medium_max'] ) ? max( $small_truck_max, (float) $s['estimate_truck_medium_max'] ) : 1200;
+        $truck = $volume <= $small_truck_max ? '16 ft' : ( $volume <= $medium_truck_max ? '20 ft' : '26 ft' );
+        $deposit_percent = isset( $s['deposit_percent'] ) ? min( 100, max( 0, (float) $s['deposit_percent'] ) ) : 15;
+        $selected_addons = isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array();
+        $addon_rows = array();
+        $addon_total_raw = 0;
+        foreach ( $this->get_addons( $s ) as $addon ) {
+            if ( in_array( $addon['key'], $selected_addons, true ) ) {
+                $addon_rows[] = array( 'label' => Mero_TC_Locale::translate_custom( $addon['label'], $language, 'Add-on service' ), 'caption' => Mero_TC_Locale::translate_custom( $addon['caption'], $language, 'Add-on description' ), 'price' => $this->money( $addon['price'], $s ) );
+                $addon_total_raw += (float) $addon['price'];
+            }
+        }
+        $tax_percent = ! empty( $rules['tax_enabled'] ) ? (float) $s['tax_percent'] : 0;
         wp_send_json_success( array(
             'base' => $this->money( $calculation['base_raw'], $s ),
             'extra' => $this->money( $calculation['extra_raw'], $s ),
+            'extra_raw' => $calculation['extra_raw'],
+            'non_addon_extra' => $this->money( max( 0, $calculation['extra_raw'] - $addon_total_raw ), $s ),
             'adjustment' => $this->money( $calculation['adjustment_raw'], $s ),
+            'adjustment_raw' => $calculation['adjustment_raw'],
             'discount' => $this->money( $calculation['discount_raw'], $s ),
+            'discount_raw' => $calculation['discount_raw'],
             'subtotal' => $this->money( $calculation['subtotal_raw'], $s ),
             'tax' => $this->money( $calculation['tax_raw'], $s ),
             'total' => $this->money( $calculation['total_raw'], $s ),
             'total_raw' => $calculation['total_raw'],
+            'deposit' => $this->money( $calculation['total_raw'] * $deposit_percent / 100, $s ),
+            'deposit_percent' => $deposit_percent,
+            'movers' => $movers,
+            'duration' => rtrim( rtrim( number_format( $hours, 1, '.', '' ), '0' ), '.' ) . 'h',
+            'truck' => $truck,
+            'move_label' => $move_label,
+            'size_label' => $size_label,
+            'distance' => $distance,
+            'addons' => $addon_rows,
+            'tax_percent' => $tax_percent,
             'is_long_distance' => $calculation['is_long_distance'],
         ) );
     }

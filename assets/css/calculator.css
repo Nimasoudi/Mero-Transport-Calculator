@@ -231,3 +231,157 @@
  .mero-tc .mero-tc__form .mero-tc__addon{grid-template-columns:14px minmax(0,1fr);padding:9px;gap:7px}
  .mero-tc .mero-tc__addon-price{grid-column:2;justify-self:start}
 }
+
+/* Compact live estimate panel and inherit the active Elementor/theme typography. */
+.mero-tc .mero-tc__summary,
+.mero-tc .mero-tc__summary *{
+ font-family:inherit;
+}
+.mero-tc .mero-tc__summary{
+ padding:16px;
+}
+.mero-tc .mero-tc__summary>strong{
+ margin:5px 0 10px;
+ font-size:clamp(22px,2.2vw,28px);
+ line-height:1.2;
+ font-weight:750;
+ letter-spacing:0;
+}
+.mero-tc .mero-tc__summary .mero-tc__line{
+ padding:7px 0;
+}
+.mero-tc .mero-tc__summary .mero-tc__grand{
+ margin-top:2px;
+ padding-top:9px;
+ font-size:12px;
+}
+.mero-tc .mero-tc__summary .mero-tc__grand b{
+ font-size:14px;
+ font-weight:700;
+}
+.mero-tc .mero-tc__summary .mero-tc__move-details{
+ margin-bottom:10px;
+ padding:9px 0 11px;
+}
+.mero-tc .mero-tc__summary .mero-tc__move-details-title{
+ margin-bottom:7px;
+}
+.mero-tc .mero-tc__summary .mero-tc__move-details-grid{
+ gap:7px;
+}
+@media(max-width:767px){
+ .mero-tc .mero-tc__summary{
+  padding:12px 14px;
+ }
+ .mero-tc .mero-tc__summary>strong{
+  margin:3px 0 7px;
+  font-size:23px;
+ }
+ .mero-tc .mero-tc__summary .mero-tc__line{
+  padding:5px 0;
+ }
+ .mero-tc .mero-tc__summary .mero-tc__grand{
+  padding-top:7px;
+ }
+ .mero-tc .mero-tc__summary .mero-tc__grand b{
+  font-size:13px;
+ }
+}
+
+/* Home / space-size choice cards: show estimated volume and recommended crew. */
+.mero-tc .mero-tc__choice-card{
+ flex-direction:column;
+ align-items:flex-start;
+ justify-content:center;
+ gap:4px;
+}
+.mero-tc .mero-tc__choice-grid--space-size .mero-tc__choice-title{
+ display:block;
+ font-size:inherit;
+ line-height:1.25;
+}
+.mero-tc .mero-tc__choice-grid--space-size .mero-tc__choice-caption{
+ display:block;
+ color:#7b8492;
+ font-size:10px;
+ font-weight:500;
+ line-height:1.35;
+ letter-spacing:0;
+ white-space:normal;
+ text-transform:none;
+}
+.mero-tc .mero-tc__choice-grid--space-size .mero-tc__choice-card[aria-checked=true] .mero-tc__choice-caption{
+ color:#9a5a2a;
+}
+
+
+/* Place the animated LIVE indicator at the top-right without overriding sticky positioning. */
+.mero-tc .mero-tc__summary > .mero-tc__live-status{
+ position:absolute;
+ top:16px;
+ right:16px;
+ z-index:1;
+ margin:0;
+}
+@media(max-width:767px){
+ .mero-tc .mero-tc__summary > .mero-tc__live-status{
+  top:12px;
+  right:14px;
+ }
+}
+
+
+/* v1.4.0 — live estimate card, matching the approved dark estimate reference. */
+.mero-tc .mero-tc__estimate-column{position:sticky;top:24px;align-self:start;min-width:0}
+.mero-tc .mero-tc__summary{
+ position:relative;top:auto!important;padding:24px;border:0;border-radius:16px;
+ background:#19140f;color:#f8f5ef;box-shadow:none;overflow:hidden;
+ font-family:inherit;text-align:left;
+}
+.mero-tc .mero-tc__estimate-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mero-tc .mero-tc__summary .mero-tc__estimate-kicker{color:#f4a15f;font-size:11px;font-weight:800;letter-spacing:.13em}
+.mero-tc .mero-tc__estimate-head .mero-tc__live-status{position:static!important;inset:auto!important;display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 9px;border-radius:20px;background:rgba(44,169,113,.13);color:#65d39a;font-size:10px;font-weight:800;letter-spacing:.06em}
+.mero-tc .mero-tc__summary>.mero-tc__live-status{position:static;display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 9px;border-radius:20px;background:rgba(44,169,113,.13);color:#65d39a;font-size:10px;font-weight:800;letter-spacing:.06em}
+.mero-tc .mero-tc__live-dot{width:6px;height:6px;border-radius:50%;background:#35c887;box-shadow:0 0 0 3px rgba(53,200,135,.14);animation:mero-tc-live-pulse 1.6s ease-out infinite}
+@keyframes mero-tc-live-pulse{0%{box-shadow:0 0 0 0 rgba(53,200,135,.45)}70%{box-shadow:0 0 0 6px rgba(53,200,135,0)}100%{box-shadow:0 0 0 0 rgba(53,200,135,0)}}
+.mero-tc .mero-tc__summary>.mero-tc__estimate-total{display:block;margin:7px 0 3px;color:#fff;font-size:clamp(38px,4.2vw,54px);font-weight:850;line-height:1.08;letter-spacing:-.045em}
+.mero-tc .mero-tc__summary .mero-tc__estimate-subtitle{margin:8px 0 18px;color:#aaa39a;font-size:11px;font-weight:450;line-height:1.5}
+.mero-tc .mero-tc__estimate-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -24px;padding:14px 8px;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}
+.mero-tc .mero-tc__estimate-stats>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 6px}
+.mero-tc .mero-tc__estimate-stats>div+div{border-inline-start:1px solid rgba(255,255,255,.1)}
+.mero-tc .mero-tc__estimate-stats b{color:#fff;font-size:19px;font-weight:800;line-height:1.2}
+.mero-tc .mero-tc__estimate-stats span{color:#8f8981;font-size:9px;font-weight:750;letter-spacing:.1em}
+.mero-tc .mero-tc__estimate-breakdown{padding:17px 0 14px}
+.mero-tc .mero-tc__estimate-breakdown h3{margin:0 0 12px;color:#918a82;font-size:10px;font-weight:800;letter-spacing:.14em}
+.mero-tc .mero-tc__estimate-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:7px 0;color:#f2eee8;font-size:12px}
+.mero-tc .mero-tc__estimate-item>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mero-tc .mero-tc__estimate-item b{font-size:12px;font-weight:650;line-height:1.35}
+.mero-tc .mero-tc__estimate-item small{color:#918a82;font-size:10px;font-weight:450;line-height:1.4}
+.mero-tc .mero-tc__estimate-item>strong{flex:0 0 auto;color:#fff;font-size:12px;font-weight:750}
+.mero-tc .mero-tc__estimate-totals{margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.12)}
+.mero-tc .mero-tc__estimate-totals>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:#bcb5ac;font-size:12px}
+.mero-tc .mero-tc__estimate-totals b{font-weight:500}
+.mero-tc .mero-tc__estimate-totals small{color:#aaa39a;font-size:10px}
+.mero-tc .mero-tc__estimate-totals .mero-tc__estimate-grand{padding-top:10px;color:#fff;font-weight:800}
+.mero-tc .mero-tc__estimate-grand b{font-size:17px;font-weight:850}
+.mero-tc .mero-tc__estimate-deposit{margin:0 -24px -24px;padding:16px 24px;border-top:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.018)}
+.mero-tc .mero-tc__estimate-deposit>div{display:flex;align-items:center;gap:8px}
+.mero-tc .mero-tc__estimate-deposit b{color:#f5eee5;font-size:12px;font-weight:750}
+.mero-tc .mero-tc__estimate-deposit strong{margin-inline-start:auto;color:#f5a45e;font-size:14px;font-weight:850}
+.mero-tc .mero-tc__deposit-icon{color:#f5a45e;font-size:13px}
+.mero-tc .mero-tc__estimate-deposit p{margin:7px 0 0;color:#999188;font-size:10px;line-height:1.5}
+.mero-tc .mero-tc__estimate-legacy{display:none!important}
+.mero-tc .mero-tc__estimate-promises{display:grid;gap:8px;margin-top:17px}
+.mero-tc .mero-tc__estimate-promise{display:flex;align-items:flex-start;gap:9px;color:#77736d;font-size:11px;line-height:1.5}
+.mero-tc .mero-tc__estimate-promise>span{flex:0 0 13px;color:#e98c43;font-size:13px;font-weight:800}
+.mero-tc .mero-tc__summary [data-mero-status]:empty{display:none}
+.mero-tc .mero-tc__summary [data-mero-status]:not(:empty){margin:10px 0 0;color:#bdb5aa;font-size:11px}
+@media(max-width:767px){
+ .mero-tc .mero-tc__estimate-column{position:static!important;top:auto!important;order:-1}
+ .mero-tc .mero-tc__summary{position:static!important;top:auto!important;padding:19px;border-radius:14px}
+ .mero-tc .mero-tc__summary>.mero-tc__estimate-total{font-size:42px}
+ .mero-tc .mero-tc__estimate-stats{margin-inline:-19px;padding:12px 5px}
+ .mero-tc .mero-tc__estimate-deposit{margin:0 -19px -19px;padding:14px 19px}
+ .mero-tc .mero-tc__estimate-promises{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.mero-tc .mero-tc__live-dot{animation:none}}

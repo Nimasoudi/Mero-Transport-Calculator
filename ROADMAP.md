@@ -17,3 +17,9 @@ This roadmap records planned areas of work; it is not a delivery commitment.
 - Customer/admin email notifications and estimate/pro-forma PDF generation.
 - Jalali date parsing and conversion test coverage.
 - Optional WPML String Translation registration and request-language rendering for custom labels, company details, PDFs and email notifications.
+
+
+## Next validation
+- Review the 1.3.0 admin screens and Elementor Style tab on a live staging site.
+- Confirm that every Elementor style control updates the live preview and saved front-end widget at desktop, tablet and mobile sizes.
+- Review Persian RTL and German/English LTR layouts in the real site.

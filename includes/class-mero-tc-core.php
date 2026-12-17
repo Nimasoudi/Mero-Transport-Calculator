@@ -135,9 +135,12 @@ final class Mero_TC_Core {
     }
 
     public function admin_assets( $hook ) {
-        if ( 'toplevel_page_mero-transport-calculator' !== $hook ) { return; }
+        $settings_hook = 'toplevel_page_mero-transport-calculator';
+        $requests_hook = 'mero-transport-calculator_page_mero-transport-requests';
+        if ( ! in_array( $hook, array( $settings_hook, $requests_hook ), true ) ) { return; }
         wp_enqueue_style( 'mero-tc-admin', MERO_TC_URL . 'assets/css/admin-profiles.css', array(), MERO_TC_VERSION );
-        wp_enqueue_script( 'mero-tc-admin', MERO_TC_URL . 'assets/js/admin-profiles.js', array(), MERO_TC_VERSION, true );
+        if ( $settings_hook === $hook ) {
+            wp_enqueue_script( 'mero-tc-admin', MERO_TC_URL . 'assets/js/admin-profiles.js', array(), MERO_TC_VERSION, true );
         wp_localize_script( 'mero-tc-admin', 'MeroTCAdmin', array(
             'maxProfiles' => 30,
             'confirmRemove' => __( 'Remove this pricing profile?', 'mero-transport-calculator' ),
@@ -159,6 +162,7 @@ final class Mero_TC_Core {
                 'remove' => __( 'Remove', 'mero-transport-calculator' ),
             ),
         ) );
+        }
     }
 
     public function register_wpml_strings_on_add( $option, $value ) {
@@ -264,8 +268,14 @@ final class Mero_TC_Core {
         $profiles = ! empty( $s['profiles'] ) && is_array( $s['profiles'] ) ? $s['profiles'] : array();
         ?>
         <div class="wrap mero-tc-admin">
-            <h1><?php esc_html_e( 'Mero Transport Calculator', 'mero-transport-calculator' ); ?></h1>
-            <p><?php esc_html_e( 'Configure default rates and create independent pricing profiles for calculator widgets.', 'mero-transport-calculator' ); ?></p>
+            <header class="mero-tc-admin__hero">
+                <div class="mero-tc-admin__hero-copy">
+                    <span class="mero-tc-admin__eyebrow"><?php esc_html_e( 'TRANSPORT MANAGEMENT', 'mero-transport-calculator' ); ?></span>
+                    <h1><?php esc_html_e( 'Mero Transport Calculator', 'mero-transport-calculator' ); ?></h1>
+                    <p><?php esc_html_e( 'Manage pricing, customer experience and integrations from one place.', 'mero-transport-calculator' ); ?></p>
+                </div>
+                <span class="mero-tc-admin__version"><?php echo esc_html( 'v' . MERO_TC_VERSION ); ?></span>
+            </header>
             <form method="post" action="options.php">
                 <?php settings_fields( 'mero_tc_group' ); ?>
                 <section class="mero-tc-admin__section">

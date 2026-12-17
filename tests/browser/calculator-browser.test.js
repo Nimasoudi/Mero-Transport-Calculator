@@ -17,7 +17,7 @@ function fixture(language) {
         '<style>html,body{margin:0;padding:0}body{font-family:Arial,sans-serif}.mero-tc{max-width:1100px;margin:0 auto;padding:16px}.mero-tc__layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:24px;align-items:start}</style>',
         '<style>' + calculatorCss + '</style></head><body>',
         '<div class="mero-tc" dir="' + (rtl ? 'rtl' : 'ltr') + '" data-language="' + language + '">',
-        ' <div class="mero-tc__intro"><h2>Transport estimate</h2><p>Estimate your move</p></div>',
+        ' <div class="mero-tc__intro"><span class="mero-tc__eyebrow">LIVE ESTIMATE</span><h2>Transport estimate</h2><p>Estimate your move</p></div>',
         ' <div class="mero-tc__layout">',
         '  <form class="mero-tc__form">',
         '   <label>Move type<select name="move_type"><option value="van" selected>Van</option><option value="truck">Truck</option><option value="large">Large vehicle</option></select></label>',
@@ -113,6 +113,23 @@ test('Chromium: mobile RTL layout has no horizontal page overflow at 360px', { t
         assert.equal(dimensions.direction, 'rtl');
         assert.ok(dimensions.page <= dimensions.viewport, 'page should not overflow horizontally: ' + JSON.stringify(dimensions));
         assert.notEqual(dimensions.toggleDisplay, 'none');
+    } finally {
+        await browser.close();
+    }
+});
+
+test('Chromium: LIVE estimate badge uses the green reference treatment', { timeout: 30000 }, async () => {
+    const { browser, page } = await openCalculator('en', 1280);
+    try {
+        const badge = page.locator('.mero-tc__intro .mero-tc__eyebrow');
+        const colors = await badge.evaluate(el => ({
+            background: getComputedStyle(el).backgroundColor,
+            color: getComputedStyle(el).color,
+            radius: getComputedStyle(el).borderRadius
+        }));
+        assert.equal(colors.background, 'rgb(97, 206, 112)');
+        assert.equal(colors.color, 'rgb(22, 59, 34)');
+        assert.notEqual(colors.radius, '0px');
     } finally {
         await browser.close();
     }

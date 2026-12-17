@@ -13,7 +13,7 @@
 Mero Transport Cost Calculator adds a single-page transport estimate form to WordPress. It can be embedded with the Elementor widget or the `[mero_transport_calculator]` shortcode.
 
 ### Release status
-- Version: **1.2.4**
+- Version: **1.3.0**
 - Status: **Early MVP / developer preview**
 - Requirements: WordPress 6.4+, PHP 7.4+
 - Elementor is needed for the widget; the shortcode works without Elementor.
@@ -26,6 +26,8 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Configurable base fee, per-kilometre rate, stair fee, mover fee and tax percentage
 - Editable add-on list
 - Visual move-type and space-size option management for default pricing and each pricing profile: add, edit, remove, enable/disable, order and configure pricing values
+- Refined WordPress admin settings and customer-request screens with responsive cards, request overview metrics, searchable inbox and status badges
+- Green LIVE estimate badge matching the approved reference direction
 - Nonce-protected AJAX quote calculation; the server recalculates totals from saved rates
 - Kilometres as the distance unit
 - Optional Google Maps with click-to-select origin/destination and Places address autocomplete
@@ -38,7 +40,7 @@ Mero Transport Cost Calculator adds a single-page transport estimate form to Wor
 - Configurable retention period (30/90/180/365/730 days) with automatic daily deletion or anonymization; disabled by default
 - WordPress personal-data export and erasure integration for request records, plus secure per-request deletion in the admin inbox
 - Optional Google Maps privacy disclosure when map features are enabled
-- WordPress admin request inbox with status filters and workflow updates
+- WordPress admin request inbox with status filters, customer search, workflow metrics and workflow updates
 - Customer and administrator email notifications with request details and quote breakdown
 - Branded A4 estimate PDF attachment and secure admin-side PDF download
 - Optional non-tax pro forma PDF, generated only after explicit customer opt-in
@@ -134,7 +136,7 @@ Nima Masoudi — [nimawebonline.ir](https://nimawebonline.ir/)
 افزونه **Mero Transport Cost Calculator** یک فرم تک‌صفحه‌ای برای نمایش برآورد اولیه هزینه حمل‌ونقل در وردپرس است. می‌توانید آن را با ویجت اختصاصی المنتور یا شورت‌کد `[mero_transport_calculator]` در صفحه قرار دهید.
 
 ### وضعیت انتشار
-- نسخه: **1.1.0**
+- نسخه: **1.3.0**
 - وضعیت: **نسخه اولیه و پیش‌نمایش توسعه‌دهنده**
 - نیازمندی‌ها: وردپرس 6.4 به بالا و PHP 7.4 به بالا
 - برای استفاده از ویجت، Elementor لازم است؛ شورت‌کد بدون المنتور نیز کار می‌کند.

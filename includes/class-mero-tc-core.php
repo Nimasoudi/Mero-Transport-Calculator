@@ -40,6 +40,11 @@ final class Mero_TC_Core {
             'mover_fee' => 35,
             'tax_percent' => 0,
             'deposit_percent' => 15,
+            'estimate_base_hours' => 1.5,
+            'estimate_hours_per_600_sqft' => 1.25,
+            'estimate_km_per_hour' => 80,
+            'estimate_truck_small_max' => 600,
+            'estimate_truck_medium_max' => 1200,
             'estimate_insurance_text' => '',
             'estimate_flat_rate_text' => '',
             'estimate_on_time_text' => '',
@@ -103,6 +108,12 @@ final class Mero_TC_Core {
         $out['estimate_insurance_text'] = isset( $input['estimate_insurance_text'] ) ? sanitize_text_field( $input['estimate_insurance_text'] ) : '';
         $out['estimate_flat_rate_text'] = isset( $input['estimate_flat_rate_text'] ) ? sanitize_text_field( $input['estimate_flat_rate_text'] ) : '';
         $out['estimate_on_time_text'] = isset( $input['estimate_on_time_text'] ) ? sanitize_text_field( $input['estimate_on_time_text'] ) : '';
+        foreach ( array( 'estimate_base_hours', 'estimate_hours_per_600_sqft', 'estimate_km_per_hour', 'estimate_truck_small_max', 'estimate_truck_medium_max' ) as $key ) {
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 1, (float) $input[ $key ] ) : $defaults[ $key ];
+        }
+        foreach ( array( 'estimate_base_hours', 'estimate_hours_per_600_sqft', 'estimate_km_per_hour', 'estimate_truck_small_max', 'estimate_truck_medium_max' ) as $key ) {
+            $out[ $key ] = isset( $input[ $key ] ) ? max( 1, (float) $input[ $key ] ) : $defaults[ $key ];
+        }
         foreach ( array( 'base_fee', 'rate_per_km', 'stair_fee', 'mover_fee', 'tax_percent' ) as $key ) {
             $out[ $key ] = isset( $input[ $key ] ) ? max( 0, (float) $input[ $key ] ) : $defaults[ $key ];
             if ( 'tax_percent' === $key ) { $out[ $key ] = min( 100, $out[ $key ] ); }
@@ -303,6 +314,11 @@ final class Mero_TC_Core {
                         <tr><th><label for="mero-tc-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( Mero_TC_Locale::translate( $label, Mero_TC_Locale::resolve() ) ); ?></label></th><td><input type="number" min="0" step="0.01" id="mero-tc-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $s[$key] ); ?>"></td></tr>
                         <?php endforeach; ?>
                         <tr><th><label for="mero-tc-deposit-percent"><?php esc_html_e( 'Estimate deposit (%)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="0" max="100" step="0.5" id="mero-tc-deposit-percent" name="<?php echo esc_attr( self::OPTION ); ?>[deposit_percent]" value="<?php echo esc_attr( $s['deposit_percent'] ); ?>"><p class="description"><?php esc_html_e( 'Calculated from the live total. Set to 0 to hide the deposit.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><label for="mero-tc-base-hours"><?php esc_html_e( 'Estimate base hours', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="0.5" id="mero-tc-base-hours" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_base_hours]" value="<?php echo esc_attr( $s['estimate_base_hours'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-hours-volume"><?php esc_html_e( 'Additional hours per 600 cu ft', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="0.25" id="mero-tc-hours-volume" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_hours_per_600_sqft]" value="<?php echo esc_attr( $s['estimate_hours_per_600_sqft'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-km-hour"><?php esc_html_e( 'Additional hours per distance (km)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="1" id="mero-tc-km-hour" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_km_per_hour]" value="<?php echo esc_attr( $s['estimate_km_per_hour'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-truck-small"><?php esc_html_e( 'Small truck maximum space size (cu ft)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="50" id="mero-tc-truck-small" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_truck_small_max]" value="<?php echo esc_attr( $s['estimate_truck_small_max'] ); ?>"></td></tr>
+                        <tr><th><label for="mero-tc-truck-medium"><?php esc_html_e( 'Medium truck maximum space size (cu ft)', 'mero-transport-calculator' ); ?></label></th><td><input type="number" min="1" step="50" id="mero-tc-truck-medium" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_truck_medium_max]" value="<?php echo esc_attr( $s['estimate_truck_medium_max'] ); ?>"></td></tr>
                         <tr><th><label for="mero-tc-insurance-text"><?php esc_html_e( 'Insurance statement', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text" id="mero-tc-insurance-text" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_insurance_text]" value="<?php echo esc_attr( $s['estimate_insurance_text'] ); ?>" placeholder="Full-replacement-value insurance included"></td></tr>
                         <tr><th><label for="mero-tc-flat-text"><?php esc_html_e( 'Flat-rate statement', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text" id="mero-tc-flat-text" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_flat_rate_text]" value="<?php echo esc_attr( $s['estimate_flat_rate_text'] ); ?>" placeholder="Flat-rate — this number won’t change on move day"></td></tr>
                         <tr><th><label for="mero-tc-ontime-text"><?php esc_html_e( 'On-time guarantee statement', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text" id="mero-tc-ontime-text" name="<?php echo esc_attr( self::OPTION ); ?>[estimate_on_time_text]" value="<?php echo esc_attr( $s['estimate_on_time_text'] ); ?>" placeholder="On-time guarantee: first hour free if we’re over 30 min late"></td></tr>
@@ -715,8 +731,13 @@ final class Mero_TC_Core {
         $movers = isset( $input['movers'] ) ? min( 20, max( 1, absint( $input['movers'] ) ) ) : 2;
         $volume = max( 1, absint( $size_key ) );
         $distance = isset( $input['distance'] ) ? max( 0, (float) $input['distance'] ) : 0;
-        $hours = min( 24, max( 1, ceil( ( 1.5 + ( $volume / 600 ) * 1.25 + ( $distance / 80 ) ) * 2 ) / 2 ) );
-        $truck = $volume <= 600 ? '16 ft' : ( $volume <= 1200 ? '20 ft' : '26 ft' );
+        $base_hours = isset( $s['estimate_base_hours'] ) ? max( 1, (float) $s['estimate_base_hours'] ) : 1.5;
+        $hours_per_volume = isset( $s['estimate_hours_per_600_sqft'] ) ? max( 1, (float) $s['estimate_hours_per_600_sqft'] ) : 1.25;
+        $km_per_hour = isset( $s['estimate_km_per_hour'] ) ? max( 1, (float) $s['estimate_km_per_hour'] ) : 80;
+        $hours = min( 24, max( 1, ceil( ( $base_hours + ( $volume / 600 ) * $hours_per_volume + ( $distance / $km_per_hour ) ) * 2 ) / 2 ) );
+        $small_truck_max = isset( $s['estimate_truck_small_max'] ) ? max( 1, (float) $s['estimate_truck_small_max'] ) : 600;
+        $medium_truck_max = isset( $s['estimate_truck_medium_max'] ) ? max( $small_truck_max, (float) $s['estimate_truck_medium_max'] ) : 1200;
+        $truck = $volume <= $small_truck_max ? '16 ft' : ( $volume <= $medium_truck_max ? '20 ft' : '26 ft' );
         $deposit_percent = isset( $s['deposit_percent'] ) ? min( 100, max( 0, (float) $s['deposit_percent'] ) ) : 15;
         $selected_addons = isset( $input['addons'] ) && is_array( $input['addons'] ) ? array_map( 'sanitize_key', $input['addons'] ) : array();
         $addon_rows = array();

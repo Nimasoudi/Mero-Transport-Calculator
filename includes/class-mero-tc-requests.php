@@ -148,9 +148,28 @@ final class Mero_TC_Requests {
         global $wpdb;
         $table = self::table_name();
         $status_filter = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
+        $search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
         $allowed = array( 'new', 'contacted', 'accepted', 'rejected', 'completed' );
-        $where = in_array( $status_filter, $allowed, true ) ? $wpdb->prepare( 'WHERE status = %s', $status_filter ) : '';
-        $rows = $wpdb->get_results( "SELECT * FROM {$table} {$where} ORDER BY id DESC LIMIT 100" );
+        $where_parts = array();
+        $query_values = array();
+        if ( in_array( $status_filter, $allowed, true ) ) {
+            $where_parts[] = 'status = %s';
+            $query_values[] = $status_filter;
+        }
+        if ( '' !== $search ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            $where_parts[] = '(request_number LIKE %s OR customer_first_name LIKE %s OR customer_last_name LIKE %s OR customer_email LIKE %s OR customer_phone LIKE %s)';
+            array_push( $query_values, $like, $like, $like, $like, $like );
+        }
+        $where = ! empty( $where_parts ) ? 'WHERE ' . implode( ' AND ', $where_parts ) : '';
+        $sql = "SELECT * FROM {$table} {$where} ORDER BY id DESC LIMIT 100";
+        $rows = ! empty( $query_values ) ? $wpdb->get_results( $wpdb->prepare( $sql, $query_values ) ) : $wpdb->get_results( $sql );
+        $counts = array(
+            'total' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ),
+            'new' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE status = %s", 'new' ) ),
+            'accepted' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE status = %s", 'accepted' ) ),
+            'completed' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE status = %s", 'completed' ) ),
+        );
         $admin_language = Mero_TC_Locale::resolve();
         $labels = array(
             'new' => __( 'New', 'mero-transport-calculator' ),
@@ -160,19 +179,34 @@ final class Mero_TC_Requests {
             'completed' => __( 'Completed', 'mero-transport-calculator' ),
         );
         ?>
-        <div class="wrap">
-            <h1><?php esc_html_e( 'Customer requests', 'mero-transport-calculator' ); ?></h1>
+        <div class="wrap mero-tc-admin mero-tc-requests">
+            <header class="mero-tc-admin__hero">
+                <div class="mero-tc-admin__hero-copy">
+                    <span class="mero-tc-admin__eyebrow"><?php esc_html_e( 'CUSTOMER WORKFLOW', 'mero-transport-calculator' ); ?></span>
+                    <h1><?php esc_html_e( 'Customer requests', 'mero-transport-calculator' ); ?></h1>
+                    <p><?php esc_html_e( 'Review incoming estimates, follow up with customers and track each request.', 'mero-transport-calculator' ); ?></p>
+                </div>
+            </header>
             <?php if ( isset( $_GET['updated'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Request status updated.', 'mero-transport-calculator' ); ?></p></div><?php endif; ?>
             <?php if ( isset( $_GET['deleted'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Request permanently deleted.', 'mero-transport-calculator' ); ?></p></div><?php endif; ?>
-            <p><?php esc_html_e( 'The latest 100 requests are shown. Select a status to filter the list.', 'mero-transport-calculator' ); ?></p>
-            <form method="get">
+            <div class="mero-tc-request-stats" aria-label="<?php esc_attr_e( 'Request overview', 'mero-transport-calculator' ); ?>">
+                <div class="mero-tc-request-stat"><span><?php esc_html_e( 'All requests', 'mero-transport-calculator' ); ?></span><strong><?php echo esc_html( number_format_i18n( $counts['total'] ) ); ?></strong></div>
+                <div class="mero-tc-request-stat mero-tc-request-stat--new"><span><?php esc_html_e( 'New', 'mero-transport-calculator' ); ?></span><strong><?php echo esc_html( number_format_i18n( $counts['new'] ) ); ?></strong></div>
+                <div class="mero-tc-request-stat mero-tc-request-stat--accepted"><span><?php esc_html_e( 'Accepted', 'mero-transport-calculator' ); ?></span><strong><?php echo esc_html( number_format_i18n( $counts['accepted'] ) ); ?></strong></div>
+                <div class="mero-tc-request-stat mero-tc-request-stat--completed"><span><?php esc_html_e( 'Completed', 'mero-transport-calculator' ); ?></span><strong><?php echo esc_html( number_format_i18n( $counts['completed'] ) ); ?></strong></div>
+            </div>
+            <form method="get" class="mero-tc-request-filters">
                 <input type="hidden" name="page" value="mero-transport-requests">
-                <select name="status"><option value=""><?php esc_html_e( 'All statuses', 'mero-transport-calculator' ); ?></option>
+                <label class="screen-reader-text" for="mero-tc-request-search"><?php esc_html_e( 'Search customer requests', 'mero-transport-calculator' ); ?></label>
+                <input id="mero-tc-request-search" type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search by request number, customer, email or phone', 'mero-transport-calculator' ); ?>">
+                <select name="status" aria-label="<?php esc_attr_e( 'Filter by status', 'mero-transport-calculator' ); ?>"><option value=""><?php esc_html_e( 'All statuses', 'mero-transport-calculator' ); ?></option>
                     <?php foreach ( $labels as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $status_filter, $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
                 </select>
-                <?php submit_button( __( 'Filter', 'mero-transport-calculator' ), 'secondary', '', false ); ?>
+                <?php submit_button( __( 'Apply filters', 'mero-transport-calculator' ), 'primary', '', false ); ?>
+                <?php if ( '' !== $search || '' !== $status_filter ) : ?><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=mero-transport-requests' ) ); ?>"><?php esc_html_e( 'Clear', 'mero-transport-calculator' ); ?></a><?php endif; ?>
             </form>
-            <table class="widefat striped">
+            <div class="mero-tc-requests-table-wrap">
+            <table class="widefat striped mero-tc-requests-table">
                 <thead><tr><th><?php esc_html_e( 'Request number', 'mero-transport-calculator' ); ?></th><th><?php esc_html_e( 'Customer', 'mero-transport-calculator' ); ?></th><th><?php esc_html_e( 'Contact', 'mero-transport-calculator' ); ?></th><th><?php esc_html_e( 'Move date', 'mero-transport-calculator' ); ?></th><th><?php esc_html_e( 'Estimate', 'mero-transport-calculator' ); ?></th><th><?php esc_html_e( 'Created', 'mero-transport-calculator' ); ?></th><th><?php esc_html_e( 'Status', 'mero-transport-calculator' ); ?></th><th><?php esc_html_e( 'Update', 'mero-transport-calculator' ); ?></th></tr></thead>
                 <tbody>
                 <?php if ( empty( $rows ) ) : ?><tr><td colspan="8"><?php esc_html_e( 'No requests found.', 'mero-transport-calculator' ); ?></td></tr><?php else : foreach ( $rows as $row ) : $quote = json_decode( $row->quote_data, true ); ?>
@@ -195,7 +229,7 @@ final class Mero_TC_Requests {
                         <td><?php echo esc_html( $row->move_date ); ?></td>
                         <td><?php echo isset( $quote['total_display'] ) ? esc_html( $quote['total_display'] ) : '—'; ?></td>
                         <td><?php echo esc_html( $row->created_at ); ?></td>
-                        <td><?php echo esc_html( isset( $labels[ $row->status ] ) ? $labels[ $row->status ] : $row->status ); ?></td>
+                        <td><span class="mero-tc-request-status mero-tc-request-status--<?php echo esc_attr( sanitize_html_class( $row->status ) ); ?>"><?php echo esc_html( isset( $labels[ $row->status ] ) ? $labels[ $row->status ] : $row->status ); ?></span></td>
                         <td><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                             <input type="hidden" name="action" value="mero_tc_update_request_status"><input type="hidden" name="request_id" value="<?php echo esc_attr( $row->id ); ?>">
                             <?php wp_nonce_field( 'mero_tc_update_request_' . $row->id ); ?>
@@ -211,6 +245,7 @@ final class Mero_TC_Requests {
                 <?php endforeach; endif; ?>
                 </tbody>
             </table>
+            </div>
         </div>
         <?php
     }

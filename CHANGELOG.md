@@ -1,3 +1,10 @@
+## 1.4.1 — Google-free map routing
+
+- Replace Google Maps JavaScript and Routes API dependencies with Leaflet and the HeiGIT Directions API.
+- Keep the routing API key server-side and add map tile URL configuration.
+- Add click-to-select pickup and destination points, route geometry rendering, and manual-distance fallback.
+- Note: the public OpenStreetMap tile endpoint is best-effort and must be replaced with a commercial tile provider for production traffic.
+
 ## 1.3.3 — Add-on details and live quote UX
 
 - Add optional captions/descriptions to add-on services in the frontend and profile editor, preserving legacy three-part add-on records.

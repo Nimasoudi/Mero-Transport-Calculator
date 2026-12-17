@@ -212,3 +212,126 @@ msgstr ""
 
 msgid "Delete permanently"
 msgstr ""
+
+msgid "TRANSPORT MANAGEMENT"
+msgstr ""
+
+msgid "Manage pricing, customer experience and integrations from one place."
+msgstr ""
+
+msgid "CUSTOMER WORKFLOW"
+msgstr ""
+
+msgid "Review incoming estimates, follow up with customers and track each request."
+msgstr ""
+
+msgid "Request overview"
+msgstr ""
+
+msgid "All requests"
+msgstr ""
+
+msgid "Search customer requests"
+msgstr ""
+
+msgid "Search by request number, customer, email or phone"
+msgstr ""
+
+msgid "Filter by status"
+msgstr ""
+
+msgid "Apply filters"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Request permanently deleted."
+msgstr ""
+
+msgid "Permanently delete this customer request?"
+msgstr ""
+
+msgid "Form panel padding"
+msgstr ""
+
+msgid "Estimate panel padding"
+msgstr ""
+
+msgid "Calculator canvas background"
+msgstr ""
+
+msgid "Heading color"
+msgstr ""
+
+msgid "Introduction text color"
+msgstr ""
+
+msgid "LIVE badge background"
+msgstr ""
+
+msgid "LIVE badge text"
+msgstr ""
+
+msgid "Estimate panel label color"
+msgstr ""
+
+msgid "Estimate breakdown text"
+msgstr ""
+
+msgid "Input border color"
+msgstr ""
+
+msgid "Choice cards and add-ons"
+msgstr ""
+
+msgid "Choice card background"
+msgstr ""
+
+msgid "Choice card text"
+msgstr ""
+
+msgid "Choice card border"
+msgstr ""
+
+msgid "Selected choice background"
+msgstr ""
+
+msgid "Selected choice text"
+msgstr ""
+
+msgid "Selected choice border"
+msgstr ""
+
+msgid "Add-on card background"
+msgstr ""
+
+msgid "Selected add-on background"
+msgstr ""
+
+msgid "Add-on card border"
+msgstr ""
+
+msgid "Choice card corner radius"
+msgstr ""
+
+msgid "Add-on card corner radius"
+msgstr ""
+
+msgid "Choice card spacing"
+msgstr ""
+
+msgid "Canvas and section styling"
+msgstr ""
+
+msgid "Calculator canvas corner radius"
+msgstr ""
+
+msgid "Estimate panel corner radius"
+msgstr ""
+
+msgid "Panel shadow"
+msgstr ""
+
+msgid "Choice card shadow"
+msgstr ""

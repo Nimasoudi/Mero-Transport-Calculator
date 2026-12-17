@@ -113,4 +113,82 @@ class Mero_TC_Elementor_Integration_Test extends WP_UnitTestCase {
             $this->assertTrue( $is_responsive, $control_id . ' should be registered as a responsive control.' );
         }
     }
+
+    public function test_new_admin_and_style_labels_are_translated_in_persian_and_german() {
+        $sources = array(
+            'TRANSPORT MANAGEMENT',
+            'Manage pricing, customer experience and integrations from one place.',
+            'CUSTOMER WORKFLOW',
+            'Review incoming estimates, follow up with customers and track each request.',
+            'Request overview',
+            'All requests',
+            'Search customer requests',
+            'Search by request number, customer, email or phone',
+            'Filter by status',
+            'Apply filters',
+            'Clear',
+            'Request permanently deleted.',
+            'Permanently delete this customer request?',
+            'Form panel padding',
+            'Estimate panel padding',
+            'Calculator canvas background',
+            'Heading color',
+            'Introduction text color',
+            'LIVE badge background',
+            'LIVE badge text',
+            'Estimate panel label color',
+            'Estimate breakdown text',
+            'Input border color',
+            'Choice cards and add-ons',
+            'Choice card background',
+            'Choice card text',
+            'Choice card border',
+            'Selected choice background',
+            'Selected choice text',
+            'Selected choice border',
+            'Add-on card background',
+            'Selected add-on background',
+            'Add-on card border',
+            'Choice card corner radius',
+            'Add-on card corner radius',
+            'Choice card spacing',
+            'Canvas and section styling',
+            'Calculator canvas corner radius',
+            'Estimate panel corner radius',
+            'Panel shadow',
+            'Choice card shadow',
+        );
+
+        $pot = file_get_contents( MERO_TC_PATH . 'languages/mero-transport-calculator.pot' );
+        $this->assertNotFalse( $pot );
+
+        foreach ( $sources as $source ) {
+            $this->assertStringContainsString( 'msgid "' . $source . '"', $pot, 'Missing POT entry for: ' . $source );
+            $persian = Mero_TC_Locale::translate( $source, 'fa' );
+            $german  = Mero_TC_Locale::translate( $source, 'de' );
+            $this->assertNotSame( $source, $persian, 'Missing Persian translation for: ' . $source );
+            $this->assertNotSame( $source, $german, 'Missing German translation for: ' . $source );
+            $this->assertNotSame( '', trim( $persian ) );
+            $this->assertNotSame( '', trim( $german ) );
+        }
+    }
+
+    public function test_elementor_style_selectors_are_scoped_to_the_widget_wrapper() {
+        $widget = $this->widgets_manager->get_widget_types( 'mero_transport_calculator' );
+        $stack = $widget->get_stack( false );
+        $controls = array_merge(
+            isset( $stack['controls'] ) ? $stack['controls'] : array(),
+            isset( $stack['style_controls'] ) ? $stack['style_controls'] : array()
+        );
+
+        foreach ( $controls as $control_id => $control ) {
+            if ( empty( $control['selectors'] ) || ! is_array( $control['selectors'] ) ) {
+                continue;
+            }
+            foreach ( array_keys( $control['selectors'] ) as $selector ) {
+                $this->assertStringContainsString( '{{WRAPPER}}', $selector, 'Unscoped selector in Elementor control: ' . $control_id );
+            }
+        }
+    }
+
 }

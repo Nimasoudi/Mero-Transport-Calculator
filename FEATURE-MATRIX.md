@@ -49,3 +49,11 @@ The plugin remains an early developer MVP, not the complete calculator specifica
 - [x] Elementor style controls for canvas, typography, panels, inputs, buttons, choice-card states, add-on states, borders, shadows and responsive spacing.
 - [x] Green default LIVE estimate badge with editable Elementor colors.
 - [ ] Verify the visual design inside the customer's live WordPress/Elementor staging site at desktop, tablet and mobile breakpoints.
+
+
+## 1.3.1 localization and regression audit
+- [x] Persian and German translations for refreshed admin dashboard and request inbox copy.
+- [x] Persian and German translations for all expanded Elementor Style section and control labels.
+- [x] Integration test verifies new labels resolve to localized strings.
+- [x] Integration test verifies Elementor style selectors are scoped to each widget wrapper.
+- [ ] Verify language presentation and Elementor editor preview on the live staging website.

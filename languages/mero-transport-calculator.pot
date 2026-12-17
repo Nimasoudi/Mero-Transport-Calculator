@@ -329,3 +329,9 @@ msgstr ""
 
 msgid "Estimate panel corner radius"
 msgstr ""
+
+msgid "Panel shadow"
+msgstr ""
+
+msgid "Choice card shadow"
+msgstr ""

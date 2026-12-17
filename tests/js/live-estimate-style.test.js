@@ -31,3 +31,15 @@ test('plugin asset version is bumped to invalidate cached frontend CSS and JS', 
 test('live pulse respects reduced-motion preferences', () => {
     assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.mero-tc__live-dot\{animation:none/);
 });
+
+
+test('reference selection cards show a compact circular checkmark and add-ons use two columns', () => {
+    assert.match(css, /\.mero-tc__choice-card\[aria-checked="true"\]::after[\s\S]*?border-radius:100%[\s\S]*?color:#fff/);
+    assert.match(css, /\.mero-tc \.mero-tc__form fieldset:has\(\.mero-tc__addon\)[\s\S]*?repeat\(2,minmax\(0,1fr\)\)/);
+    assert.match(css, /\.mero-tc \.mero-tc__distance-mode input\[type="radio"\][\s\S]*?width:16px!important;height:16px!important/);
+});
+
+test('add-on captions are rendered from backwards-compatible stored values', () => {
+    assert.match(core, /'caption' => isset\( \$parts\[3\] \) \? sanitize_text_field\( \$parts\[3\] \) : ''/);
+    assert.match(core, /mero-tc__addon-caption/);
+});

@@ -1,3 +1,10 @@
+## 1.3.2 — Live estimate visibility and sticky header offset
+
+- Invalidate stale frontend CSS/JavaScript caches by bumping the plugin asset version.
+- Strengthen the green animated LIVE badge styles so the summary's generic span typography cannot override the badge.
+- Calculate sticky summary offsets using the WordPress admin-bar height plus responsive site-header clearance.
+- Preserve reduced-motion support and existing calculator behavior.
+
 ## 1.3.1 — Admin and Elementor translation audit
 
 - Add complete Persian and German translations for the refreshed admin settings header, request inbox metrics/search/filter actions, and the expanded Elementor Style tab.

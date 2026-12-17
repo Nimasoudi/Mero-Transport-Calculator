@@ -342,7 +342,7 @@
                 if (!select || select.dataset.cardsReady === '1') return;
                 var label = select.closest('label');
                 var group = document.createElement('div');
-                group.className = 'mero-tc__choice-grid';
+                group.className = 'mero-tc__choice-grid' + (name === 'space_size' ? ' mero-tc__choice-grid--space-size' : '');
                 group.setAttribute('role', 'radiogroup');
                 group.setAttribute('aria-label', label ? label.firstChild.textContent.trim() : name);
                 Array.prototype.forEach.call(select.options, function (option) {

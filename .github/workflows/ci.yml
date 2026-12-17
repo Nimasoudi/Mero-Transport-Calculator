@@ -38,6 +38,22 @@ jobs:
           php tests/php/wpml-string-registration-test.php
           php tests/php/privacy-lifecycle-test.php
 
+  browser-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install browser test dependency
+        run: npm install --no-save --no-audit --no-fund playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run Chromium browser regression tests
+        run: timeout 90s node --test tests/browser/*.test.js
+
   wordpress-integration:
     runs-on: ubuntu-latest
     services:

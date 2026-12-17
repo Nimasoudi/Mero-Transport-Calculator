@@ -143,6 +143,78 @@ class Mero_TC_Elementor_Widget extends \Elementor\Widget_Base {
             ) );
         }
         $this->end_controls_section();
+
+        $this->start_controls_section( 'choice_cards_section', array( 'label' => esc_html__( 'Choice cards and add-ons', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $choice_colors = array(
+            'choice_card_background' => array( 'Choice card background', '{{WRAPPER}} .mero-tc__choice-card', 'background-color: {{VALUE}};' ),
+            'choice_card_text_color' => array( 'Choice card text', '{{WRAPPER}} .mero-tc__choice-card', 'color: {{VALUE}};' ),
+            'choice_card_border_color' => array( 'Choice card border', '{{WRAPPER}} .mero-tc__choice-card', 'border-color: {{VALUE}};' ),
+            'choice_card_selected_background' => array( 'Selected choice background', '{{WRAPPER}} .mero-tc__choice-card[aria-checked=true]', 'background-color: {{VALUE}};' ),
+            'choice_card_selected_text' => array( 'Selected choice text', '{{WRAPPER}} .mero-tc__choice-card[aria-checked=true]', 'color: {{VALUE}};' ),
+            'choice_card_selected_border' => array( 'Selected choice border', '{{WRAPPER}} .mero-tc__choice-card[aria-checked=true]', 'border-color: {{VALUE}};' ),
+            'addon_background' => array( 'Add-on card background', '{{WRAPPER}} .mero-tc__form .mero-tc__addon', 'background-color: {{VALUE}};' ),
+            'addon_selected_background' => array( 'Selected add-on background', '{{WRAPPER}} .mero-tc__form .mero-tc__addon:has(input:checked)', 'background-color: {{VALUE}};' ),
+            'addon_border_color' => array( 'Add-on card border', '{{WRAPPER}} .mero-tc__form .mero-tc__addon', 'border-color: {{VALUE}};' ),
+        );
+        foreach ( $choice_colors as $control_id => $config ) {
+            $this->add_control( $control_id, array(
+                'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
+                'type' => \\Elementor\\Controls_Manager::COLOR,
+                'selectors' => array( $config[1] => $config[2] ),
+            ) );
+        }
+        foreach ( array(
+            'choice_card_radius' => array( 'Choice card corner radius', '{{WRAPPER}} .mero-tc__choice-card', 28 ),
+            'addon_card_radius' => array( 'Add-on card corner radius', '{{WRAPPER}} .mero-tc__form .mero-tc__addon', 28 ),
+        ) as $control_id => $config ) {
+            $this->add_responsive_control( $control_id, array(
+                'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
+                'type' => \\Elementor\\Controls_Manager::SLIDER,
+                'size_units' => array( 'px', 'rem' ),
+                'range' => array( 'px' => array( 'min' => 0, 'max' => $config[2] ), 'rem' => array( 'min' => 0, 'max' => 2 ) ),
+                'selectors' => array( $config[1] => 'border-radius: {{SIZE}}{{UNIT}};' ),
+            ) );
+        }
+        $this->add_responsive_control( 'choice_card_gap', array(
+            'label' => esc_html__( 'Choice card spacing', 'mero-transport-calculator' ),
+            'type' => \\Elementor\\Controls_Manager::SLIDER,
+            'size_units' => array( 'px', 'rem' ),
+            'range' => array( 'px' => array( 'min' => 0, 'max' => 32 ), 'rem' => array( 'min' => 0, 'max' => 2 ) ),
+            'selectors' => array( '{{WRAPPER}} .mero-tc__choice-grid' => 'gap: {{SIZE}}{{UNIT}};' ),
+        ) );
+        $this->end_controls_section();
+
+        $this->start_controls_section( 'canvas_section', array( 'label' => esc_html__( 'Canvas and section styling', 'mero-transport-calculator' ), 'tab' => \\Elementor\\Controls_Manager::TAB_STYLE ) );
+        $canvas_colors = array(
+            'canvas_background' => array( 'Calculator canvas background', '{{WRAPPER}} .mero-tc', 'background-color: {{VALUE}};' ),
+            'heading_color' => array( 'Heading color', '{{WRAPPER}} .mero-tc__intro h2', 'color: {{VALUE}};' ),
+            'intro_text_color' => array( 'Introduction text color', '{{WRAPPER}} .mero-tc__intro p', 'color: {{VALUE}};' ),
+            'eyebrow_background' => array( 'LIVE badge background', '{{WRAPPER}} .mero-tc__intro .mero-tc__eyebrow', 'background-color: {{VALUE}};' ),
+            'eyebrow_text_color' => array( 'LIVE badge text', '{{WRAPPER}} .mero-tc__intro .mero-tc__eyebrow', 'color: {{VALUE}};' ),
+            'summary_label_color' => array( 'Estimate panel label color', '{{WRAPPER}} .mero-tc__summary > span', 'color: {{VALUE}};' ),
+            'summary_line_color' => array( 'Estimate breakdown text', '{{WRAPPER}} .mero-tc__summary .mero-tc__line', 'color: {{VALUE}};' ),
+            'field_border_color' => array( 'Input border color', '{{WRAPPER}} .mero-tc__form input:not([type=checkbox]):not([type=range]), {{WRAPPER}} .mero-tc__form select, {{WRAPPER}} .mero-tc__form textarea', 'border-color: {{VALUE}};' ),
+        );
+        foreach ( $canvas_colors as $control_id => $config ) {
+            $this->add_control( $control_id, array(
+                'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
+                'type' => \\Elementor\\Controls_Manager::COLOR,
+                'selectors' => array( $config[1] => $config[2] ),
+            ) );
+        }
+        foreach ( array(
+            'canvas_radius' => array( 'Calculator canvas corner radius', '{{WRAPPER}} .mero-tc', 48 ),
+            'summary_radius' => array( 'Estimate panel corner radius', '{{WRAPPER}} .mero-tc__summary', 40 ),
+        ) as $control_id => $config ) {
+            $this->add_responsive_control( $control_id, array(
+                'label' => esc_html__( $config[0], 'mero-transport-calculator' ),
+                'type' => \\Elementor\\Controls_Manager::SLIDER,
+                'size_units' => array( 'px', 'rem' ),
+                'range' => array( 'px' => array( 'min' => 0, 'max' => $config[2] ), 'rem' => array( 'min' => 0, 'max' => 3 ) ),
+                'selectors' => array( $config[1] => 'border-radius: {{SIZE}}{{UNIT}};' ),
+            ) );
+        }
+        $this->end_controls_section();
     }
 
     protected function render() {

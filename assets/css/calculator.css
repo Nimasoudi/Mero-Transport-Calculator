@@ -144,3 +144,27 @@
 
 /* Live estimate eyebrow: the green status pill from the approved visual direction. */
 .mero-tc__intro .mero-tc__eyebrow{display:inline-flex;align-items:center;width:fit-content;padding:6px 11px;border-radius:999px;background:#61ce70;color:#163b22;font-size:10px;font-weight:850;letter-spacing:.12em;line-height:1.3;text-transform:uppercase}
+
+
+/* Sticky estimate offset and animated live status badge. */
+.mero-tc__summary{top:112px}
+.mero-tc__summary>span:first-child{display:block}
+.mero-tc__live-status{
+ display:inline-flex;align-items:center;gap:6px;min-height:22px;margin:0 0 8px;padding:4px 8px;
+ border:1px solid rgba(97,206,112,.28);border-radius:999px;background:rgba(34,197,94,.13);
+ color:#86efac;font-size:10px;font-weight:850;letter-spacing:.1em;line-height:1;text-transform:uppercase;
+}
+.mero-tc__live-dot{
+ position:relative;display:inline-block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;
+ background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);
+ animation:mero-tc-live-pulse 1.8s ease-out infinite;
+}
+@keyframes mero-tc-live-pulse{
+ 0%{box-shadow:0 0 0 0 rgba(34,197,94,.55);opacity:1}
+ 70%{box-shadow:0 0 0 7px rgba(34,197,94,0);opacity:1}
+ 100%{box-shadow:0 0 0 0 rgba(34,197,94,0);opacity:.9}
+}
+@media(max-width:900px){.mero-tc__summary{top:104px}}
+@media(max-width:767px){.mero-tc__summary{top:92px}}
+@media(max-width:420px){.mero-tc__summary{top:88px}}
+@media(prefers-reduced-motion:reduce){.mero-tc__live-dot{animation:none;box-shadow:0 0 0 3px rgba(34,197,94,.16)}}

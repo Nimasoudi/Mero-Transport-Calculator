@@ -206,6 +206,27 @@
             .catch(function (error) { form.dataset.routeReady = ''; if (status) status.textContent = error.message; })
             .finally(function () { button.disabled = false; });
     }
+    var meroReverseGeocodeQueue = Promise.resolve();
+    var meroReverseGeocodeLastRun = 0;
+    function reverseGeocode(lat, lng, addressField, status, expectedValue) {
+        meroReverseGeocodeQueue = meroReverseGeocodeQueue.then(function () {
+            var wait = Math.max(0, 1100 - (Date.now() - meroReverseGeocodeLastRun));
+            return new Promise(function (resolve) { window.setTimeout(resolve, wait); });
+        }).then(function () {
+            meroReverseGeocodeLastRun = Date.now();
+            var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+            return fetch(url, { headers: { 'Accept': 'application/json' } });
+        }).then(function (response) {
+            if (!response.ok) throw new Error('Address lookup unavailable');
+            return response.json();
+        }).then(function (data) {
+            if (addressField && addressField.value === expectedValue && data && data.display_name) {
+                addressField.value = data.display_name;
+            }
+        }).catch(function () {
+            if (status) status.textContent = 'Point selected. Address lookup is unavailable; route calculation can still continue.';
+        });
+    }
     function initMap(root) {
         if (!window.L || root.dataset.mapReady === '1') return;
         var mapEl = root.querySelector('[data-mero-map]');
@@ -230,7 +251,8 @@
             var addressField = form.querySelector('[name="' + prefix + '_address"]');
             if (latField) latField.value = lat;
             if (lngField) lngField.value = lng;
-            if (addressField) addressField.value = (index === 0 ? 'Pickup' : 'Destination') + ' (' + lat + ', ' + lng + ')';
+            var coordinateLabel = (index === 0 ? 'Pickup' : 'Destination') + ' (' + lat + ', ' + lng + ')';
+            if (addressField) addressField.value = coordinateLabel;
             if (markers[index]) map.removeLayer(markers[index]);
             markers[index] = L.marker(event.latlng).addTo(map).bindPopup(index === 0 ? 'A · Pickup' : 'B · Destination');
             markers[index].openPopup();
@@ -238,6 +260,7 @@
             form.dataset.routeReady = '';
             var status = root.querySelector('[data-mero-map-status]');
             if (status) status.textContent = markers[0] && markers[1] ? 'Both points selected. Calculate the driving route.' : (index === 0 ? 'Pickup selected. Now select the destination.' : 'Destination selected. Calculate the driving route.');
+            if (addressField) reverseGeocode(lat, lng, addressField, status, coordinateLabel);
         });
         root._meroMap = map;
         window.setTimeout(function () { map.invalidateSize(); }, 150);

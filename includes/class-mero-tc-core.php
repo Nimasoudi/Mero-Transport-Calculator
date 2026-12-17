@@ -109,7 +109,8 @@ final class Mero_TC_Core {
                 $key = isset( $addon['key'] ) ? sanitize_key( $addon['key'] ) : '';
                 $label = isset( $addon['label'] ) ? sanitize_text_field( $addon['label'] ) : '';
                 $price = isset( $addon['price'] ) ? max( 0, (float) $addon['price'] ) : 0;
-                if ( '' !== $key && '' !== $label ) { $addon_lines[] = $key . '|' . $label . '|' . $price; }
+                $caption = isset( $addon['caption'] ) ? sanitize_text_field( $addon['caption'] ) : '';
+                if ( '' !== $key && '' !== $label ) { $addon_lines[] = $key . '|' . $label . '|' . $price . '|' . $caption; }
             }
             $out['addons'] = implode( "\n", $addon_lines );
         } else {
@@ -147,6 +148,7 @@ final class Mero_TC_Core {
             'addonLabels' => array(
                 'key' => __( 'Key', 'mero-transport-calculator' ),
                 'label' => __( 'Label', 'mero-transport-calculator' ),
+                'caption' => __( 'Caption / short description', 'mero-transport-calculator' ),
                 'price' => __( 'Price', 'mero-transport-calculator' ),
                 'remove' => __( 'Remove', 'mero-transport-calculator' ),
             ),
@@ -432,6 +434,7 @@ final class Mero_TC_Core {
                     <div class="mero-tc-addon-row" data-mero-addon>
                         <label><?php esc_html_e( 'Key', 'mero-transport-calculator' ); ?><input required type="text" pattern="[a-zA-Z0-9_-]+" name="<?php echo esc_attr( $base . '[settings][addons_items][' . $addon_index . '][key]' ); ?>" value="<?php echo esc_attr( $addon['key'] ); ?>"></label>
                         <label><?php esc_html_e( 'Label', 'mero-transport-calculator' ); ?><input required type="text" name="<?php echo esc_attr( $base . '[settings][addons_items][' . $addon_index . '][label]' ); ?>" value="<?php echo esc_attr( $addon['label'] ); ?>"></label>
+                        <label><?php esc_html_e( 'Caption / short description', 'mero-transport-calculator' ); ?><input type="text" maxlength="180" name="<?php echo esc_attr( $base . '[settings][addons_items][' . $addon_index . '][caption]' ); ?>" value="<?php echo esc_attr( $addon['caption'] ); ?>"></label>
                         <label><?php esc_html_e( 'Price', 'mero-transport-calculator' ); ?><input required type="number" min="0" step="0.01" name="<?php echo esc_attr( $base . '[settings][addons_items][' . $addon_index . '][price]' ); ?>" value="<?php echo esc_attr( $addon['price'] ); ?>"></label>
                         <button type="button" class="button-link-delete" data-mero-remove-addon><?php esc_html_e( 'Remove', 'mero-transport-calculator' ); ?></button>
                     </div>
@@ -491,7 +494,7 @@ final class Mero_TC_Core {
                     <div class="mero-tc__range" data-mero-manual-range <?php echo $maps_enabled ? "hidden" : ""; ?>><input type="range" min="1" max="500" value="25" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Distance in kilometres', $language ) ); ?>" data-distance-range></div>
                     <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Flights at pickup', $language ) ); ?><input type="number" name="stairs_from" min="0" max="100" value="0"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Flights at drop-off', $language ) ); ?><input type="number" name="stairs_to" min="0" max="100" value="0"></label></div>
                     <div class="mero-tc__two"><label><?php echo esc_html( Mero_TC_Locale::translate( 'Moving from', $language ) ); ?><input type="text" name="from_address" maxlength="180"></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Moving to', $language ) ); ?><input type="text" name="to_address" maxlength="180"></label></div>
-                    <fieldset><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Additional services', $language ) ); ?></legend><?php foreach ( $addons as $addon ) : ?><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="<?php echo esc_attr( $addon['key'] ); ?>"><span><?php echo esc_html( Mero_TC_Locale::translate_custom( $addon['label'], $language, 'Add-on service' ) ); ?></span><small><?php echo esc_html( $this->money( $addon['price'], $s ) ); ?></small></label><?php endforeach; ?></fieldset>
+                    <fieldset class="mero-tc__addons-grid"><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Additional services', $language ) ); ?></legend><?php foreach ( $addons as $addon ) : ?><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="<?php echo esc_attr( $addon['key'] ); ?>"><span class="mero-tc__addon-copy"><strong><?php echo esc_html( Mero_TC_Locale::translate_custom( $addon['label'], $language, 'Add-on service' ) ); ?></strong><?php if ( '' !== $addon['caption'] ) : ?><small class="mero-tc__addon-caption"><?php echo esc_html( Mero_TC_Locale::translate_custom( $addon['caption'], $language, 'Add-on description' ) ); ?></small><?php endif; ?></span><small class="mero-tc__addon-price"><?php echo esc_html( $this->money( $addon['price'], $s ) ); ?></small></label><?php endforeach; ?></fieldset>
                     <div class="mero-tc__two"><?php $date_placeholder = 'fa' === $language ? '۱۴۰۵/۰۹/۲۴' : ( 'de' === $language ? 'TT.MM.JJJJ' : 'MM/DD/YYYY' ); ?><label><?php echo esc_html( Mero_TC_Locale::translate( 'Preferred move date', $language ) ); ?><div class="mero-tc__date-picker" data-mero-date-picker data-language="<?php echo esc_attr( $language ); ?>" data-minimum-date="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" data-prev-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Previous month', $language ) ); ?>" data-next-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Next month', $language ) ); ?>" data-invalid-message="<?php echo esc_attr( Mero_TC_Locale::translate( 'Please select a valid move date that is not in the past.', $language ) ); ?>"><input type="hidden" name="move_date" data-mero-date-value><input type="text" required inputmode="numeric" autocomplete="off" placeholder="<?php echo esc_attr( $date_placeholder ); ?>" aria-haspopup="dialog" aria-expanded="false" data-mero-date-input><button type="button" class="mero-tc__calendar-toggle" data-mero-calendar-toggle aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Open calendar', $language ) ); ?>" aria-expanded="false">▦</button><div class="mero-tc__calendar" data-mero-calendar role="dialog" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Choose move date', $language ) ); ?>" hidden></div></div></label><label><?php echo esc_html( Mero_TC_Locale::translate( 'Number of movers', $language ) ); ?><input type="number" name="movers" min="1" max="20" value="2"></label></div>
                     <?php if ( '1' === (string) $atts['show_message'] ) : ?><label><?php echo esc_html( Mero_TC_Locale::translate( 'Anything else we should know? (max. 500 characters)', $language ) ); ?><textarea name="message" maxlength="500" rows="3"></textarea></label><?php endif; ?>
                     <fieldset class="mero-tc__customer"><legend><?php echo esc_html( Mero_TC_Locale::translate( 'Your contact details', $language ) ); ?></legend>
@@ -501,7 +504,6 @@ final class Mero_TC_Core {
                     <label class="mero-tc__consent"><input required type="checkbox" name="consent" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I agree that my details may be used to process and respond to this estimate request. This is not marketing consent.', $language ) ); ?> <?php if ( function_exists( 'get_privacy_policy_url' ) && get_privacy_policy_url() ) : ?><a href="<?php echo esc_url( get_privacy_policy_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( Mero_TC_Locale::translate( 'Read our privacy policy', $language ) ); ?></a><?php endif; ?></span></label>
                     <?php if ( ! empty( $s['google_maps_enabled'] ) ) : ?><p class="mero-tc__privacy-note"><?php echo esc_html( Mero_TC_Locale::translate( 'When map features are used, pickup and destination addresses may be processed by Google Maps. See Google’s privacy policy.', $language ) ); ?> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener"><?php echo esc_html( Mero_TC_Locale::translate( 'Google privacy policy', $language ) ); ?></a></p><?php endif; ?>
                     <?php if ( '1' === (string) $atts['show_proforma'] ) : ?><label class="mero-tc__consent"><input type="checkbox" name="proforma_requested" value="1"><span><?php echo esc_html( Mero_TC_Locale::translate( 'I would also like to receive a non-tax pro forma estimate.', $language ) ); ?></span></label><?php endif; ?>
-                    <button class="mero-tc__submit" type="button" data-mero-submit><?php echo esc_html( Mero_TC_Locale::translate( 'Update estimate', $language ) ); ?></button>
                     <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php echo esc_html( Mero_TC_Locale::translate( 'Send estimate request', $language ) ); ?></button>
                     <p class="mero-tc__disclaimer"><?php echo esc_html( Mero_TC_Locale::translate( 'This is a non-binding estimate and not a final offer.', $language ) ); ?></p>
                 </form>
@@ -518,7 +520,7 @@ final class Mero_TC_Core {
         foreach ( preg_split( '/\r\n|\r|\n/', $settings['addons'] ) as $line ) {
             $parts = array_map( 'trim', explode( '|', $line ) );
             if ( count( $parts ) >= 3 && '' !== $parts[0] ) {
-                $items[] = array( 'key' => sanitize_key( $parts[0] ), 'label' => sanitize_text_field( $parts[1] ), 'price' => max( 0, (float) $parts[2] ) );
+                $items[] = array( 'key' => sanitize_key( $parts[0] ), 'label' => sanitize_text_field( $parts[1] ), 'price' => max( 0, (float) $parts[2] ), 'caption' => isset( $parts[3] ) ? sanitize_text_field( $parts[3] ) : '' );
             }
         }
         return $items;

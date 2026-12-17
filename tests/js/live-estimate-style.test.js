@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const css = fs.readFileSync(path.join(__dirname, '../../assets/css/calculator.css'), 'utf8');
 const core = fs.readFileSync(path.join(__dirname, '../../includes/class-mero-tc-core.php'), 'utf8');
+const script = fs.readFileSync(path.join(__dirname, '../../assets/js/calculator.js'), 'utf8');
 
 test('estimate panel renders an accessible green live status indicator', () => {
     assert.match(core, /class="mero-tc__live-status"/);
@@ -24,10 +25,30 @@ test('sticky estimate offset accounts for the WordPress admin bar and site heade
 
 test('plugin asset version is bumped to invalidate cached frontend CSS and JS', () => {
     const plugin = fs.readFileSync(path.join(__dirname, '../../mero-transport-cost-calculator.php'), 'utf8');
-    assert.match(plugin, /Version: 1\.3\.2/);
-    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.3\.2' \)/);
+    assert.match(plugin, /Version: 1\.3\.3/);
+    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.3\.3' \)/);
 });
 
 test('live pulse respects reduced-motion preferences', () => {
     assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.mero-tc__live-dot\{animation:none/);
+});
+
+
+test('reference selection cards show a compact circular checkmark and add-ons use two columns', () => {
+    assert.match(css, /\.mero-tc__choice-card\[aria-checked="true"\]::after[\s\S]*?border-radius:100%[\s\S]*?color:#fff/);
+    assert.match(css, /\.mero-tc \.mero-tc__form fieldset:has\(\.mero-tc__addon\)[\s\S]*?repeat\(2,minmax\(0,1fr\)\)/);
+    assert.match(css, /\.mero-tc \.mero-tc__distance-mode input\[type="radio"\][\s\S]*?width:16px!important;height:16px!important/);
+});
+
+test('add-on captions are rendered from backwards-compatible stored values', () => {
+    assert.match(core, /'caption' => isset\( \$parts\[3\] \) \? sanitize_text_field\( \$parts\[3\] \) : ''/);
+    assert.match(core, /mero-tc__addon-caption/);
+});
+
+test('live estimate recalculates through AJAX on field changes without requiring a manual refresh button', () => {
+    assert.match(script, /fetch\(MeroTC\.ajaxUrl/);
+    assert.match(script, /var liveForm = event\.target\.closest\('\.mero-tc__form'\)/);
+    assert.match(script, /scheduleUpdate\(liveForm\)/);
+    assert.match(core, /data-mero-status aria-live="polite"/);
+    assert.doesNotMatch(core, /data-mero-submit/);
 });

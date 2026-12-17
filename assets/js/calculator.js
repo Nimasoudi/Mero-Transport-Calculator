@@ -11,6 +11,7 @@
         return data;
     }
     var quoteTimers = new WeakMap();
+    var quoteSequence = new WeakMap();
     function scheduleUpdate(form) {
         if (quoteTimers.has(form)) window.clearTimeout(quoteTimers.get(form));
         quoteTimers.set(form, window.setTimeout(function () {
@@ -82,10 +83,13 @@
         var root = form.closest('.mero-tc');
         if (!root) return;
         var status = root.querySelector('[data-mero-status]');
+        var sequence = (quoteSequence.get(form) || 0) + 1;
+        quoteSequence.set(form, sequence);
         if (status) status.textContent = getStrings(root).calculating;
         fetch(MeroTC.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: formatRequest(form) })
             .then(function (response) { return response.json(); })
             .then(function (response) {
+                if (quoteSequence.get(form) !== sequence) return;
                 if (!response || !response.success) throw new Error('quote');
                 var d = response.data;
                 ['total', 'total-line'].forEach(function (key) {
@@ -98,7 +102,7 @@
                 });
                 if (status) status.textContent = '';
             })
-            .catch(function () { if (status) status.textContent = getStrings(root).error; });
+            .catch(function () { if (quoteSequence.get(form) === sequence && status) status.textContent = getStrings(root).error; });
     }
     function sendRequest(form, button) {
         var root = form.closest('.mero-tc');
@@ -233,7 +237,7 @@
                 if (mapPanel) mapPanel.hidden = manual;
                 if (distanceField) distanceField.hidden = !manual;
                 if (rangePanel) rangePanel.hidden = !manual;
-                update(form); return;
+                scheduleUpdate(form); return;
             }
             var range = form.querySelector('[data-distance-range]');
             var distance = form.querySelector('[name="distance"]');
@@ -247,7 +251,7 @@
                 }
             }
             renderMoveDetails(form);
-            if (event.target !== range) update(form);
+            if (event.target !== range) scheduleUpdate(form);
         }
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMaps); else loadMaps();
@@ -260,6 +264,11 @@
                 renderMoveDetails(form);
                 scheduleUpdate(form);
             }
+            return;
+        }
+        var liveForm = event.target.closest('.mero-tc__form');
+        if (liveForm && event.target.matches('input, select, textarea') && !event.target.matches('[type="checkbox"],[type="radio"]')) {
+            scheduleUpdate(liveForm);
         }
     });
 
@@ -461,6 +470,7 @@
                 heading.appendChild(title);
                 form.insertBefore(heading, item[0]);
             });
+            scheduleUpdate(form);
         });
     }
     if (document.readyState === 'loading') {

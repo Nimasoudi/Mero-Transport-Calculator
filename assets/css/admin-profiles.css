@@ -86,3 +86,7 @@
  .mero-tc-request-filters input[type=search],.mero-tc-request-filters select,.mero-tc-request-filters .button{width:100%;flex-basis:100%}
  .mero-tc-admin .form-table th,.mero-tc-admin .form-table td{padding:9px 0}
 }
+.mero-tc-addon-row{grid-template-columns:1fr 1.5fr 1.8fr 1fr auto}
+.mero-tc-addon-row label{min-width:0}
+.mero-tc-addon-row input{width:100%;max-width:100%}
+@media(max-width:1100px){.mero-tc-addon-row{grid-template-columns:repeat(2,minmax(0,1fr))}}

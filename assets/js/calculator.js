@@ -352,7 +352,20 @@
                     card.setAttribute('role', 'radio');
                     card.setAttribute('aria-checked', option.selected ? 'true' : 'false');
                     card.tabIndex = option.selected ? 0 : -1;
-                    card.textContent = option.textContent;
+                    var cardTitle = document.createElement('span');
+                    cardTitle.className = 'mero-tc__choice-title';
+                    cardTitle.textContent = option.textContent;
+                    card.appendChild(cardTitle);
+                    if (name === 'space_size') {
+                        var recommendedMovers = option.getAttribute('data-recommended-movers') || '';
+                        var volume = String(option.value || '').trim();
+                        if (/^\\d+$/.test(volume) && recommendedMovers) {
+                            var caption = document.createElement('small');
+                            caption.className = 'mero-tc__choice-caption';
+                            caption.textContent = '~' + Number(volume).toLocaleString() + ' cu ft · ' + recommendedMovers + ' movers';
+                            card.appendChild(caption);
+                        }
+                    }
                     card.addEventListener('click', function () {
                         select.value = option.value;
                         syncChoiceCards(select, group);

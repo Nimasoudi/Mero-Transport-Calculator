@@ -23,6 +23,12 @@
         var root = form.closest('.mero-tc');
         var summary = root && root.querySelector('.mero-tc__summary');
         if (!summary) return;
+        var liveMovers = summary.querySelector('[data-mero-movers]');
+        if (liveMovers) {
+            var moversField = form.querySelector('[name="movers"]');
+            if (moversField) liveMovers.textContent = moversField.value || '2';
+            return;
+        }
         var language = root.dataset.language || 'en';
         var words = {
             en: ['Move details', 'Distance', 'Movers', 'Stairs', 'Services'],
@@ -96,10 +102,43 @@
                     var el = root.querySelector('[data-mero-' + key + ']');
                     if (el) el.textContent = d.total;
                 });
-                [['base', d.base], ['extra', d.extra], ['adjustment', d.adjustment], ['discount', d.discount], ['tax', d.tax]].forEach(function (pair) {
+                [['base', d.base], ['extra', d.extra], ['adjustment', d.adjustment], ['discount', d.discount], ['tax', d.tax], ['subtotal', d.subtotal], ['total-line', d.total], ['deposit', d.deposit], ['movers', d.movers], ['duration', d.duration], ['truck', d.truck]].forEach(function (pair) {
                     var el = root.querySelector('[data-mero-' + pair[0] + ']');
                     if (el) el.textContent = pair[1];
                 });
+                var taxRate = root.querySelector('[data-mero-tax-rate]');
+                if (taxRate) taxRate.textContent = d.tax_percent > 0 ? '(' + d.tax_percent + '%)' : '';
+                var breakdown = root.querySelector('[data-mero-breakdown-items]');
+                if (breakdown) {
+                    breakdown.textContent = '';
+                    var addItem = function (title, caption, amount) {
+                        var row = document.createElement('div');
+                        row.className = 'mero-tc__estimate-item';
+                        var copy = document.createElement('span');
+                        var heading = document.createElement('b');
+                        var detail = document.createElement('small');
+                        var price = document.createElement('strong');
+                        heading.textContent = title || '';
+                        detail.textContent = caption || '';
+                        price.textContent = amount || '';
+                        copy.appendChild(heading);
+                        if (caption) copy.appendChild(detail);
+                        row.appendChild(copy);
+                        row.appendChild(price);
+                        breakdown.appendChild(row);
+                    };
+                    var crew = d.movers + '-person crew · ' + d.duration + ' estimate · ' + d.truck + ' truck';
+                    var moveTitle = [d.size_label, d.move_label].filter(Boolean).join(' ');
+                    addItem(moveTitle || 'Moving service', crew, d.base);
+                    (d.addons || []).forEach(function (addon) { addItem(addon.label, addon.caption, addon.price); });
+                    if (d.non_addon_extra && d.non_addon_extra !== '—') {
+                        addItem('Distance & crew services', d.distance + ' km · stairs and crew charges', d.non_addon_extra);
+                    }
+                    if (Number(d.adjustment_raw) !== 0) addItem('Service adjustment', '', d.adjustment);
+                    if (Number(d.discount_raw) > 0) addItem('Discount', '', '−' + d.discount);
+                }
+                var depositSection = root.querySelector('[data-mero-deposit-section]');
+                if (depositSection) depositSection.hidden = !d.deposit_percent || Number(d.total_raw) <= 0;
                 if (status) status.textContent = '';
             })
             .catch(function () { if (quoteSequence.get(form) === sequence && status) status.textContent = getStrings(root).error; });
@@ -302,7 +341,7 @@
 
             var summary = root.querySelector('.mero-tc__summary');
             var total = summary && summary.querySelector('[data-mero-total]');
-            if (summary && total && !summary.querySelector('[data-mero-summary-toggle]')) {
+            if (summary && total && !total.classList.contains('mero-tc__estimate-total') && !summary.querySelector('[data-mero-summary-toggle]')) {
                 var language = root.dataset.language || 'en';
                 var toggleLabels = {
                     en: ['Show price breakdown', 'Hide price breakdown'],

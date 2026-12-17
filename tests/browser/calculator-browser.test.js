@@ -39,9 +39,12 @@ function fixture(language) {
 }
 
 async function openCalculator(language, width) {
-    const browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
-    await page.setContent(fixture(language), { waitUntil: 'domcontentloaded' });
+    const browser = await chromium.launch({ headless: true, timeout: 15000 });
+    try {
+        const page = await browser.newPage({ viewport: { width, height: 900 } });
+        page.setDefaultTimeout(5000);
+        page.setDefaultNavigationTimeout(5000);
+        await page.setContent(fixture(language), { waitUntil: 'domcontentloaded', timeout: 5000 });
     await page.evaluate(() => {
         window.MeroTC = {
             ajaxUrl: '/wp-admin/admin-ajax.php',
@@ -62,42 +65,55 @@ async function openCalculator(language, width) {
     });
     await page.addScriptTag({ content: calculatorScript });
     await page.evaluate(() => document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })));
-    return { browser, page };
+        return { browser, page };
+    } catch (error) {
+        await browser.close().catch(() => {});
+        throw error;
+    }
 }
 
-test('Chromium: RTL and LTR choice-card keyboard navigation works', async () => {
+test('Chromium: RTL and LTR choice-card keyboard navigation works', { timeout: 45000 }, async () => {
     for (const language of ['fa', 'en']) {
         const { browser, page } = await openCalculator(language, 1280);
-        const cards = page.locator('[name="move_type"]').locator('xpath=..').locator('[role="radiogroup"] [role="radio"]');
-        await cards.nth(0).focus();
-        await page.keyboard.press('ArrowRight');
-        const expected = language === 'fa' ? 'large' : 'truck';
-        assert.equal(await page.locator('select[name="move_type"]').inputValue(), expected);
+        try {
+            const cards = page.locator('[name="move_type"]').locator('xpath=..').locator('[role="radiogroup"] [role="radio"]');
+            await cards.first().focus();
+            await page.keyboard.press('ArrowRight');
+            const expected = language === 'fa' ? 'large' : 'truck';
+            assert.equal(await page.locator('select[name="move_type"]').inputValue(), expected);
+        } finally {
+            await browser.close();
+        }
+    }
+});
+
+test('Chromium: mobile estimate disclosure is visible and updates its accessible state', { timeout: 30000 }, async () => {
+    const { browser, page } = await openCalculator('fa', 390);
+    try {
+        const toggle = page.locator('[data-mero-summary-toggle]');
+        assert.equal(await toggle.isVisible(), true);
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        await toggle.click();
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+        assert.equal(await page.locator('.mero-tc__summary').evaluate(el => el.classList.contains('mero-tc__summary--expanded')), true);
+    } finally {
         await browser.close();
     }
 });
 
-test('Chromium: mobile estimate disclosure is visible and updates its accessible state', async () => {
-    const { browser, page } = await openCalculator('fa', 390);
-    const toggle = page.locator('[data-mero-summary-toggle]');
-    assert.equal(await toggle.isVisible(), true);
-    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-    await toggle.click();
-    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.locator('.mero-tc__summary').evaluate(el => el.classList.contains('mero-tc__summary--expanded')), true);
-    await browser.close();
-});
-
-test('Chromium: mobile RTL layout has no horizontal page overflow at 360px', async () => {
+test('Chromium: mobile RTL layout has no horizontal page overflow at 360px', { timeout: 30000 }, async () => {
     const { browser, page } = await openCalculator('fa', 360);
-    const dimensions = await page.evaluate(() => ({
-        viewport: document.documentElement.clientWidth,
-        page: document.documentElement.scrollWidth,
-        direction: getComputedStyle(document.querySelector('.mero-tc')).direction,
-        toggleDisplay: getComputedStyle(document.querySelector('[data-mero-summary-toggle]')).display
-    }));
-    assert.equal(dimensions.direction, 'rtl');
-    assert.ok(dimensions.page <= dimensions.viewport, 'page should not overflow horizontally: ' + JSON.stringify(dimensions));
-    assert.notEqual(dimensions.toggleDisplay, 'none');
-    await browser.close();
+    try {
+        const dimensions = await page.evaluate(() => ({
+            viewport: document.documentElement.clientWidth,
+            page: document.documentElement.scrollWidth,
+            direction: getComputedStyle(document.querySelector('.mero-tc')).direction,
+            toggleDisplay: getComputedStyle(document.querySelector('[data-mero-summary-toggle]')).display
+        }));
+        assert.equal(dimensions.direction, 'rtl');
+        assert.ok(dimensions.page <= dimensions.viewport, 'page should not overflow horizontally: ' + JSON.stringify(dimensions));
+        assert.notEqual(dimensions.toggleDisplay, 'none');
+    } finally {
+        await browser.close();
+    }
 });

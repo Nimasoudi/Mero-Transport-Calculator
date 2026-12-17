@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,11 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Show the current manual distance slider value and improve add-on card selected/focus states.
 
 == Changelog ==
+
+= 1.4.1 =
+* Replace Google Maps dependency with Leaflet map selection and server-side HeiGIT driving routes.
+* Keep manual distance entry available as a fallback.
+* Add configurable map tile URL and server-only routing API key.
 
 = 1.3.1 =
 * Add Persian and German translations for new admin and Elementor Style interface labels.

@@ -37,6 +37,7 @@
             var labels = window.MeroTCAdmin && MeroTCAdmin.addonLabels ? MeroTCAdmin.addonLabels : { key: 'Key', label: 'Label', price: 'Price', remove: 'Remove' };
             addField(row, labels.key, prefix + '[key]', 'text', '', true);
             addField(row, labels.label, prefix + '[label]', 'text', '', true);
+            addField(row, labels.caption || 'Caption / short description', prefix + '[caption]', 'text', '', false);
             addField(row, labels.price, prefix + '[price]', 'number', '0', true);
             var remove = document.createElement('button');
             remove.type = 'button';

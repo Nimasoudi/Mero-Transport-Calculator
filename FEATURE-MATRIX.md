@@ -41,3 +41,11 @@ This document audits the current development branch, based on the 1.1.0 privacy 
 The plugin remains an early developer MVP, not the complete calculator specification. The implemented option editor is connected to server-side pricing; remaining privacy and live WordPress/Elementor integration work must not be represented as delivered.
 
 افزونه همچنان یک MVP اولیه برای توسعه‌دهندگان است، نه نسخه کامل مشخصات ماشین‌حساب. گزینه‌های نوع جابه‌جایی و اندازه محل اکنون به موتور محاسبه سمت سرور متصل‌اند؛ موارد باقی‌مانده مربوط به حریم خصوصی و آزمون یکپارچه وردپرس/المنتور هستند.
+
+
+## 1.3.0 admin and style experience
+- [x] Responsive WordPress settings and customer-request screens.
+- [x] Request inbox metrics and search across request number, customer name, email and phone.
+- [x] Elementor style controls for canvas, typography, panels, inputs, buttons, choice-card states, add-on states, borders, shadows and responsive spacing.
+- [x] Green default LIVE estimate badge with editable Elementor colors.
+- [ ] Verify the visual design inside the customer's live WordPress/Elementor staging site at desktop, tablet and mobile breakpoints.

@@ -263,7 +263,10 @@ final class Mero_TC_Core {
         $out['google_routes_server_key'] = '';
         $out['leaflet_maps_enabled'] = ! empty( $input['leaflet_maps_enabled'] ) ? 1 : 0;
         $out['heigit_api_key'] = isset( $input['heigit_api_key'] ) ? sanitize_text_field( $input['heigit_api_key'] ) : '';
-        $tile_url = isset( $input['map_tile_url'] ) ? esc_url_raw( $input['map_tile_url'] ) : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+        $tile_url = isset( $input['map_tile_url'] ) ? trim( (string) $input['map_tile_url'] ) : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+        $tile_url = str_replace( array( '{z}', '{x}', '{y}' ), array( '__MERO_Z__', '__MERO_X__', '__MERO_Y__' ), $tile_url );
+        $tile_url = esc_url_raw( $tile_url );
+        $tile_url = str_replace( array( '__MERO_Z__', '__MERO_X__', '__MERO_Y__' ), array( '{z}', '{x}', '{y}' ), $tile_url );
         $out['map_tile_url'] = ( false !== strpos( $tile_url, '{z}' ) && false !== strpos( $tile_url, '{x}' ) && false !== strpos( $tile_url, '{y}' ) ) ? $tile_url : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
         $allowed_retention = array( 0, 30, 90, 180, 365, 730 );
         $retention_days = isset( $input['data_retention_days'] ) ? absint( $input['data_retention_days'] ) : 0;

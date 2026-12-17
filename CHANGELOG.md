@@ -1,3 +1,12 @@
+## 1.3.0 — Admin experience and Elementor style customization
+
+- Refresh the WordPress calculator settings screen with a responsive management layout while preserving all existing settings, pricing profiles and saved data.
+- Upgrade the customer request inbox with status overview metrics, search by request number/customer/email/phone, responsive table presentation and clear status badges.
+- Expand Elementor Style controls for canvas, heading and intro typography, LIVE badge, form and estimate panels, inputs, choice cards, selected states, add-on cards, buttons, borders, radii, shadows and responsive spacing.
+- Style the LIVE estimate eyebrow as a green badge by default, with Elementor controls to customize its background and text colors.
+- Add WordPress/Elementor integration coverage and Chromium verification for the green LIVE badge.
+- Bump the plugin version to 1.3.0.
+
 ## 1.2.4 — RTL choice-card keyboard accessibility
 
 - Make horizontal arrow-key navigation follow the visual direction in RTL layouts while preserving standard LTR behavior.

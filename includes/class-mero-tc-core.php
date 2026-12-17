@@ -523,7 +523,7 @@ final class Mero_TC_Core {
                     <button class="mero-tc__submit mero-tc__request" type="button" data-mero-request><?php echo esc_html( Mero_TC_Locale::translate( 'Send estimate request', $language ) ); ?></button>
                     <p class="mero-tc__disclaimer"><?php echo esc_html( Mero_TC_Locale::translate( 'This is a non-binding estimate and not a final offer.', $language ) ); ?></p>
                 </form>
-                <?php if ( '1' === (string) $atts['show_summary'] ) : ?>
+                <?php if ( '1' === (string) $atts['show_summary'] ) : ?><div class="mero-tc__estimate-column">
                 <aside class="mero-tc__summary" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Your live estimate', $language ) ); ?>">
                     <header class="mero-tc__estimate-head"><span class="mero-tc__estimate-kicker"><?php echo esc_html( Mero_TC_Locale::translate( 'YOUR LIVE ESTIMATE', $language ) ); ?></span><span class="mero-tc__live-status"><span class="mero-tc__live-dot" aria-hidden="true"></span><span>LIVE</span></span></header>
                     <strong class="mero-tc__estimate-total" data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong>

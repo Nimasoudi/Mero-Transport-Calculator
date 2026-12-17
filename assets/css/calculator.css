@@ -196,3 +196,38 @@
 @media(prefers-reduced-motion:reduce){
  .mero-tc .mero-tc__summary .mero-tc__live-dot{animation:none;box-shadow:0 0 0 3px rgba(97,206,112,.2)}
 }
+
+
+/* v1.3.3 reference refinements: compact controls, selected checks and two-column add-ons. */
+.mero-tc .mero-tc__distance-mode input[type="radio"]{
+ width:16px!important;height:16px!important;min-width:16px;min-height:16px;
+ flex:0 0 16px;margin:0;accent-color:var(--mero-tc-accent);transform:none;
+}
+.mero-tc .mero-tc__mode-option{gap:8px}
+.mero-tc .mero-tc__choice-card{position:relative;padding-inline-end:38px}
+.mero-tc .mero-tc__choice-card[aria-checked="true"]::after{
+ content:"✓";position:absolute;inset-inline-end:9px;top:50%;transform:translateY(-50%);
+ display:grid;place-items:center;width:20px;height:20px;border:1px solid var(--mero-tc-accent);
+ border-radius:100%;background:var(--mero-tc-accent);color:#fff;font-size:12px;font-weight:900;line-height:1;
+}
+.mero-tc .mero-tc__form fieldset:has(.mero-tc__addon){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:8px;
+}
+.mero-tc .mero-tc__form fieldset:has(.mero-tc__addon)>legend{grid-column:1/-1}
+.mero-tc .mero-tc__form .mero-tc__addon{
+ grid-template-columns:16px minmax(0,1fr) auto;gap:8px;min-width:0;
+}
+.mero-tc .mero-tc__addon input[type="checkbox"]{width:16px;height:16px;min-width:16px;min-height:16px;margin:0;accent-color:var(--mero-tc-accent)}
+.mero-tc .mero-tc__addon-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mero-tc .mero-tc__addon-copy strong{font-size:12px;line-height:1.35}
+.mero-tc .mero-tc__addon-copy .mero-tc__addon-caption{
+ color:#7b8492;font-size:10px;font-weight:450;line-height:1.45;letter-spacing:0;text-transform:none;
+}
+.mero-tc .mero-tc__addon-price{align-self:center}
+.mero-tc__summary [data-mero-status]:empty{display:none}
+.mero-tc__summary [data-mero-status]:not(:empty){display:block;min-height:18px;margin-top:8px}
+@media(max-width:767px){
+ .mero-tc .mero-tc__form fieldset:has(.mero-tc__addon){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ .mero-tc .mero-tc__form .mero-tc__addon{grid-template-columns:14px minmax(0,1fr);padding:9px;gap:7px}
+ .mero-tc .mero-tc__addon-price{grid-column:2;justify-self:start}
+}

@@ -134,6 +134,8 @@
                     if (d.non_addon_extra && d.non_addon_extra !== '—') {
                         addItem('Distance & crew services', d.distance + ' km · stairs and crew charges', d.non_addon_extra);
                     }
+                    if (Number(d.adjustment_raw) !== 0) addItem('Service adjustment', '', d.adjustment);
+                    if (Number(d.discount_raw) > 0) addItem('Discount', '', '−' + d.discount);
                 }
                 var depositSection = root.querySelector('[data-mero-deposit-section]');
                 if (depositSection) depositSection.hidden = !d.deposit_percent || Number(d.total_raw) <= 0;

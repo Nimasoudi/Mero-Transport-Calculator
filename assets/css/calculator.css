@@ -385,3 +385,12 @@
  .mero-tc .mero-tc__estimate-promises{margin-top:14px}
 }
 @media(prefers-reduced-motion:reduce){.mero-tc .mero-tc__live-dot{animation:none}}
+
+/* Leaflet map surface for the Google-free route picker. */
+.mero-tc__map-panel{min-width:0}
+.mero-tc__map{width:100%;height:340px;min-height:280px;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#f3f4f6;z-index:0}
+.mero-tc__map .leaflet-control-attribution{font-size:9px}
+.mero-tc__map-help{margin:8px 0;color:var(--mero-tc-muted);font-size:11px;line-height:1.5}
+.mero-tc__route-button{min-height:44px;margin-top:10px;padding:10px 16px;border:0;border-radius:8px;background:var(--mero-tc-accent);color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.mero-tc__route-button:disabled{opacity:.55;cursor:wait}
+@media(max-width:767px){.mero-tc__map{height:300px;min-height:260px}}

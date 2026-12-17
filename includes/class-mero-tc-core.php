@@ -537,12 +537,12 @@ final class Mero_TC_Core {
                         <div class="mero-tc__estimate-totals"><div><span><?php echo esc_html( Mero_TC_Locale::translate( 'Subtotal', $language ) ); ?></span><b data-mero-subtotal>—</b></div><div><span><?php echo esc_html( Mero_TC_Locale::translate( 'Tax', $language ) ); ?> <small data-mero-tax-rate></small></span><b data-mero-tax>—</b></div><div class="mero-tc__estimate-grand"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Total', $language ) ); ?></span><b data-mero-total-line>—</b></div></div>
                     </section>
                     <section class="mero-tc__estimate-deposit" data-mero-deposit-section><div><span class="mero-tc__deposit-icon" aria-hidden="true">▣</span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Deposit to lock date', $language ) ); ?></b><strong data-mero-deposit>—</strong></div><p><?php echo esc_html( Mero_TC_Locale::translate( 'Refundable up to 7 days before. Remaining balance due on move day.', $language ) ); ?></p></section>
-                    <div class="mero-tc__estimate-promises" data-mero-promises>
-                        <?php foreach ( array( 'estimate_insurance_text' => 'shield-check', 'estimate_flat_rate_text' => 'tag', 'estimate_on_time_text' => 'clock' ) as $claim_key => $claim_icon ) : if ( ! empty( $s[ $claim_key ] ) ) : ?><div class="mero-tc__estimate-promise"><span aria-hidden="true"><?php echo 'shield-check' === $claim_icon ? '♧' : ( 'tag' === $claim_icon ? '◇' : '◷' ); ?></span><?php echo esc_html( $s[ $claim_key ] ); ?></div><?php endif; endforeach; ?>
-                    </div>
                     <div class="mero-tc__estimate-legacy" hidden><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Service adjustment', $language ) ); ?></span><b data-mero-adjustment>—</b></div><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Discount', $language ) ); ?></span><b data-mero-discount>—</b></div></div>
                     <p data-mero-status aria-live="polite"></p>
                 </aside>
+                <div class="mero-tc__estimate-promises" data-mero-promises>
+                    <?php foreach ( array( 'estimate_insurance_text' => 'shield-check', 'estimate_flat_rate_text' => 'tag', 'estimate_on_time_text' => 'clock' ) as $claim_key => $claim_icon ) : if ( ! empty( $s[ $claim_key ] ) ) : ?><div class="mero-tc__estimate-promise"><span aria-hidden="true"><?php echo 'shield-check' === $claim_icon ? '♧' : ( 'tag' === $claim_icon ? '◇' : '◷' ); ?></span><?php echo esc_html( $s[ $claim_key ] ); ?></div><?php endif; endforeach; ?>
+                </div>
                 <?php endif; ?>            </div>
         </div>
         <?php return ob_get_clean();

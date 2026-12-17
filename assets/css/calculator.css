@@ -231,3 +231,59 @@
  .mero-tc .mero-tc__form .mero-tc__addon{grid-template-columns:14px minmax(0,1fr);padding:9px;gap:7px}
  .mero-tc .mero-tc__addon-price{grid-column:2;justify-self:start}
 }
+
+/* Compact live estimate panel and inherit the active Elementor/theme typography. */
+.mero-tc .mero-tc__summary,
+.mero-tc .mero-tc__summary *{
+ font-family:inherit;
+}
+.mero-tc .mero-tc__summary{
+ padding:16px;
+}
+.mero-tc .mero-tc__summary>strong{
+ margin:5px 0 10px;
+ font-size:clamp(22px,2.2vw,28px);
+ line-height:1.2;
+ font-weight:750;
+ letter-spacing:0;
+}
+.mero-tc .mero-tc__summary .mero-tc__line{
+ padding:7px 0;
+}
+.mero-tc .mero-tc__summary .mero-tc__grand{
+ margin-top:2px;
+ padding-top:9px;
+ font-size:12px;
+}
+.mero-tc .mero-tc__summary .mero-tc__grand b{
+ font-size:14px;
+ font-weight:700;
+}
+.mero-tc .mero-tc__summary .mero-tc__move-details{
+ margin-bottom:10px;
+ padding:9px 0 11px;
+}
+.mero-tc .mero-tc__summary .mero-tc__move-details-title{
+ margin-bottom:7px;
+}
+.mero-tc .mero-tc__summary .mero-tc__move-details-grid{
+ gap:7px;
+}
+@media(max-width:767px){
+ .mero-tc .mero-tc__summary{
+  padding:12px 14px;
+ }
+ .mero-tc .mero-tc__summary>strong{
+  margin:3px 0 7px;
+  font-size:23px;
+ }
+ .mero-tc .mero-tc__summary .mero-tc__line{
+  padding:5px 0;
+ }
+ .mero-tc .mero-tc__summary .mero-tc__grand{
+  padding-top:7px;
+ }
+ .mero-tc .mero-tc__summary .mero-tc__grand b{
+  font-size:13px;
+ }
+}

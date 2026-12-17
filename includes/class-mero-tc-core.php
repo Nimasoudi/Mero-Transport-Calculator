@@ -527,7 +527,7 @@ final class Mero_TC_Core {
                 <aside class="mero-tc__summary" aria-label="<?php echo esc_attr( Mero_TC_Locale::translate( 'Your live estimate', $language ) ); ?>">
                     <header class="mero-tc__estimate-head"><span class="mero-tc__estimate-kicker"><?php echo esc_html( Mero_TC_Locale::translate( 'YOUR LIVE ESTIMATE', $language ) ); ?></span><span class="mero-tc__live-status"><span class="mero-tc__live-dot" aria-hidden="true"></span><span>LIVE</span></span></header>
                     <strong class="mero-tc__estimate-total" data-mero-total><?php echo esc_html( $this->money( 0, $s ) ); ?></strong>
-                    <p class="mero-tc__estimate-subtitle"><?php echo esc_html( Mero_TC_Locale::translate( 'All-in flat rate · Includes fuel, tolls, blankets & insurance', $language ) ); ?></p>
+                    <p class="mero-tc__estimate-subtitle"><?php echo esc_html( Mero_TC_Locale::translate( 'Live estimate · Includes selected services and applicable fees', $language ) ); ?></p>
                     <div class="mero-tc__estimate-stats">
                         <div><b data-mero-movers>2</b><span><?php echo esc_html( Mero_TC_Locale::translate( 'MOVERS', $language ) ); ?></span></div>
                         <div><b data-mero-duration>—</b><span><?php echo esc_html( Mero_TC_Locale::translate( 'EST. TIME', $language ) ); ?></span></div>
@@ -536,7 +536,7 @@ final class Mero_TC_Core {
                     <section class="mero-tc__estimate-breakdown"><h3><?php echo esc_html( Mero_TC_Locale::translate( 'COST BREAKDOWN', $language ) ); ?></h3><div data-mero-breakdown-items><div class="mero-tc__estimate-item"><span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Moving service', $language ) ); ?></b><small><?php echo esc_html( Mero_TC_Locale::translate( 'Base moving service', $language ) ); ?></small></span><strong data-mero-base>—</strong></div><div class="mero-tc__estimate-item"><span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Additional services', $language ) ); ?></b><small><?php echo esc_html( Mero_TC_Locale::translate( 'Selected services and distance', $language ) ); ?></small></span><strong data-mero-extra>—</strong></div></div>
                         <div class="mero-tc__estimate-totals"><div><span><?php echo esc_html( Mero_TC_Locale::translate( 'Subtotal', $language ) ); ?></span><b data-mero-subtotal>—</b></div><div><span><?php echo esc_html( Mero_TC_Locale::translate( 'Tax', $language ) ); ?> <small data-mero-tax-rate></small></span><b data-mero-tax>—</b></div><div class="mero-tc__estimate-grand"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Total', $language ) ); ?></span><b data-mero-total-line>—</b></div></div>
                     </section>
-                    <section class="mero-tc__estimate-deposit" data-mero-deposit-section><div><span class="mero-tc__deposit-icon" aria-hidden="true">▣</span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Deposit to lock date', $language ) ); ?></b><strong data-mero-deposit>—</strong></div><p><?php echo esc_html( Mero_TC_Locale::translate( 'Refundable up to 7 days before. Remaining balance due on move day.', $language ) ); ?></p></section>
+                    <section class="mero-tc__estimate-deposit" data-mero-deposit-section><div><span class="mero-tc__deposit-icon" aria-hidden="true">▣</span><b><?php echo esc_html( Mero_TC_Locale::translate( 'Deposit to lock date', $language ) ); ?></b><strong data-mero-deposit>—</strong></div><p><?php echo esc_html( Mero_TC_Locale::translate( 'Deposit calculated from the current estimate total.', $language ) ); ?></p></section>
                     <div class="mero-tc__estimate-legacy" hidden><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Service adjustment', $language ) ); ?></span><b data-mero-adjustment>—</b></div><div class="mero-tc__line"><span><?php echo esc_html( Mero_TC_Locale::translate( 'Discount', $language ) ); ?></span><b data-mero-discount>—</b></div></div>
                     <p data-mero-status aria-live="polite"></p>
                 </aside>
@@ -734,7 +734,9 @@ final class Mero_TC_Core {
             'extra_raw' => $calculation['extra_raw'],
             'non_addon_extra' => $this->money( max( 0, $calculation['extra_raw'] - $addon_total_raw ), $s ),
             'adjustment' => $this->money( $calculation['adjustment_raw'], $s ),
+            'adjustment_raw' => $calculation['adjustment_raw'],
             'discount' => $this->money( $calculation['discount_raw'], $s ),
+            'discount_raw' => $calculation['discount_raw'],
             'subtotal' => $this->money( $calculation['subtotal_raw'], $s ),
             'tax' => $this->money( $calculation['tax_raw'], $s ),
             'total' => $this->money( $calculation['total_raw'], $s ),

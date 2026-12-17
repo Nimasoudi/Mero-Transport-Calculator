@@ -2,7 +2,12 @@ name: Build installable plugin ZIP
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
+    branches:
+      - main
     tags:
       - "v*"
 
@@ -17,14 +22,24 @@ jobs:
         with:
           php-version: "8.2"
           tools: composer:v2
+      - name: Verify release version metadata
+        run: |
+          plugin_version=$(php -r '$data = file_get_contents("mero-transport-cost-calculator.php"); preg_match("/^ \\* Version: ([^\\r\\n]+)/m", $data, $match); echo $match[1] ?? "";')
+          stable_tag=$(awk -F': ' '/^Stable tag:/ { print $2; exit }' readme.txt)
+          test -n "$plugin_version"
+          test "$plugin_version" = "$stable_tag"
+          echo "Packaging plugin version $plugin_version"
       - name: Install production dependencies
         run: composer update --no-dev --prefer-dist --no-interaction --optimize-autoloader
-      - name: Create plugin package
+      - name: Create and validate plugin package
         run: |
           mkdir -p dist/mero-transport-cost-calculator
           rsync -a --exclude='.git' --exclude='.github' --exclude='dist' --exclude='tests' ./ dist/mero-transport-cost-calculator/
+          test -f dist/mero-transport-cost-calculator/mero-transport-cost-calculator.php
+          test -f dist/mero-transport-cost-calculator/vendor/autoload.php
           cd dist
-          zip -r mero-transport-cost-calculator.zip mero-transport-cost-calculator
+          zip -qr mero-transport-cost-calculator.zip mero-transport-cost-calculator
+          unzip -t mero-transport-cost-calculator.zip
       - name: Upload installable ZIP
         uses: actions/upload-artifact@v4
         with:

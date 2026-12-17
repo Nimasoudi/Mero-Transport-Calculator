@@ -11,9 +11,9 @@ A single-page transport estimate calculator with an Elementor widget, configurab
 
 == Description ==
 
-Mero Transport Cost Calculator adds a responsive transport estimate calculator to WordPress. Use the Elementor widget or the [mero_transport_calculator] shortcode.
+Mero Transport Cost Calculator adds a responsive transport estimate calculator to WordPress. Use the Elementor widget or the [mero_transport_calculator] shortcode. The refreshed WordPress admin screens include pricing management and a searchable customer-request inbox. The Elementor Style tab provides per-widget controls for typography, colors, panels, inputs, choice cards, buttons, borders, shadows and responsive spacing.
 
-Version 1.1.0 adds configurable customer-request retention, scheduled deletion or anonymization, WordPress personal-data export/erasure integration, per-request admin deletion, versioned consent records and privacy disclosures. Version 1.0.2 adds a locale-aware date picker with Jalali dates for Persian and localized Gregorian dates for German and English. Version 1.0.0 adds built-in Persian and German translations for plugin administration, customer requests, PDFs and email notifications. Version 0.8.0 adds visual per-profile move-type and space-size option management. Version 0.2.0 introduced configurable pricing profiles and server-side pricing rules, plus customer estimate requests stored with unique request numbers and quote snapshots.
+Version 1.3.1 completes Persian and German translations for the refreshed administration screens and Elementor Style controls. Version 1.3.0 refreshes the admin experience, adds request inbox metrics and search, and expands Elementor styling controls. Earlier releases introduced configurable request retention and WordPress data-rights integration, Jalali and localized Gregorian date handling, built-in multilingual UI, Google Maps routing, customer notifications, PDF estimates, configurable pricing profiles and server-side quote calculation.
 
 English is the source language. Built-in Persian and German catalogs cover the calculator interface and the plugin's WordPress administration, request inbox, PDF and email strings without requiring WPML. WPML String Translation remains optional for administrator-defined labels and company details.
 
@@ -28,9 +28,14 @@ This is an early developer MVP. Google Maps routing, a Persian Jalali date picke
 
 == Frequently Asked Questions ==
 
-= 1.2.4 =
-* Make choice-card arrow navigation follow the visual direction in RTL layouts.
-* Add Home/End keyboard shortcuts to move to and select the first or last choice.
+= 1.3.1 =
+* Complete Persian and German translations for the refreshed admin screens and Elementor Style controls.
+* Add regression coverage for translation catalog entries and widget-scoped style selectors.
+
+= 1.3.0 =
+* Refresh the WordPress settings screen and customer-request inbox with metrics, search and status badges.
+* Expand Elementor Style controls and keep the LIVE estimate badge green by default.
+
 
 = Does it require Elementor? =
 Elementor is required for the widget. The shortcode can be used without Elementor.
@@ -49,6 +54,16 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Show the current manual distance slider value and improve add-on card selected/focus states.
 
 == Changelog ==
+
+= 1.3.1 =
+* Add Persian and German translations for new admin and Elementor Style interface labels.
+* Add POT catalog and widget-scoped CSS regression coverage.
+
+= 1.3.0 =
+* Refresh WordPress settings and request inbox interfaces.
+* Add request overview metrics, searchable filters and responsive status presentation.
+* Expand Elementor Style controls for panels, typography, inputs, cards, buttons, shadows and responsive spacing.
+* Set the LIVE estimate badge to green by default and keep its colors customizable.
 
 = 1.2.4 =
 * Improve RTL keyboard navigation for move-type and space-size choice cards.

@@ -339,7 +339,7 @@
 
             var summary = root.querySelector('.mero-tc__summary');
             var total = summary && summary.querySelector('[data-mero-total]');
-            if (summary && total && !summary.querySelector('[data-mero-summary-toggle]')) {
+            if (summary && total && !total.classList.contains('mero-tc__estimate-total') && !summary.querySelector('[data-mero-summary-toggle]')) {
                 var language = root.dataset.language || 'en';
                 var toggleLabels = {
                     en: ['Show price breakdown', 'Hide price breakdown'],

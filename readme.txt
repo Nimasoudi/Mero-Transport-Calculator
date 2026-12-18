@@ -56,6 +56,7 @@ No. The displayed amount is an indicative, non-binding estimate.
 == Changelog ==
 
 = 1.5.2 =
+* Inherit the host website's primary brand color across calculator accents, selections and controls, with one fallback color when no theme primary color is available.
 * Reduce selected-service icons on mobile screens.
 * Use smaller, regular-weight typography for add-on labels and prices on mobile.
 

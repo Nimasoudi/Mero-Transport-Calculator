@@ -57,6 +57,8 @@ No. The displayed amount is an indicative, non-binding estimate.
 
 = 1.5.2 =
 * Inherit the host website's primary brand color across calculator accents, selections and controls, with one fallback color when no theme primary color is available.
+* Update Persian, German and English translations for the OpenStreetMap and multi-provider routing interface.
+* Reduce the sticky estimate offset by 16px, halve horizontal section padding and set the total amount to 32px bold.
 * Reduce selected-service icons on mobile screens.
 * Use smaller, regular-weight typography for add-on labels and prices on mobile.
 

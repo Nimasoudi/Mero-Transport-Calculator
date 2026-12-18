@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,10 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Show the current manual distance slider value and improve add-on card selected/focus states.
 
 == Changelog ==
+
+= 1.5.3 =
+* Use brand-colored checkbox backgrounds with white checkmarks across the calculator.
+* Use DANA Bold (700) for add-on service labels instead of DANA Black, preserving inherited font family and existing sizing/layout.
 
 = 1.5.2 =
 * Inherit the host website's primary brand color across calculator accents, selections and controls, with one fallback color when no theme primary color is available.

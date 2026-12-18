@@ -99,7 +99,7 @@
         if (language === 'fa-gregorian') return faGregorianMonth.format(date);
         return new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
     }
-    function weekdayLabels(calendarLanguage) {
+    function weekdayLabels(language) {
         var isPersian = language === 'fa' || language === 'fa-gregorian';
         var locale = isPersian ? 'fa-IR' : (language === 'de' ? 'de-DE' : 'en-US');
         var fmt = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
@@ -133,7 +133,7 @@
         function render() {
             var first = monthDate(state.year, state.month, calendarLanguage);
             if (!first) return;
-            var next = language === 'fa' ? monthDate(state.month === 12 ? state.year + 1 : state.year, state.month === 12 ? 1 : state.month + 1, calendarLanguage) : new Date(Date.UTC(state.year, state.month, 1, 12));
+            var next = calendarLanguage === 'fa' ? monthDate(state.month === 12 ? state.year + 1 : state.year, state.month === 12 ? 1 : state.month + 1, calendarLanguage) : new Date(Date.UTC(state.year, state.month, 1, 12));
             var count = Math.round((next.getTime() - first.getTime()) / DAY);
             var offset = firstWeekday(first, calendarLanguage);
             var html = '<div class="mero-tc__calendar-head"><button type="button" data-month-prev aria-label="' + root.dataset.prevLabel + '">‹</button><strong>' + monthTitle(first, calendarLanguage) + '</strong><button type="button" data-month-next aria-label="' + root.dataset.nextLabel + '">›</button></div><div class="mero-tc__calendar-grid">';

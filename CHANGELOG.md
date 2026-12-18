@@ -1,4 +1,6 @@
-## 1.5.2 — Mobile service and add-on typography
+## 1.5.2 — Mobile service, add-on typography and brand color inheritance
+
+- Inherit the host website's primary brand color across calculator accents, selection states, buttons and related controls; use one fallback color only when no supported theme primary color is defined.
 
 - Reduce selected-service card check icons and any service-card SVG icons on mobile.
 - Use smaller, regular-weight add-on labels, headings and prices on mobile for a lighter visual hierarchy.

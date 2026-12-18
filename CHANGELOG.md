@@ -1,6 +1,8 @@
 ## 1.5.2 — Mobile service, add-on typography and brand color inheritance
 
 - Inherit the host website's primary brand color across calculator accents, selection states, buttons and related controls; use one fallback color only when no supported theme primary color is defined.
+- Update Persian, German and English routing/map interface translations for OpenStreetMap and multi-provider routing.
+- Reduce the sticky estimate panel offset by 16px, halve the calculator section's horizontal padding, and set the total amount to 32px bold.
 
 - Reduce selected-service card check icons and any service-card SVG icons on mobile.
 - Use smaller, regular-weight add-on labels, headings and prices on mobile for a lighter visual hierarchy.

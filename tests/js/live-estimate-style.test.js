@@ -18,8 +18,8 @@ test('estimate panel renders an accessible green live status indicator', () => {
 });
 
 test('sticky estimate offset is reduced by 16px while retaining the WordPress admin bar clearance', () => {
-    assert.match(css, /\\.mero-tc \\.mero-tc__estimate-column\\{[\\s\\S]*?top:calc\\(var\\(--wp-admin--admin-bar--height, 0px\\) \\+ var\\(--mero-tc-sticky-offset, 104px\\)\\)/);
-    assert.match(css, /@media\\(max-width:900px\\)[\\s\\S]*?top:calc\\(var\\(--wp-admin--admin-bar--height, 0px\\) \\+ 88px\\)/);
+    assert.match(css, /\.mero-tc \.mero-tc__estimate-column\{[\s\S]*?top:calc\(var\(--wp-admin--admin-bar--height, 0px\) \+ var\(--mero-tc-sticky-offset, 104px\)\)/);
+    assert.match(css, /@media\(max-width:900px\)[\s\S]*?top:calc\(var\(--wp-admin--admin-bar--height, 0px\) \+ 88px\)/);
 });
 
 test('plugin asset version is bumped to invalidate cached frontend CSS and JS', () => {
@@ -61,7 +61,7 @@ test('mobile service selection icons and add-on typography are compact and regul
 
 
 test('primary UI accent inherits the host brand color with a single fallback color', () => {
-    assert.match(css, /--mero-tc-accent:var\\(--e-global-color-primary/);
+    assert.match(css, /--mero-tc-accent:var\(--e-global-color-primary/);
     assert.equal((css.match(/#f47716/g) || []).length, 1, 'The plugin should define only one fallback brand color.');
     assert.match(css, /\.mero-tc \.mero-tc__step-number\{\s*background:var\(--mero-tc-accent\)/);
     assert.match(css, /\.mero-tc \.mero-tc__addon:has\(input:checked\)[\s\S]*?border-color:var\(--mero-tc-accent\)/);
@@ -72,4 +72,14 @@ test('estimate total uses a compact 32px bold amount and the outer section has h
     assert.match(css, /\.mero-tc \.mero-tc__summary>\.mero-tc__estimate-total\{\s*font-size:32px;\s*font-weight:700/);
     assert.match(css, /padding-inline:calc\(clamp\(18px,3vw,42px\) \/ 2\)/);
     assert.match(css, /@media\(max-width:767px\)\{\s*\.mero-tc\{padding-inline:6px\}/);
+});
+
+
+test('routing interface translations are available in Persian, German and English source strings', () => {
+    const locale = fs.readFileSync(path.join(__dirname, '../../includes/class-mero-tc-locale.php'), 'utf8');
+    assert.match(locale, /'Routing services' => 'سرویس‌های مسیریابی'/);
+    assert.match(locale, /'Routing services' => 'Routendienste'/);
+    assert.match(locale, /'Select moving route on the map' => 'انتخاب مسیر جابه‌جایی روی نقشه'/);
+    assert.match(locale, /'Select moving route on the map' => 'Wählen Sie die Umzugsroute auf der Karte aus'/);
+    assert.match(locale, /'OpenStreetMap and multi-provider routing'/);
 });

@@ -1,3 +1,10 @@
+## 1.5.5 — Sticky estimate header clearance
+
+- Increase the desktop live-estimate column offset to 144px and the tablet offset to 120px so the dark estimate panel remains below the site header while scrolling.
+- Keep the estimate panel non-sticky on mobile.
+- Preserve the existing currency direction, responsive request button, pricing, AJAX, map and OSRM behavior.
+- Add Chromium regression coverage for desktop, tablet and mobile sticky positioning.
+
 ## 1.5.4 — Configurable Persian calendar
 
 - Add a server-side admin setting to choose Jalali (Solar Hijri) or Gregorian date display when the calculator language is Persian.

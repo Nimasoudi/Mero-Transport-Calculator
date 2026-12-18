@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.5.4
+Stable tag: 1.5.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,10 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Show the current manual distance slider value and improve add-on card selected/focus states.
 
 == Changelog ==
+
+= 1.5.5 =
+* Increase the desktop sticky estimate offset to 144px and tablet offset to 120px to clear the site header; keep the panel static on mobile.
+* Preserve currency direction, responsive form button, pricing, AJAX and routing behavior.
 
 = 1.5.4 =
 * Add a server-side setting to choose Jalali or Gregorian calendar for Persian date pickers; store submitted dates canonically as Gregorian ISO dates.

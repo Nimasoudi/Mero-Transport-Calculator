@@ -29,11 +29,11 @@ function fixture(language) {
         '   <fieldset><legend>Add-ons</legend><label class="mero-tc__addon"><input type="checkbox" name="addons[]" value="packing">Packing</label></fieldset>',
         '   <fieldset class="mero-tc__customer"><legend>Contact</legend><label>Email<input type="email" name="email"></label></fieldset>',
         '  </form>',
-        '  <aside class="mero-tc__summary"><strong data-mero-total>€ 120</strong>',
+        '  <div class="mero-tc__estimate-column"><aside class="mero-tc__summary"><strong data-mero-total>€ 120</strong>',
         '   <div class="mero-tc__line">Base <span data-mero-base>€ 120</span></div>',
         '   <div class="mero-tc__line mero-tc__grand">Total <span data-mero-total-line>€ 120</span></div>',
         '   <div data-mero-status></div>',
-        '  </aside>',
+        '  </aside></div>',
         ' </div></div></body></html>'
     ].join('');
 }
@@ -115,6 +115,27 @@ test('Chromium: mobile RTL layout has no horizontal page overflow at 360px', { t
         assert.notEqual(dimensions.toggleDisplay, 'none');
     } finally {
         await browser.close();
+    }
+});
+
+test('Chromium: live estimate clears the sticky header on desktop/tablet and stays static on mobile', { timeout: 45000 }, async () => {
+    const cases = [
+        { width: 1280, position: 'sticky', top: '144px' },
+        { width: 900, position: 'sticky', top: '120px' },
+        { width: 390, position: 'static', top: 'auto' }
+    ];
+    for (const item of cases) {
+        const { browser, page } = await openCalculator('en', item.width);
+        try {
+            const style = await page.locator('.mero-tc__estimate-column').evaluate(el => ({
+                position: getComputedStyle(el).position,
+                top: getComputedStyle(el).top
+            }));
+            assert.equal(style.position, item.position, 'unexpected sticky mode at ' + item.width + 'px');
+            assert.equal(style.top, item.top, 'unexpected header offset at ' + item.width + 'px');
+        } finally {
+            await browser.close();
+        }
     }
 });
 

@@ -18,7 +18,7 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
     }
 
     public function test_plugin_bootstraps_core_shortcodes_and_privacy_hooks() {
-        $this->assertSame( '1.5.1', MERO_TC_VERSION );
+        $this->assertSame( '1.5.2', MERO_TC_VERSION );
         $this->assertTrue( shortcode_exists( 'mero_transport_calculator' ) );
         $this->assertNotFalse( has_action( 'wp_ajax_mero_tc_test_routing', array( Mero_TC_Core::instance(), 'ajax_test_routing' ) ) );
         $this->assertNotFalse( has_filter( 'wp_privacy_personal_data_exporters', array( 'Mero_TC_Privacy', 'register_exporter' ) ) );

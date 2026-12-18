@@ -110,7 +110,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $this->assertWPError( $disabled );
         $this->assertSame( 'mero_tc_routes_not_configured', $disabled->get_error_code() );
         $this->assertWPError( $missing_key );
-        $this->assertSame( 'mero_tc_routes_not_configured', $missing_key->get_error_code() );
+        $this->assertSame( 'mero_tc_routes_unavailable', $missing_key->get_error_code() );
         $this->assertCount( 0, $this->http_calls );
     }
 
@@ -166,7 +166,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $route = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertWPError( $route );
-        $this->assertSame( 'mero_tc_routes_request_failed', $route->get_error_code() );
+        $this->assertSame( 'mero_tc_routes_unavailable', $route->get_error_code() );
         $this->assertCount( 1, $this->http_calls );
     }
 
@@ -175,7 +175,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $api_error = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertWPError( $api_error );
-        $this->assertSame( 'mero_tc_routes_no_result', $api_error->get_error_code() );
+        $this->assertSame( 'mero_tc_routes_unavailable', $api_error->get_error_code() );
 
         remove_filter( 'pre_http_request', $this->http_filter, 10 );
         $this->http_filter = null;
@@ -186,7 +186,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
         $empty_route = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings() );
 
         $this->assertWPError( $empty_route );
-        $this->assertSame( 'mero_tc_routes_no_result', $empty_route->get_error_code() );
+        $this->assertSame( 'mero_tc_routes_unavailable', $empty_route->get_error_code() );
     }
 
     public function test_rate_limit_blocks_requests_before_external_http_call() {

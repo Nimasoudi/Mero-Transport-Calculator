@@ -43,7 +43,7 @@
 .mero-tc__privacy-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 /* Reference UI restoration — warm editorial canvas, selection cards and live estimate panel. */
-.mero-tc{--mero-tc-accent:var(--e-global-color-primary,var(--wp--preset--color--primary,var(--theme-palette-color-1,var(--ast-global-color-0,var(--global-palette1,var(--primary-color,var(--primary,#f47716)))))));--mero-tc-text:#172033;--mero-tc-muted:#7b8492;--mero-tc-canvas:#f7f2e9;color:var(--mero-tc-text);background:var(--mero-tc-canvas);padding:clamp(18px,3vw,42px);border-radius:20px}
+.mero-tc{--mero-tc-accent:var(--e-global-color-primary,var(--wp--preset--color--primary,var(--theme-palette-color-1,var(--ast-global-color-0,var(--global-palette1,var(--primary-color,var(--primary,#f47716)))))));--mero-tc-text:#172033;--mero-tc-muted:#7b8492;--mero-tc-canvas:#f7f2e9;color:var(--mero-tc-text);background:var(--mero-tc-canvas);padding:clamp(18px,3vw,42px);padding-inline:calc(clamp(18px,3vw,42px) / 2);border-radius:20px}
 .mero-tc__intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr);align-items:end;gap:24px;margin:0 auto 34px;max-width:1180px}
 .mero-tc__intro .mero-tc__eyebrow{grid-column:1/-1;margin-bottom:-18px;color:var(--mero-tc-accent);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 .mero-tc__intro h2{margin:0;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.035em;line-height:1.08}
@@ -409,12 +409,12 @@
 /* Keep the estimate column below the site's sticky header while scrolling. */
 .mero-tc .mero-tc__estimate-column{
  position:sticky;
- top:calc(var(--wp-admin--admin-bar--height, 0px) + var(--mero-tc-sticky-offset, 120px));
+ top:calc(var(--wp-admin--admin-bar--height, 0px) + var(--mero-tc-sticky-offset, 104px));
  min-width:0;
 }
 @media(max-width:900px){
  .mero-tc .mero-tc__estimate-column{
-  top:calc(var(--wp-admin--admin-bar--height, 0px) + 104px);
+  top:calc(var(--wp-admin--admin-bar--height, 0px) + 88px);
  }
 }
 
@@ -509,4 +509,16 @@
 .mero-tc .mero-tc__deposit-icon,
 .mero-tc .mero-tc__estimate-promise>span{
  color:var(--mero-tc-accent);
+}
+
+
+/* v1.5.2 refinement: reduce outer horizontal padding and compact the estimate total. */
+.mero-tc .mero-tc__summary>.mero-tc__estimate-total{
+ font-size:32px;
+ font-weight:700;
+ letter-spacing:0;
+}
+@media(max-width:767px){
+ .mero-tc{padding-inline:6px}
+ .mero-tc .mero-tc__summary>.mero-tc__estimate-total{font-size:32px}
 }

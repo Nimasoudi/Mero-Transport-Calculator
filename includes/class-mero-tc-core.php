@@ -21,6 +21,7 @@ final class Mero_TC_Core {
         add_action( 'wp_ajax_nopriv_mero_tc_quote', array( $this, 'ajax_quote' ) );
         add_action( 'wp_ajax_mero_tc_route', array( $this, 'ajax_route' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_route', array( $this, 'ajax_route' ) );
+        add_action( 'wp_ajax_mero_tc_test_routing', array( $this, 'ajax_test_routing' ) );
         add_action( 'wp_ajax_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
         $requests = new Mero_TC_Requests();
@@ -64,6 +65,14 @@ final class Mero_TC_Core {
             'google_maps_enabled' => 0,
             'leaflet_maps_enabled' => 0,
             'heigit_api_key' => '',
+            'routing_enabled_services' => array( 'osrm' => 1, 'heigit' => 1, 'graphhopper' => 0, 'valhalla' => 0 ),
+            'routing_default' => 'osrm',
+            'routing_priority' => 'osrm,heigit,graphhopper,valhalla',
+            'osrm_endpoint' => 'https://router.project-osrm.org/route/v1/driving',
+            'heigit_endpoint' => 'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
+            'graphhopper_endpoint' => 'https://graphhopper.com/api/1/route',
+            'valhalla_endpoint' => 'https://valhalla1.openstreetmap.de/route',
+            'graphhopper_api_key' => '',
             'map_tile_url' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             'data_retention_days' => 0,
             'data_retention_action' => 'delete',
@@ -262,7 +271,22 @@ final class Mero_TC_Core {
         $out['google_maps_browser_key'] = '';
         $out['google_routes_server_key'] = '';
         $out['leaflet_maps_enabled'] = ! empty( $input['leaflet_maps_enabled'] ) ? 1 : 0;
-        $out['heigit_api_key'] = isset( $input['heigit_api_key'] ) ? sanitize_text_field( $input['heigit_api_key'] ) : '';
+        $existing = get_option( self::OPTION, array() );
+        $out['heigit_api_key'] = ! empty( $input['heigit_api_key'] ) ? sanitize_text_field( $input['heigit_api_key'] ) : ( isset( $existing['heigit_api_key'] ) ? $existing['heigit_api_key'] : '' );
+        $out['graphhopper_api_key'] = ! empty( $input['graphhopper_api_key'] ) ? sanitize_text_field( $input['graphhopper_api_key'] ) : ( isset( $existing['graphhopper_api_key'] ) ? $existing['graphhopper_api_key'] : '' );
+        $service_keys = array( 'osrm', 'heigit', 'graphhopper', 'valhalla' );
+        $out['routing_enabled_services'] = array();
+        foreach ( $service_keys as $service_key ) { $out['routing_enabled_services'][ $service_key ] = ! empty( $input['routing_enabled_services'][ $service_key ] ) ? 1 : 0; }
+        $out['routing_enabled_services']['osrm'] = isset( $input['routing_enabled_services'] ) ? $out['routing_enabled_services']['osrm'] : 1;
+        $out['routing_default'] = isset( $input['routing_default'] ) && in_array( $input['routing_default'], $service_keys, true ) ? $input['routing_default'] : 'osrm';
+        $priority = isset( $input['routing_priority'] ) ? sanitize_text_field( $input['routing_priority'] ) : 'osrm,heigit,graphhopper,valhalla';
+        $priority_parts = array_values( array_unique( array_intersect( array_map( 'trim', explode( ',', strtolower( $priority ) ) ), $service_keys ) ) );
+        foreach ( $service_keys as $service_key ) { if ( ! in_array( $service_key, $priority_parts, true ) ) { $priority_parts[] = $service_key; } }
+        $out['routing_priority'] = implode( ',', $priority_parts );
+        foreach ( array( 'osrm_endpoint', 'heigit_endpoint', 'graphhopper_endpoint', 'valhalla_endpoint' ) as $endpoint_key ) {
+            $candidate = isset( $input[ $endpoint_key ] ) ? esc_url_raw( trim( $input[ $endpoint_key ] ) ) : $defaults[ $endpoint_key ];
+            $out[ $endpoint_key ] = ( 0 === strpos( $candidate, 'https://' ) ) ? untrailingslashit( $candidate ) : $defaults[ $endpoint_key ];
+        }
         $tile_url = isset( $input['map_tile_url'] ) ? trim( (string) $input['map_tile_url'] ) : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
         $tile_url = str_replace( array( '{z}', '{x}', '{y}' ), array( '__MERO_Z__', '__MERO_X__', '__MERO_Y__' ), $tile_url );
         $tile_url = esc_url_raw( $tile_url );
@@ -345,14 +369,32 @@ final class Mero_TC_Core {
                 </section>
 
                 <section class="mero-tc-admin__section">
-                    <h2><?php esc_html_e( 'OpenStreetMap and road routing', 'mero-transport-calculator' ); ?></h2>
-                    <p class="description"><?php esc_html_e( 'Google Maps is not required. The map uses Leaflet; driving routes are calculated server-side through HeiGIT.', 'mero-transport-calculator' ); ?></p>
+                    <h2><?php esc_html_e( 'OpenStreetMap and multi-provider routing', 'mero-transport-calculator' ); ?></h2>
+                    <p class="description"><?php esc_html_e( 'Leaflet handles map selection. Routing is attempted in priority order and automatically falls back to the next enabled provider.', 'mero-transport-calculator' ); ?></p>
                     <table class="form-table" role="presentation">
                         <tr><th><?php esc_html_e( 'Enable map selection', 'mero-transport-calculator' ); ?></th><td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[leaflet_maps_enabled]" value="1" <?php checked( ! empty( $s['leaflet_maps_enabled'] ) ); ?>> <?php esc_html_e( 'Allow customers to select pickup and destination points on the map', 'mero-transport-calculator' ); ?></label></td></tr>
-                        <tr><th><label for="mero-tc-heigit-key"><?php esc_html_e( 'HeiGIT routing API key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-heigit-key" name="<?php echo esc_attr( self::OPTION ); ?>[heigit_api_key]" value="<?php echo esc_attr( $s['heigit_api_key'] ); ?>"><p class="description"><?php esc_html_e( 'Stored on the server and never exposed to visitors. Required for driving-route calculation.', 'mero-transport-calculator' ); ?></p></td></tr>
-                        <tr><th><label for="mero-tc-map-tile-url"><?php esc_html_e( 'Map tile URL template', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text code" id="mero-tc-map-tile-url" name="<?php echo esc_attr( self::OPTION ); ?>[map_tile_url]" value="<?php echo esc_attr( $s['map_tile_url'] ); ?>"><p class="description"><?php esc_html_e( 'Must contain {z}, {x} and {y}. The community OSM tile server is best-effort, not a commercial tile-hosting service; choose a suitable tile provider for production traffic.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><?php esc_html_e( 'Routing services', 'mero-transport-calculator' ); ?></th><td>
+                            <input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[routing_enabled_services][present]" value="1">
+                            <?php foreach ( array( 'osrm' => 'OSRM (no API key)', 'heigit' => 'HeiGIT / openrouteservice', 'graphhopper' => 'GraphHopper', 'valhalla' => 'Valhalla' ) as $service_key => $service_label ) : ?>
+                                <label style="display:block;margin:0 0 8px"><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[routing_enabled_services][<?php echo esc_attr( $service_key ); ?>]" value="1" <?php checked( ! empty( $s['routing_enabled_services'][ $service_key ] ) ); ?>> <?php echo esc_html( $service_label ); ?></label>
+                            <?php endforeach; ?>
+                            <p class="description"><?php esc_html_e( 'OSRM and Valhalla do not require a key. HeiGIT and GraphHopper require their own API keys. Public endpoints have usage limits and no guaranteed commercial SLA.', 'mero-transport-calculator' ); ?></p>
+                        </td></tr>
+                        <tr><th><label for="mero-tc-routing-default"><?php esc_html_e( 'Preferred service', 'mero-transport-calculator' ); ?></label></th><td><select id="mero-tc-routing-default" name="<?php echo esc_attr( self::OPTION ); ?>[routing_default]"><?php foreach ( array( 'osrm' => 'OSRM', 'heigit' => 'HeiGIT / openrouteservice', 'graphhopper' => 'GraphHopper', 'valhalla' => 'Valhalla' ) as $service_key => $service_label ) : ?><option value="<?php echo esc_attr( $service_key ); ?>" <?php selected( $s['routing_default'], $service_key ); ?>><?php echo esc_html( $service_label ); ?></option><?php endforeach; ?></select></td></tr>
+                        <tr><th><label for="mero-tc-routing-priority"><?php esc_html_e( 'Fallback priority', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" id="mero-tc-routing-priority" name="<?php echo esc_attr( self::OPTION ); ?>[routing_priority]" value="<?php echo esc_attr( $s['routing_priority'] ); ?>"><p class="description"><?php esc_html_e( 'Comma-separated order: osrm,heigit,graphhopper,valhalla. The preferred service is always tried first.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><label for="mero-tc-heigit-key"><?php esc_html_e( 'HeiGIT API key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-heigit-key" name="<?php echo esc_attr( self::OPTION ); ?>[heigit_api_key]" value="" placeholder="<?php esc_attr_e( 'Leave blank to keep the saved key', 'mero-transport-calculator' ); ?>"><p class="description"><?php esc_html_e( 'Stored on the server; never sent to visitors.', 'mero-transport-calculator' ); ?></p></td></tr>
+                        <tr><th><label for="mero-tc-graphhopper-key"><?php esc_html_e( 'GraphHopper API key', 'mero-transport-calculator' ); ?></label></th><td><input class="regular-text" type="password" autocomplete="new-password" id="mero-tc-graphhopper-key" name="<?php echo esc_attr( self::OPTION ); ?>[graphhopper_api_key]" value="" placeholder="<?php esc_attr_e( 'Leave blank to keep the saved key', 'mero-transport-calculator' ); ?>"></td></tr>
+                        <?php foreach ( array( 'osrm' => 'OSRM endpoint', 'heigit' => 'HeiGIT endpoint', 'graphhopper' => 'GraphHopper endpoint', 'valhalla' => 'Valhalla endpoint' ) as $service_key => $service_label ) : $endpoint_key = $service_key . '_endpoint'; ?>
+                            <tr><th><label for="mero-tc-<?php echo esc_attr( $service_key ); ?>-endpoint"><?php echo esc_html( $service_label ); ?></label></th><td><input class="large-text code" id="mero-tc-<?php echo esc_attr( $service_key ); ?>-endpoint" name="<?php echo esc_attr( self::OPTION ); ?>[<?php echo esc_attr( $endpoint_key ); ?>]" value="<?php echo esc_attr( $s[ $endpoint_key ] ); ?>"></td></tr>
+                        <?php endforeach; ?>
+                        <tr><th><label for="mero-tc-map-tile-url"><?php esc_html_e( 'Map tile URL template', 'mero-transport-calculator' ); ?></label></th><td><input class="large-text code" id="mero-tc-map-tile-url" name="<?php echo esc_attr( self::OPTION ); ?>[map_tile_url]" value="<?php echo esc_attr( $s['map_tile_url'] ); ?>"><p class="description"><?php esc_html_e( 'Must contain {z}, {x} and {y}. The community OSM tile server is best-effort, not a commercial tile-hosting service.', 'mero-transport-calculator' ); ?></p></td></tr>
                     </table>
-                    <p class="description"><?php esc_html_e( 'Manual distance remains available if routing is unavailable or no API key is configured.', 'mero-transport-calculator' ); ?></p>
+                    <p><button type="button" class="button" data-mero-test-routing><?php esc_html_e( 'Test enabled routing services', 'mero-transport-calculator' ); ?></button></p>
+                    <pre data-mero-routing-test-result style="white-space:pre-wrap;max-width:760px"></pre>
+                    <script>
+                    (function(){var button=document.querySelector('[data-mero-test-routing]');if(!button)return;button.addEventListener('click',function(){var output=document.querySelector('[data-mero-routing-test-result]');button.disabled=true;output.textContent='Testing routing services…';var body=new URLSearchParams({action:'mero_tc_test_routing',nonce:'<?php echo esc_js( wp_create_nonce( 'mero_tc_test_routing' ) ); ?>'});fetch('<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8'},body:body.toString()}).then(function(r){return r.json();}).then(function(data){if(!data.success)throw new Error(data.data&&data.data.message?data.data.message:'Test failed');output.textContent=Object.keys(data.data.services).map(function(key){var item=data.data.services[key];return key.toUpperCase()+': '+item.status+' — '+item.message;}).join('\\n');}).catch(function(error){output.textContent=error.message;}).finally(function(){button.disabled=false;});});})();
+                    </script>
+                    <p class="description"><?php esc_html_e( 'Manual distance remains available if every enabled routing service is unavailable. Test routes use a sample journey in Berlin; provider limits and coverage vary.', 'mero-transport-calculator' ); ?></p>
                 </section>
                 <section class="mero-tc-admin__section">
                     <h2><?php esc_html_e( 'Privacy and data retention', 'mero-transport-calculator' ); ?></h2>
@@ -707,6 +749,12 @@ final class Mero_TC_Core {
             'total' => $quote['total_display'],
             'message' => sprintf( Mero_TC_Locale::translate( 'Your request %s has been received. We will contact you soon.', $language ), $saved['request_number'] ),
         ) );
+    }
+
+    public function ajax_test_routing() {
+        check_ajax_referer( 'mero_tc_test_routing', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( array( 'message' => __( 'You are not allowed to test routing services.', 'mero-transport-calculator' ) ), 403 ); }
+        wp_send_json_success( array( 'services' => Mero_TC_Maps::test_services( $this->settings() ) ) );
     }
 
     public function ajax_route() {

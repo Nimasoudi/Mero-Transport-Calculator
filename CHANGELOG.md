@@ -1,3 +1,13 @@
+## 1.5.0 — Multi-provider international routing
+
+- Add OSRM, HeiGIT/openrouteservice, GraphHopper and Valhalla routing adapters.
+- Add provider enable/disable controls, preferred provider, configurable fallback order and endpoint URLs.
+- Keep API keys server-side and preserve saved keys when password fields are left blank.
+- Add an administrator-only routing connectivity test using a sample Berlin route.
+- Automatically fall back to the next configured provider when a routing request fails; preserve manual distance entry as the final fallback.
+- Keep Leaflet map selection, OpenStreetMap tiles, calculator layout and pricing behavior.
+- Neshan and Balad are deferred to a later release.
+
 ## 1.4.1 — Google-free map routing
 
 - Replace Google Maps JavaScript and Routes API dependencies with Leaflet and the HeiGIT Directions API.

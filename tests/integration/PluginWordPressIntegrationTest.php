@@ -37,6 +37,7 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
         $this->assertStringContainsString( 'mero-tc-admin__section', $html );
         $this->assertStringContainsString( 'Pricing profiles', $html );
         $this->assertStringContainsString( 'mero-tc-persian-calendar', $html );
+        $this->assertStringContainsString( 'mero-tc-persian-calendar', $html );
     }
 
     public function test_request_inbox_renders_search_metrics_and_status_badges() {
@@ -145,6 +146,7 @@ class Mero_TC_Plugin_WordPress_Integration_Test extends WP_UnitTestCase {
         $this->assertNotFalse( has_action( Mero_TC_Privacy::CRON_HOOK, array( 'Mero_TC_Privacy', 'cleanup_expired_requests' ) ) );
 
         $settings = Mero_TC_Core::defaults();
+        $this->assertSame( 'jalali', $settings['persian_calendar'] );
         $this->assertSame( 0, (int) $settings['data_retention_days'] );
     }
 

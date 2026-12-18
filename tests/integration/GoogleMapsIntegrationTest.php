@@ -46,6 +46,9 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
             array(
                 'leaflet_maps_enabled' => 1,
                 'heigit_api_key' => 'server-test-key-not-for-browser',
+                'routing_enabled_services' => array( 'osrm' => 0, 'heigit' => 1, 'graphhopper' => 0, 'valhalla' => 0 ),
+                'routing_priority' => 'heigit,osrm,graphhopper,valhalla',
+                'routing_default' => 'heigit',
             ),
             $overrides
         );
@@ -60,6 +63,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
 
     private function clear_route_transients() {
         delete_transient( 'mero_tc_heigit_route_' . md5( wp_json_encode( $this->route_coordinates() ) ) );
+        delete_transient( 'mero_tc_multi_route_' . md5( wp_json_encode( array( $this->route_coordinates(), array( 'heigit', 'osrm', 'graphhopper', 'valhalla' ), array( 'osrm' => 0, 'heigit' => 1, 'graphhopper' => 0, 'valhalla' => 0 ), '', '', '', '', 'server-test-key-not-for-browser', '' ) ) ) );
     }
 
     private function mock_http_response( $response ) {
@@ -101,13 +105,35 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
 
     public function test_route_service_requires_enabled_map_and_server_key() {
         $disabled = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings( array( 'leaflet_maps_enabled' => 0 ) ) );
-        $missing_key = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings( array( 'heigit_api_key' => '' ) ) );
+        $missing_key = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $this->settings( array( 'heigit_api_key' => '', 'routing_enabled_services' => array( 'osrm' => 0, 'heigit' => 1, 'graphhopper' => 0, 'valhalla' => 0 ) ) ) );
 
         $this->assertWPError( $disabled );
         $this->assertSame( 'mero_tc_routes_not_configured', $disabled->get_error_code() );
         $this->assertWPError( $missing_key );
         $this->assertSame( 'mero_tc_routes_not_configured', $missing_key->get_error_code() );
         $this->assertCount( 0, $this->http_calls );
+    }
+
+    public function test_osrm_failure_falls_back_to_heigit() {
+        $this->http_filter = function ( $preempt, $args, $url ) {
+            $this->http_calls[] = array( 'url' => $url, 'args' => $args );
+            if ( false !== strpos( $url, 'router.project-osrm.org' ) ) {
+                return array( 'headers' => array(), 'body' => '{}', 'response' => array( 'code' => 503, 'message' => 'Unavailable' ), 'cookies' => array(), 'filename' => null );
+            }
+            return $this->heigit_response( 200, $this->success_payload() );
+        };
+        add_filter( 'pre_http_request', $this->http_filter, 10, 3 );
+        $settings = $this->settings( array(
+            'routing_enabled_services' => array( 'osrm' => 1, 'heigit' => 1, 'graphhopper' => 0, 'valhalla' => 0 ),
+            'routing_priority' => 'osrm,heigit,graphhopper,valhalla',
+            'routing_default' => 'osrm',
+        ) );
+        $route = Mero_TC_Maps::get_route( $this->origin[0], $this->origin[1], $this->destination[0], $this->destination[1], $settings );
+        $this->assertIsArray( $route );
+        $this->assertSame( 'heigit', $route['provider'] );
+        $this->assertCount( 2, $this->http_calls );
+        $this->assertStringContainsString( 'router.project-osrm.org', $this->http_calls[0]['url'] );
+        $this->assertStringContainsString( 'api.heigit.org', $this->http_calls[1]['url'] );
     }
 
     public function test_successful_heigit_response_is_normalized_and_cached() {
@@ -180,7 +206,7 @@ class Mero_TC_Google_Maps_Integration_Test extends WP_UnitTestCase {
     public function test_frontend_localization_never_exposes_server_routing_key() {
         $settings = array_merge(
             Mero_TC_Core::defaults(),
-            array( 'leaflet_maps_enabled' => 1, 'heigit_api_key' => 'server-secret-test-key' )
+            array( 'leaflet_maps_enabled' => 1, 'heigit_api_key' => 'server-secret-test-key', 'routing_enabled_services' => array( 'osrm' => 0, 'heigit' => 1, 'graphhopper' => 0, 'valhalla' => 0 ) )
         );
         update_option( Mero_TC_Core::OPTION, $settings );
 

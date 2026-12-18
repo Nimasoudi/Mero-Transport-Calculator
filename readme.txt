@@ -3,7 +3,7 @@ Contributors: nimasoudi
 Tags: transport, moving, estimate, calculator, elementor
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,13 @@ No. The displayed amount is an indicative, non-binding estimate.
 * Show the current manual distance slider value and improve add-on card selected/focus states.
 
 == Changelog ==
+
+= 1.5.0 =
+* Add multi-provider international routing with OSRM, HeiGIT/openrouteservice, GraphHopper and Valhalla.
+* Add service enable/disable, preferred provider, fallback order, endpoint configuration and administrator connection tests.
+* Keep provider credentials server-side and preserve manual distance as the final fallback.
+* Keep Leaflet map selection and existing pricing behavior.
+
 
 = 1.4.1 =
 * Replace Google Maps dependency with Leaflet map selection and server-side HeiGIT driving routes.

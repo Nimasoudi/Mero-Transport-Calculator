@@ -193,7 +193,7 @@
                 var distance = form.querySelector('[name="distance"]');
                 if (distance) distance.value = response.data.distance_km;
                 form.dataset.routeReady = '1';
-                if (status) status.textContent = response.data.distance_km + ' km · ' + response.data.duration_text;
+                if (status) status.textContent = response.data.distance_km + ' km · ' + response.data.duration_text + (response.data.provider_label ? ' · ' + response.data.provider_label : '');
                 if (response.data.geometry && root._meroMap && window.L) {
                     if (root._meroRouteLine) root._meroMap.removeLayer(root._meroRouteLine);
                     var latLngs = response.data.geometry.map(function (point) { return [point[1], point[0]]; });

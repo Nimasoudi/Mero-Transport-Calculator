@@ -1,3 +1,10 @@
+## 1.5.4 — Configurable Persian calendar
+
+- Add a server-side admin setting to choose Jalali (Solar Hijri) or Gregorian date display when the calculator language is Persian.
+- Keep Jalali as the default to preserve existing behavior; English and German date pickers are unaffected.
+- Keep submitted and stored dates canonical as Gregorian `YYYY-MM-DD` for server validation and request records.
+- Add regression tests for Persian-labeled Gregorian date parsing and formatting.
+
 ## 1.5.3 — Brand checkboxes and DANA Bold add-on labels
 
 - Replace native checkbox rendering with consistent custom checkboxes: selected backgrounds inherit the calculator's brand color and the checkmark is white.

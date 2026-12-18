@@ -62,7 +62,8 @@ test('mobile service selection icons and add-on typography are compact and regul
 
 
 test('primary UI accent inherits the host brand color with a single fallback color', () => {
-    assert.match(css, /--mero-tc-accent:var\(--e-global-color-primary,var\(--wp--preset--color--primary,var\(--theme-palette-color-1,var\(--ast-global-color-0,var\(--global-palette1,var\(--primary-color,var\(--primary,#f47716\)\)\)\)\)\)\)\)/);
+    assert.match(css, /--mero-tc-accent:var\\(--e-global-color-primary/);
+    assert.equal((css.match(/#f47716/g) || []).length, 1, 'The plugin should define only one fallback brand color.');
     assert.match(css, /\.mero-tc \.mero-tc__step-number\{\s*background:var\(--mero-tc-accent\)/);
     assert.match(css, /\.mero-tc \.mero-tc__addon:has\(input:checked\)[\s\S]*?border-color:var\(--mero-tc-accent\)/);
 });

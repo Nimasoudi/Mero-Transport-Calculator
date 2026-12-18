@@ -120,7 +120,7 @@ final class Mero_TC_Maps {
             ) );
         } elseif ( 'graphhopper' === $provider ) {
             $url = self::endpoint( $settings, 'graphhopper_endpoint', 'https://graphhopper.com/api/1/route' );
-            $query = array( 'vehicle' => 'car', 'points_encoded' => 'false', 'key' => $settings['graphhopper_api_key'] );
+            $query = array( 'profile' => 'car', 'points_encoded' => 'false', 'key' => $settings['graphhopper_api_key'] );
             $url .= '?point=' . rawurlencode( $origin_lat . ',' . $origin_lng ) . '&point=' . rawurlencode( $destination_lat . ',' . $destination_lng ) . '&' . http_build_query( $query );
             $response = wp_safe_remote_get( $url, array( 'timeout' => $timeout, 'redirection' => 2 ) );
         } elseif ( 'valhalla' === $provider ) {

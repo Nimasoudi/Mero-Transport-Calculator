@@ -22,7 +22,6 @@ final class Mero_TC_Core {
         add_action( 'wp_ajax_mero_tc_route', array( $this, 'ajax_route' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_route', array( $this, 'ajax_route' ) );
         add_action( 'wp_ajax_mero_tc_test_routing', array( $this, 'ajax_test_routing' ) );
-        add_action( 'wp_ajax_mero_tc_test_routing', array( $this, 'ajax_test_routing' ) );
         add_action( 'wp_ajax_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
         add_action( 'wp_ajax_nopriv_mero_tc_submit_request', array( $this, 'ajax_submit_request' ) );
         $requests = new Mero_TC_Requests();

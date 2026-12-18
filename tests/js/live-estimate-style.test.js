@@ -25,8 +25,8 @@ test('sticky estimate offset accounts for the WordPress admin bar and site heade
 
 test('plugin asset version is bumped to invalidate cached frontend CSS and JS', () => {
     const plugin = fs.readFileSync(path.join(__dirname, '../../mero-transport-cost-calculator.php'), 'utf8');
-    assert.match(plugin, /Version: 1\.5\.1/);
-    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.5\.1' \)/);
+    assert.match(plugin, /Version: 1\.5\.2/);
+    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.5\.2' \)/);
 });
 
 test('live pulse respects reduced-motion preferences', () => {
@@ -51,4 +51,11 @@ test('live estimate recalculates through AJAX on field changes without requiring
     assert.match(script, /scheduleUpdate\(liveForm\)/);
     assert.match(core, /data-mero-status aria-live="polite"/);
     assert.doesNotMatch(core, /data-mero-submit/);
+});
+
+
+test('mobile service selection icons and add-on typography are compact and regular weight', () => {
+    assert.match(css, /@media\(max-width:767px\)[\s\S]*?\.mero-tc \.mero-tc__choice-card\[aria-checked="true"\]::after[\s\S]*?width:16px;height:16px[\s\S]*?font-size:9px/);
+    assert.match(css, /\.mero-tc \.mero-tc__addon-copy strong,[\s\S]*?font-size:11px;font-weight:450/);
+    assert.match(css, /\.mero-tc \.mero-tc__form \.mero-tc__addon small[\s\S]*?font-size:9px;font-weight:450/);
 });

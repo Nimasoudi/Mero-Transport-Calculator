@@ -6,8 +6,9 @@ const path = require('node:path');
 const css = fs.readFileSync(path.join(__dirname, '../../assets/css/calculator.css'), 'utf8');
 const js = fs.readFileSync(path.join(__dirname, '../../assets/js/calculator.js'), 'utf8');
 
-test('reference calculator theme defines warm canvas, orange accent and dark estimate panel', () => {
-    assert.match(css, /--mero-tc-accent:#f47716/);
+test('reference calculator theme inherits the host primary color with one fallback and a dark estimate panel', () => {
+    assert.match(css, /--mero-tc-accent:var\\(--e-global-color-primary/);
+    assert.equal((css.match(/#f47716/g) || []).length, 1);
     assert.match(css, /--mero-tc-canvas:#f7f2e9/);
     assert.match(css, /\.mero-tc__summary[\s\S]*?background:#1c1812/);
 });

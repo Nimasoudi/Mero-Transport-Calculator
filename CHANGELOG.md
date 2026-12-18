@@ -1,3 +1,9 @@
+## 1.5.3 — Brand checkboxes and DANA Bold add-on labels
+
+- Replace native checkbox rendering with consistent custom checkboxes: selected backgrounds inherit the calculator's brand color and the checkmark is white.
+- Apply DANA's bold weight (700) to add-on service labels instead of the heavier black weight; retain inherited theme font family and existing sizing/layout.
+- Keep pricing, AJAX recalculation, routing and the confirmed OSRM map workflow unchanged.
+
 ## 1.5.2 — Mobile service, add-on typography and brand color inheritance
 
 - Inherit the host website's primary brand color across calculator accents, selection states, buttons and related controls; use one fallback color only when no supported theme primary color is defined.

@@ -522,3 +522,32 @@
  .mero-tc{padding-inline:6px}
  .mero-tc .mero-tc__summary>.mero-tc__estimate-total{font-size:32px}
 }
+
+
+/* v1.5.3: branded custom checkboxes with a white checkmark; use DANA Bold for add-on labels. */
+.mero-tc input[type="checkbox"]{
+ appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;flex:0 0 16px;
+ width:16px;height:16px;min-width:16px;min-height:16px;margin:0;
+ border:1.5px solid #c5cad3;border-radius:4px;background:#fff;color:#fff;
+ cursor:pointer;vertical-align:middle;transition:background-color .16s,border-color .16s,box-shadow .16s;
+}
+.mero-tc input[type="checkbox"]::after{
+ content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 2px 2px;
+ transform:rotate(-45deg) scale(0);transform-origin:center;transition:transform .12s ease;
+}
+.mero-tc input[type="checkbox"]:checked{
+ border-color:var(--mero-tc-accent);background:var(--mero-tc-accent);
+}
+.mero-tc input[type="checkbox"]:checked::after{transform:rotate(-45deg) scale(1)}
+.mero-tc input[type="checkbox"]:focus-visible{
+ outline:2px solid color-mix(in srgb,var(--mero-tc-accent) 45%,transparent);outline-offset:3px;
+}
+.mero-tc input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
+.mero-tc .mero-tc__addon-copy strong,
+.mero-tc .mero-tc__addon span{
+ font-family:inherit;font-weight:700;
+}
+@media(max-width:767px){
+ .mero-tc .mero-tc__addon-copy strong,
+ .mero-tc .mero-tc__addon span{font-weight:700}
+}

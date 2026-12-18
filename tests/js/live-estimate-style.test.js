@@ -24,8 +24,8 @@ test('sticky estimate offset is reduced by 16px while retaining the WordPress ad
 
 test('plugin asset version is bumped to invalidate cached frontend CSS and JS', () => {
     const plugin = fs.readFileSync(path.join(__dirname, '../../mero-transport-cost-calculator.php'), 'utf8');
-    assert.match(plugin, /Version: 1\.5\.2/);
-    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1\.5\.2' \)/);
+    assert.match(plugin, /Version: 1.5.3/);
+    assert.match(plugin, /define\( 'MERO_TC_VERSION', '1.5.3' \)/);
 });
 
 test('live pulse respects reduced-motion preferences', () => {
@@ -82,4 +82,16 @@ test('routing interface translations are available in Persian, German and Englis
     assert.match(locale, /'Select moving route on the map' => 'انتخاب مسیر جابه‌جایی روی نقشه'/);
     assert.match(locale, /'Select moving route on the map' => 'Wählen Sie die Umzugsroute auf der Karte aus'/);
     assert.match(locale, /'OpenStreetMap and multi-provider routing'/);
+});
+
+
+test('checkboxes use the inherited brand color with a white custom checkmark', () => {
+    assert.match(css, /\.mero-tc input\[type="checkbox"\]\{[\s\S]*?appearance:none/);
+    assert.match(css, /\.mero-tc input\[type="checkbox"\]:checked\{[\s\S]*?background:var\(--mero-tc-accent\)/);
+    assert.match(css, /\.mero-tc input\[type="checkbox"\]::after\{[\s\S]*?border:solid #fff/);
+});
+
+test('add-on labels use the inherited DANA family at bold weight rather than black weight', () => {
+    assert.match(css, /\.mero-tc \.mero-tc__addon-copy strong,[\s\S]*?font-family:inherit;font-weight:700/);
+    assert.match(css, /\.mero-tc \.mero-tc__addon span\{[\s\S]*?font-weight:700/);
 });

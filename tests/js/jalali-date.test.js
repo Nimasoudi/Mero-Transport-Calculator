@@ -82,3 +82,11 @@ test('date picker rejects past dates consistently in Persian, German and English
     assert.equal(dates.parse('15.12.2026', 'de', '2026-12-16'), null);
     assert.equal(dates.parse('12/15/2026', 'en', '2026-12-16'), null);
 });
+
+
+test('supports Gregorian calendar with Persian labels and Persian numerals', () => {
+    assert.equal(dates.format('2024-03-20', 'fa-gregorian'), '۲۰۲۴/۰۳/۲۰');
+    assert.equal(dates.parse('۲۰۲۴/۰۳/۲۰', 'fa-gregorian'), '2024-03-20');
+    assert.equal(dates.parse('2024/03/20', 'fa-gregorian'), '2024-03-20');
+    assert.equal(dates.parse('2024/02/30', 'fa-gregorian'), null);
+});

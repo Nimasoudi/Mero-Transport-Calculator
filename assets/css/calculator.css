@@ -394,3 +394,69 @@
 .mero-tc__route-button{min-height:44px;margin-top:10px;padding:10px 16px;border:0;border-radius:8px;background:var(--mero-tc-accent);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .mero-tc__route-button:disabled{opacity:.55;cursor:wait}
 @media(max-width:767px){.mero-tc__map{height:300px;min-height:260px}}
+
+
+/* v1.5.1: isolate currency values from surrounding RTL/LTR text direction. */
+.mero-tc .mero-tc__estimate-total,
+.mero-tc .mero-tc__estimate-item > strong,
+.mero-tc .mero-tc__estimate-totals b,
+.mero-tc .mero-tc__addon-price {
+ direction:ltr;
+ unicode-bidi:isolate;
+ text-align:left;
+}
+
+/* Keep the estimate column below the site's sticky header while scrolling. */
+.mero-tc .mero-tc__estimate-column{
+ position:sticky;
+ top:calc(var(--wp-admin--admin-bar--height, 0px) + var(--mero-tc-sticky-offset, 120px));
+ min-width:0;
+}
+@media(max-width:900px){
+ .mero-tc .mero-tc__estimate-column{
+  top:calc(var(--wp-admin--admin-bar--height, 0px) + 104px);
+ }
+}
+
+/* The submit button must fit inside the form's content area, including its side gutters. */
+.mero-tc .mero-tc__form > .mero-tc__submit{
+ display:block;
+ width:calc(100% - 44px);
+ max-width:100%;
+ min-width:0;
+ height:auto;
+ min-height:48px;
+ margin-inline:22px;
+ padding:12px 16px;
+ box-sizing:border-box;
+ line-height:1.35;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+.mero-tc .mero-tc__route-button{
+ max-width:100%;
+ min-width:0;
+ height:auto;
+ line-height:1.35;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+@media(max-width:900px){
+ .mero-tc .mero-tc__form > .mero-tc__submit{
+  width:calc(100% - 32px);
+  margin-inline:16px;
+ }
+}
+@media(max-width:767px){
+ .mero-tc .mero-tc__estimate-column{
+  position:static!important;
+  top:auto!important;
+ }
+ .mero-tc .mero-tc__form > .mero-tc__submit{
+  width:calc(100% - 28px);
+  margin-inline:14px;
+ }
+ .mero-tc .mero-tc__route-button{
+  max-width:100%;
+ }
+}

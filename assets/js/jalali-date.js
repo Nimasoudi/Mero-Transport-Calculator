@@ -3,6 +3,7 @@
     var DAY = 86400000;
     var faFormatter = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
     var faMonth = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+    var faGregorianMonth = new Intl.DateTimeFormat('fa-IR-u-ca-gregory', { year: 'numeric', month: 'long', timeZone: 'UTC' });
     var digitFa = new Intl.NumberFormat('fa-IR', { useGrouping: false });
     function faDigits(value) { return String(value).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[Number(d)]; }); }
     function iso(date) {
@@ -47,6 +48,12 @@
             var direct = dateFromIso(normalized);
             return direct && (!minimumIso || normalized >= minimumIso) ? normalized : null;
         }
+        if (language === 'fa-gregorian') {
+            m = normalized.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+            if (!m) return null;
+            var faGregorian = m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+            return dateFromIso(faGregorian) && (!minimumIso || faGregorian >= minimumIso) ? faGregorian : null;
+        }
         if (language === 'fa') {
             m = normalized.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
             if (!m) return null;
@@ -73,8 +80,8 @@
     function format(value, language) {
         var date = dateFromIso(value);
         if (!date) return '';
-        if (language === 'fa') {
-            var p = jalaliParts(date);
+        if (language === 'fa' || language === 'fa-gregorian') {
+            var p = language === 'fa' ? jalaliParts(date) : { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
             return faDigits([p.year, String(p.month).padStart(2, '0'), String(p.day).padStart(2, '0')].join('/'));
         }
         return new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }).format(date);
@@ -89,21 +96,23 @@
     }
     function monthTitle(date, language) {
         if (language === 'fa') return faMonth.format(date);
+        if (language === 'fa-gregorian') return faGregorianMonth.format(date);
         return new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
     }
-    function weekdayLabels(language) {
-        var locale = language === 'fa' ? 'fa-IR' : (language === 'de' ? 'de-DE' : 'en-US');
+    function weekdayLabels(calendarLanguage) {
+        var isPersian = language === 'fa' || language === 'fa-gregorian';
+        var locale = isPersian ? 'fa-IR' : (language === 'de' ? 'de-DE' : 'en-US');
         var fmt = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
         var sunday = Date.UTC(2023, 0, 1, 12);
         var days = [];
         for (var i = 0; i < 7; i++) days.push(fmt.format(new Date(sunday + i * DAY)));
-        if (language === 'fa') return days.slice(6).concat(days.slice(0, 6));
+        if (isPersian) return days.slice(6).concat(days.slice(0, 6));
         if (language === 'de') return days.slice(1).concat(days.slice(0, 1));
         return days;
     }
     function firstWeekday(date, language) {
         var day = date.getUTCDay();
-        return language === 'fa' ? (day + 1) % 7 : (language === 'de' ? (day + 6) % 7 : day);
+        return (language === 'fa' || language === 'fa-gregorian') ? (day + 1) % 7 : (language === 'de' ? (day + 6) % 7 : day);
     }
     function init(root) {
         if (root.dataset.initialized === '1') return;
@@ -114,41 +123,42 @@
         if (!input || !hidden || !calendar || !toggle) return;
         root.dataset.initialized = '1';
         var language = root.dataset.language || 'en';
+        var calendarLanguage = language === 'fa' && root.dataset.calendarSystem === 'gregorian' ? 'fa-gregorian' : language;
         var minimum = root.dataset.minimumDate || localTodayIso();
         var today = dateFromIso(minimum) || dateFromIso(localTodayIso());
         var current = hidden.value && dateFromIso(hidden.value) ? dateFromIso(hidden.value) : today;
-        var currentParts = monthParts(current, language);
+        var currentParts = monthParts(current, calendarLanguage);
         var state = { year: currentParts.year, month: currentParts.month };
         function close() { calendar.hidden = true; input.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-expanded', 'false'); }
         function render() {
-            var first = monthDate(state.year, state.month, language);
+            var first = monthDate(state.year, state.month, calendarLanguage);
             if (!first) return;
-            var next = language === 'fa' ? monthDate(state.month === 12 ? state.year + 1 : state.year, state.month === 12 ? 1 : state.month + 1, language) : new Date(Date.UTC(state.year, state.month, 1, 12));
+            var next = language === 'fa' ? monthDate(state.month === 12 ? state.year + 1 : state.year, state.month === 12 ? 1 : state.month + 1, calendarLanguage) : new Date(Date.UTC(state.year, state.month, 1, 12));
             var count = Math.round((next.getTime() - first.getTime()) / DAY);
-            var offset = firstWeekday(first, language);
-            var html = '<div class="mero-tc__calendar-head"><button type="button" data-month-prev aria-label="' + root.dataset.prevLabel + '">‹</button><strong>' + monthTitle(first, language) + '</strong><button type="button" data-month-next aria-label="' + root.dataset.nextLabel + '">›</button></div><div class="mero-tc__calendar-grid">';
+            var offset = firstWeekday(first, calendarLanguage);
+            var html = '<div class="mero-tc__calendar-head"><button type="button" data-month-prev aria-label="' + root.dataset.prevLabel + '">‹</button><strong>' + monthTitle(first, calendarLanguage) + '</strong><button type="button" data-month-next aria-label="' + root.dataset.nextLabel + '">›</button></div><div class="mero-tc__calendar-grid">';
             weekdayLabels(language).forEach(function (day) { html += '<span class="mero-tc__calendar-weekday">' + day + '</span>'; });
             for (var blank = 0; blank < offset; blank++) html += '<span class="mero-tc__calendar-empty"></span>';
             for (var day = 1; day <= count; day++) {
                 var date = new Date(first.getTime() + (day - 1) * DAY);
                 var value = iso(date);
-                var parts = language === 'fa' ? jalaliParts(date) : { day: day };
+                var parts = calendarLanguage === 'fa' ? jalaliParts(date) : { day: day };
                 var disabled = value < minimum ? ' disabled' : '';
                 var selected = value === hidden.value ? ' aria-pressed="true"' : '';
-                var number = language === 'fa' ? digitFa.format(day) : String(day);
+                var number = (language === 'fa') ? digitFa.format(day) : String(day);
                 html += '<button type="button" class="mero-tc__calendar-day" data-day="' + day + '"' + disabled + selected + '>' + number + '</button>';
             }
             calendar.innerHTML = html + '</div>';
         }
         function open() {
             var selected = hidden.value && dateFromIso(hidden.value);
-            if (selected) { var p = monthParts(selected, language); state.year = p.year; state.month = p.month; }
+            if (selected) { var p = monthParts(selected, calendarLanguage); state.year = p.year; state.month = p.month; }
             render(); calendar.hidden = false; input.setAttribute('aria-expanded', 'true'); toggle.setAttribute('aria-expanded', 'true');
         }
         function choose(date) {
             if (!date || iso(date) < minimum) return;
             hidden.value = iso(date);
-            input.value = format(hidden.value, language);
+            input.value = format(hidden.value, calendarLanguage);
             input.setCustomValidity('');
             input.dispatchEvent(new Event('change', { bubbles: true }));
             close();
@@ -157,14 +167,14 @@
         input.addEventListener('focus', open);
         input.addEventListener('keydown', function (event) { if (event.key === 'Escape') close(); if (event.key === 'ArrowDown' && calendar.hidden) open(); });
         input.addEventListener('change', function () {
-            var parsed = parse(input.value, language, minimum);
+            var parsed = parse(input.value, calendarLanguage, minimum);
             if (!parsed) {
                 hidden.value = '';
                 input.setCustomValidity(root.dataset.invalidMessage || 'Please enter a valid date that is not in the past.');
                 return;
             }
             hidden.value = parsed;
-            input.value = format(parsed, language);
+            input.value = format(parsed, calendarLanguage);
             input.setCustomValidity('');
         });
         calendar.addEventListener('click', function (event) {
@@ -172,7 +182,7 @@
             if (!button) return;
             if (button.hasAttribute('data-month-prev')) {
                 state.month--;
-                if (state.month < 1) { state.month = language === 'fa' ? 12 : 12; state.year--; }
+                if (state.month < 1) { state.month = 12; state.year--; }
                 render(); return;
             }
             if (button.hasAttribute('data-month-next')) {

@@ -1,3 +1,9 @@
+## 1.5.2 — Mobile service and add-on typography
+
+- Reduce selected-service card check icons and any service-card SVG icons on mobile.
+- Use smaller, regular-weight add-on labels, headings and prices on mobile for a lighter visual hierarchy.
+- Keep desktop styling and calculator behavior unchanged.
+
 ## 1.5.0 — Multi-provider international routing
 
 - Add OSRM, HeiGIT/openrouteservice, GraphHopper and Valhalla routing adapters.
